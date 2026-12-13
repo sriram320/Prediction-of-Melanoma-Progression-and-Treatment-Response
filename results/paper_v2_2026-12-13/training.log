@@ -1,0 +1,70 @@
+NOTE: the 'test' split in this log is a copy of the calibration lesions, not the test set.
+                size  sum
+split source             
+cal   isic2017   105   20
+      isic2019   153   18
+      isic2020   100   12
+test  isic2017   105   20
+      isic2019   153   18
+      isic2020   100   12
+train isic2017   222   38
+      isic2019   370   48
+      isic2020   268   20
+val   isic2017    80   11
+      isic2019   141   18
+      isic2020   108    2
+training 5 members
+  member 0: best validation AUPRC 0.9660 (51 epochs)
+  member 1: best validation AUPRC 0.9665 (62 epochs)
+  member 2: best validation AUPRC 0.9647 (57 epochs)
+  member 3: best validation AUPRC 0.9643 (29 epochs)
+  member 4: best validation AUPRC 0.9619 (28 epochs)
+
+ISIC 2017 test lesions: 358 | progressed: 126
+                                              auroc     lo     hi  auprc  sens_at_spec90
+model                                                                                   
+Sequence model (GRU ensemble)                 0.960  0.935  0.979  0.952           0.889
+Change features only (logistic regression)    0.900  0.854  0.940  0.905           0.817
+Single image: classifier on the latest visit  0.604  0.543  0.669  0.495           0.270
+Simple rule: area growth                      0.763  0.697  0.823  0.702           0.556
+{
+ "test_lesions": 358,
+ "progressed": 126,
+ "auroc_difference_ci": {
+  "Change features only (logistic regression)": [
+   0.027585969199254788,
+   0.09533063330033788
+  ],
+  "Single image: classifier on the latest visit": [
+   0.2900540772532188,
+   0.42119876692789865
+  ],
+  "Simple rule: area growth": [
+   0.1385053600867208,
+   0.2586881098288444
+  ]
+ },
+ "auroc_10_other_scenarios": {
+  "mean": 0.9699604056924109,
+  "min": 0.9521921641791045,
+  "max": 0.9821459706384907
+ },
+ "ece": 0.042197664842340665,
+ "conformal_coverage": 0.9050279329608939,
+ "auroc_by_number_of_visits": {
+  "2": 0.8899,
+  "3": 0.98,
+  "4": 0.9768,
+  "5": 0.9766
+ },
+ "auroc_visible_change": 0.9914032869785083
+}
+thresholds {'temperature': 0.3252761811881275, 'thresholds': {'t1': 0.17418552168081594, 't2': 0.392829529898035}, 'conformal': {'alpha': 0.1, 'q_hat': 0.38513573358987463, 'n_calibration': 358}, 'tau_mi': 0.17837150802020593}
+outcome                      routine_monitoring  shortened_interval  specialist_referral  withheld (referral)
+truth                                                                                                        
+benign, slow even growth                     56                   7                    3                    4
+benign, stable                              144                   8                    4                    6
+benign, suspicious change                     3                   2                   70                    1
+melanoma, changing                            0                   1                   34                    2
+melanoma, no visible change                   8                   3                    2                    0
+exported model vs PyTorch: max risk difference 5.4e-08; 204 s in total

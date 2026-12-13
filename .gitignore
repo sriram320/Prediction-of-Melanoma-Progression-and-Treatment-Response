@@ -72,3 +72,6 @@ backend/sample_scans/
 # Personal documents (student numbers, email addresses): never commit
 Phase 1 Eval Document/
 Week_11_Major_Project.pdf
+
+# Retrained paper models: checksums are committed, weights are not
+results/*/model/

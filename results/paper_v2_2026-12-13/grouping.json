@@ -1,0 +1,293 @@
+{
+  "method": "SIFT + RANSAC on 256 px thumbnails, plus ISIC lesion and patient ids, plus the earlier RECOD groups",
+  "threshold_matched_points": 15,
+  "pairs_compared": 134673,
+  "pairs_above_threshold": 42,
+  "pairs_above_threshold_list": [
+    [
+      "ISIC_0000157",
+      "ISIC_0014946"
+    ],
+    [
+      "ISIC_0000164",
+      "ISIC_0014795"
+    ],
+    [
+      "ISIC_0000165",
+      "ISIC_0014788"
+    ],
+    [
+      "ISIC_0000171",
+      "ISIC_0015124"
+    ],
+    [
+      "ISIC_0000177",
+      "ISIC_0014657"
+    ],
+    [
+      "ISIC_0000204",
+      "ISIC_0014748"
+    ],
+    [
+      "ISIC_0000205",
+      "ISIC_0014742"
+    ],
+    [
+      "ISIC_0000206",
+      "ISIC_0014739"
+    ],
+    [
+      "ISIC_0000215",
+      "ISIC_0015313"
+    ],
+    [
+      "ISIC_0000222",
+      "ISIC_0014846"
+    ],
+    [
+      "ISIC_0000223",
+      "ISIC_0014818"
+    ],
+    [
+      "ISIC_0000224",
+      "ISIC_0014791"
+    ],
+    [
+      "ISIC_0000225",
+      "ISIC_0014778"
+    ],
+    [
+      "ISIC_0000229",
+      "ISIC_0014771"
+    ],
+    [
+      "ISIC_0000240",
+      "ISIC_0009998"
+    ],
+    [
+      "ISIC_0000392",
+      "ISIC_0010475"
+    ],
+    [
+      "ISIC_0000396",
+      "ISIC_0009880"
+    ],
+    [
+      "ISIC_0000397",
+      "ISIC_0010074"
+    ],
+    [
+      "ISIC_0000410",
+      "ISIC_0009955"
+    ],
+    [
+      "ISIC_0000416",
+      "ISIC_0011292"
+    ],
+    [
+      "ISIC_0000419",
+      "ISIC_0010465"
+    ],
+    [
+      "ISIC_0000420",
+      "ISIC_0009910"
+    ],
+    [
+      "ISIC_0000427",
+      "ISIC_0011333"
+    ],
+    [
+      "ISIC_0000436",
+      "ISIC_0010573"
+    ],
+    [
+      "ISIC_0000439",
+      "ISIC_0010853"
+    ],
+    [
+      "ISIC_0000444",
+      "ISIC_0011166"
+    ],
+    [
+      "ISIC_0000451",
+      "ISIC_0010216"
+    ],
+    [
+      "ISIC_0001105",
+      "ISIC_0009950"
+    ],
+    [
+      "ISIC_0001128",
+      "ISIC_0010358"
+    ],
+    [
+      "ISIC_0001131",
+      "ISIC_0011126"
+    ],
+    [
+      "ISIC_0001134",
+      "ISIC_0010016"
+    ],
+    [
+      "ISIC_0012127",
+      "ISIC_0012970"
+    ],
+    [
+      "ISIC_0012205",
+      "ISIC_0013204"
+    ],
+    [
+      "ISIC_0012290",
+      "ISIC_0013594"
+    ],
+    [
+      "ISIC_0012672",
+      "ISIC_0012673"
+    ],
+    [
+      "ISIC_0012756",
+      "ISIC_0013184"
+    ],
+    [
+      "ISIC_0012787",
+      "ISIC_0012901"
+    ],
+    [
+      "ISIC_0012877",
+      "ISIC_0012878"
+    ],
+    [
+      "ISIC_0013579",
+      "ISIC_0013577_downsampled"
+    ],
+    [
+      "ISIC_0014480",
+      "ISIC_0014507"
+    ],
+    [
+      "ISIC_0014369_downsampled",
+      "ISIC_0333091"
+    ],
+    [
+      "ISIC_8454818",
+      "ISIC_0766935"
+    ]
+  ],
+  "ids_available": {
+    "lesion": 2159,
+    "patient": 729,
+    "lesion19": 763,
+    "lesion20": 541,
+    "patient20": 541
+  },
+  "test_images_with_archive_lesion_id": 163,
+  "test_images_with_archive_patient_id": 21,
+  "groups_by_picture_and_recod": {
+    "images": 3507,
+    "groups": 3064,
+    "groups_of_2_or_more": 152
+  },
+  "groups_with_ids": {
+    "images": 3507,
+    "groups": 3040,
+    "groups_of_2_or_more": 170
+  },
+  "known_pair": {
+    "known_pair_in_one_group": true,
+    "known_pair_in_one_group_by_picture_or_recod_only": true,
+    "known_pair_matched_points": 175
+  },
+  "test_groups": 413,
+  "v1_split_crossing": {
+    "pictures_and_recod_only": {
+      "groups": 5,
+      "images": 10,
+      "groups_with_test": 2,
+      "test_images": 2,
+      "other_images_next_to_test": 2
+    },
+    "with_lesion_and_patient_ids": {
+      "groups": 8,
+      "images": 16,
+      "groups_with_test": 4,
+      "test_images": 4,
+      "other_images_next_to_test": 4
+    }
+  },
+  "v2_split_crossing": {
+    "groups": 0,
+    "images": 0,
+    "groups_with_test": 0,
+    "test_images": 0,
+    "other_images_next_to_test": 0
+  },
+  "image_models": {
+    "test_images_sharing_a_group_with_isic2017_train_or_val": 9,
+    "test_images_flagged": 10
+  },
+  "sizes_v1": {
+    "train": 858,
+    "test": 416,
+    "cal": 364,
+    "val": 329
+  },
+  "sizes_v2": {
+    "train": 860,
+    "test": 416,
+    "cal": 358,
+    "val": 329,
+    "excluded": 4
+  },
+  "moved": [
+    {
+      "image_id": "ISIC_0000420",
+      "source": "isic2017",
+      "v1": "cal",
+      "v2": "excluded"
+    },
+    {
+      "image_id": "ISIC_0000439",
+      "source": "isic2017",
+      "v1": "cal",
+      "v2": "train"
+    },
+    {
+      "image_id": "ISIC_0001134",
+      "source": "isic2017",
+      "v1": "cal",
+      "v2": "val"
+    },
+    {
+      "image_id": "ISIC_0013498",
+      "source": "isic2017",
+      "v1": "train",
+      "v2": "excluded"
+    },
+    {
+      "image_id": "ISIC_0014795",
+      "source": "isic2017",
+      "v1": "cal",
+      "v2": "train"
+    },
+    {
+      "image_id": "ISIC_0014819",
+      "source": "isic2017",
+      "v1": "val",
+      "v2": "train"
+    },
+    {
+      "image_id": "ISIC_0015124",
+      "source": "isic2017",
+      "v1": "cal",
+      "v2": "excluded"
+    },
+    {
+      "image_id": "ISIC_0014077_downsampled",
+      "source": "isic2019",
+      "v1": "cal",
+      "v2": "excluded"
+    }
+  ],
+  "split_file": "training/sequence/paper_v2/split_grouped.csv",
+  "split_sha256": "41380ce59582f0196b8e93eb07d894df9779d67d5e732c9c8e008509b85dbbb5"
+}

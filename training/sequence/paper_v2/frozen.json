@@ -1,0 +1,72 @@
+{
+  "what": "Every choice of the paper v2 evaluation, made before its test run. See choose.py for the rules.",
+  "code_commit_when_chosen": "fbc21bcaecf0e2dabc17d51197db5a09d0826c8f",
+  "split": {
+    "file": "training/sequence/paper_v2/split_grouped.csv",
+    "sha256": "41380ce59582f0196b8e93eb07d894df9779d67d5e732c9c8e008509b85dbbb5"
+  },
+  "model": {
+    "version": "paper_v2 (grouped split)",
+    "sha256": {
+      "sequence.onnx": "6e151b9d23ece78b4e14045c5ecd1957e5c7f18c62c66fd873f291fb6c6a2149",
+      "sequence_preprocess.npz": "a0cc1cb6c8a14691f08c53083b9f94435c292620546149a76cee9e2450f90031",
+      "sequence.json": "368fa0967e0a127fc07222685f72140c402f01d115a0db536d6849ff329c3ab1"
+    }
+  },
+  "visits_grouped_sha256": "ca3d72895f4dd5964c630d71c3b6886e1cdccc841547e674c6c080203906676e",
+  "thresholds": {
+    "t1": 0.17418552168081594,
+    "t2": 0.392829529898035
+  },
+  "tau_mi": 0.17837150802020593,
+  "single_visit": {
+    "slope": 0.20449185021998012,
+    "intercept": -0.0387449065353357,
+    "main": 0.4092869504885769,
+    "second": 0.18974876307555294
+  },
+  "conformal": {
+    "target": 0.9,
+    "tolerance": 0.02,
+    "chosen": "class_conditional",
+    "quantiles": {
+      "marginal": {
+        "stable": 0.3851357230848429,
+        "progressed": 0.3851357230848429
+      },
+      "class_conditional": {
+        "stable": 0.2977834087541398,
+        "progressed": 0.8087916992725663
+      }
+    },
+    "calibration_lesions": 358,
+    "calibration_progressed": 126,
+    "cross_validation": {
+      "class_conditional": {
+        "overall": 0.9005586592178771,
+        "stable": 0.9006465517241379,
+        "progressed": 0.9003968253968253,
+        "one_outcome": 0.9597765363128492
+      },
+      "marginal": {
+        "overall": 0.9018156424581006,
+        "stable": 0.9349137931034482,
+        "progressed": 0.8408730158730158,
+        "one_outcome": 0.9789106145251397
+      }
+    }
+  },
+  "outline_confidence_limit": 0.85,
+  "test_scenario_seed": 10000,
+  "bootstrap": {
+    "seed": 0,
+    "samples": 2000
+  },
+  "secondary_analysis": "All metrics again without the test lesions whose lesion or patient the image models saw (image_models_saw_group).",
+  "conclusions_checked": [
+    "sequence model beats single visit (95 % CI of the AUROC difference above 0)",
+    "sequence model beats the growth rule (same test)",
+    "conformal coverage is below 0.88",
+    "no changing melanoma is marked routine"
+  ]
+}
