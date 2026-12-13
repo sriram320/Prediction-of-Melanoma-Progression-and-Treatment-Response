@@ -206,6 +206,7 @@ async def _context(db: AsyncSession, report: Report, signer: User, signed_at: da
         review = await latest_review(db, pred.id)
         exp = await db.scalar(select(Explanation).where(Explanation.prediction_id == pred.id))
         ctx.model_name, ctx.model_version, ctx.is_mock = model.name, model.version, model.is_mock
+        ctx.is_research = not model.is_mock
         ctx.ai_category, ctx.referral_flag, ctx.is_baseline = pred.risk_category, pred.referral_flag, pred.is_baseline
         ctx.risk_score = float(pred.risk_score) if pred.risk_score is not None else None
         ctx.uncertainty_score = float(pred.uncertainty_score) if pred.uncertainty_score is not None else None
@@ -220,6 +221,7 @@ async def _context(db: AsyncSession, report: Report, signer: User, signed_at: da
     else:
         active = await db.scalar(select(ModelVersion).where(ModelVersion.is_active.is_(True)))
         ctx.is_mock = bool(active and active.is_mock)  # the platform is still in mock mode: keep the watermark
+        ctx.is_research = bool(active and not active.is_mock)
     return ctx
 
 

@@ -49,6 +49,9 @@ class Settings(BaseSettings):
     job_stale_after_s: int = 300  # a 'running' job older than this is assumed orphaned and re-queued
     job_max_attempts: int = 3
     segmentation_confidence_threshold: float = 0.6
+    # Trained models report a stricter kind of confidence (agreement of 8 outlines): never accept less than the design's
+    # tau_seg = 0.85 (Week 6, Table 5), even when the setting above still has the mock's value.
+    trained_model_min_mask_confidence: float = 0.85
 
     # Reports
     display_timezone: str = "Asia/Kolkata"  # timestamps printed on reports

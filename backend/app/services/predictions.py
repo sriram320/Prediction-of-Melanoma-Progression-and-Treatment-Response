@@ -19,7 +19,11 @@ ACTIVE_JOB = ("queued", "running")
 
 async def model_info(db: AsyncSession, model_version_id: uuid.UUID | None) -> ModelInfo | None:
     mv = await db.get(ModelVersion, model_version_id) if model_version_id else None
-    return ModelInfo(name=mv.name, version=mv.version, is_mock=mv.is_mock) if mv else None
+    if mv is None:
+        return None
+    t = (mv.metrics or {}).get("thresholds") or {}
+    return ModelInfo(name=mv.name, version=mv.version, is_mock=mv.is_mock,
+                     thresholds=[t["t1"], t["t2"]] if "t1" in t and "t2" in t else None)
 
 
 def _float(v) -> float | None:

@@ -125,7 +125,7 @@ docs/Implementation_Document.md      Week1/2/4 *.docx (repo root, original desig
 | P3 Inference pipeline (mock) | ✅ Done 2026-10-31 (50 backend + 10 ml-service tests; analysis runs in ~2.6 s on the demo lesion; doctor/admin analysis panel, technician jobs page) |
 | P4 Doctor review & PDF reports | ✅ Done 2026-10-31 (58 backend tests; worklist, review/override, outline editor, treatments, report editor, sign/release/amend, patient Reports page) |
 | P5 Dashboards, fairness, audit viewer | ✅ Done 2026-10-31 (64 backend tests; risk trend + measurement charts, hospital activity dashboard, fairness report for SA/HA/DR with CSV export, audit viewer for SA/HA with hash-chain verification, histopathology results on biopsies/excisions; migration 0004) |
-| P6 Real model integration | 🚧 In progress 2026-10-31: Sriram trains the model on Google Colab with the team's Week 5-9 code (`training/`). Step 1 (U-Net segmentation, notebook 01) trained 2026-11-01 as 0.1.0 (1,946 train images = ISIC 2017 + new ISIC 2018; test Dice 0.907 TTA vs 0.900 Week 5, confidence AUROC 0.875; ONNX in `ml_service/models/melanotrack-longitudinal/0.1.0/`, 0.8 s/image 8-view on CPU). Step 2 (EfficientNet-B3 classifier + 256-d embedding + OOD stats + numpy Grad-CAM, notebook 02) trained 2026-11-01 as 0.1.0 on 49,972 images (ISIC 2017 train + ISIC 2019/2020, deduplicated, split by lesion/patient; best epoch 4 of 15): ISIC 2017 test melanoma AUROC 0.870 [0.824-0.910] vs 0.802 best in Week 9; internal ISIC 2019/2020 test AUROC 0.934, ECE 0.010 after temperature 1.19; installed next to the segmentation files and re-checked on the laptop CPU. Known gaps: ISIC 2020 melanoma sensitivity 0.37 at the pooled Youden threshold (AUROC 0.875), and the embedding OOD score flags 0/39 synthetic non-dermoscopy images, so step 4 must add image-level gates. Steps 3-4 (sequence model, ONNX adapter) to follow |
+| P6 Real model integration | ✅ Built 2026-12-13 (research model on simulated follow-up; real serial data still needed): Sriram trains the model on Google Colab with the team's Week 5-9 code (`training/`). Step 1 (U-Net segmentation, notebook 01) trained 2026-11-01 as 0.1.0 (1,946 train images = ISIC 2017 + new ISIC 2018; test Dice 0.907 TTA vs 0.900 Week 5, confidence AUROC 0.875; ONNX in `ml_service/models/melanotrack-longitudinal/0.1.0/`, 0.8 s/image 8-view on CPU). Step 2 (EfficientNet-B3 classifier + 256-d embedding + OOD stats + numpy Grad-CAM, notebook 02) trained 2026-11-01 as 0.1.0 on 49,972 images (ISIC 2017 train + ISIC 2019/2020, deduplicated, split by lesion/patient; best epoch 4 of 15): ISIC 2017 test melanoma AUROC 0.870 [0.824-0.910] vs 0.802 best in Week 9; internal ISIC 2019/2020 test AUROC 0.934, ECE 0.010 after temperature 1.19; installed next to the segmentation files and re-checked on the laptop CPU. Known gaps: ISIC 2020 melanoma sensitivity 0.37 at the pooled Youden threshold (AUROC 0.875), and the embedding OOD score flags 0/39 synthetic non-dermoscopy images, so step 4 adds image-level gates. Step 3 (sequence model, trained 2026-12-13 on the laptop CPU, `training/sequence/`): five GRU-128 + attention networks on 2,215 ISIC lesions with SIMULATED follow-up (1,967 kept); on 415 ISIC 2017 test lesions AUROC 0.961 [0.942-0.977] for melanoma-or-suspicious-change vs 0.905 change features, 0.743 area growth, 0.684 single image; ECE 0.050, conformal coverage 0.848 (target 0.90). With all referral checks: 0/61 changing melanomas but 6/17 melanomas WITHOUT visible change end in routine monitoring; 26% of lesions are withheld (referral). Step 4: `LongitudinalAdapter` (`ml_service/app/adapters/longitudinal.py`, code in `app/longitudinal/`), `register_model.py`, research banner/watermark, per-model thresholds in the UI; verified live end to end on a scratch database (about 8 s for 5 visits on CPU), 24 ml-service + 64 backend tests, all 39 non-dermoscopy pictures refer. Default is still the mock; switch with `start_ml_service.ps1 -Model trained` + `register_model activate`. Open: real serial data, the questions below |
 | P7 Hardening (RLS, backups, tests, FHIR) | ⏳ Not started |
 
 ## 8. Open questions for the user (remove when answered)
@@ -144,17 +144,15 @@ docs/Implementation_Document.md      Week1/2/4 *.docx (repo root, original desig
   visits hidden; never quality scores, notes or AI output. Confirm.)
 - Should technicians be able to remove a wrongly uploaded image? (P2 has no delete; a doctor can exclude the visit.)
 - Does the server have an NVIDIA GPU? (Less critical now: trained models run on CPU with ONNX Runtime.)
-- When the trained model is active, `is_mock=false` removes the "MOCK MODEL" watermark. Proposed: show "RESEARCH
-  MODEL — NOT FOR CLINICAL USE" instead, since it is validated only on public and simulated data. Confirm before P6.
-- Segmentation τ_seg: the value tuned on validation (0.94) flags 94/430 test images (22%) for mask confirmation, and
-  each unconfirmed flag becomes a referral; Week 5's 0.85 flags 22 (5%) but misses more bad masks. Which to use?
-- Classifier operating point: Youden thresholds (0.18 ISIC 2017, 0.097 ISIC 2019/2020) catch only 15/41 ISIC 2020
-  melanomas (screening-like photos); a sensitivity-first threshold (e.g. 0.018) catches 33/41 at 80% specificity.
-  The single-image probability is an input to the sequence model, not the final category. Which threshold should the
-  per-visit display and the step 3 model use?
-- OOD: the classifier's Mahalanobis score (τ_OOD 15.4) does not flag noise, flat colour or stripe images. Proposed
-  for step 4: an unrecognised image triggers referral if ANY of OOD, quality (blur/glare), segmentation confidence
-  or "no lesion found" fires, with a test that all 39 sanity images end in referral. Confirm.
+- Implemented as the cautious default, please confirm the wording: while the trained model is active the UI and PDFs
+  show "RESEARCH MODEL — NOT FOR CLINICAL USE" instead of the mock watermark.
+- Segmentation τ_seg: 0.85 (Week 5) is used for trained models (`trained_model_min_mask_confidence`); it flags 5% of
+  test images. The value tuned on validation (0.94) flags 22% but misses fewer bad masks. Confirm 0.85?
+- Melanomas without visible change are the model's weak spot (6 of 17 test cases end in routine monitoring, because
+  the single-image classifier scores them low too). Should a high single-image melanoma probability alone force a
+  referral? At a threshold with 5% false alarms on the calibration split (0.19) it would catch some, not all.
+- Doctor-corrected outlines are not sent to the ml-service (contract gap): a re-run measures with the U-Net outline
+  again. Add the confirmed mask to `ImageInput`?
 - Real serial dermoscopy: access to the UQ longitudinal dataset (Sci Data 2025) to be requested by the user/mentor.
 - Hosting target (lab machine / cloud VM / local demo) and domain for HTTPS.
 - Keep the name "MelanoTrack"?

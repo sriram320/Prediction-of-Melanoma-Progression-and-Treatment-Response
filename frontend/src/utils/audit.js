@@ -27,6 +27,7 @@ export const ACTION_LABELS = {
   "report.amend": "Started an amendment",
   "report.download": "Opened a report PDF",
   "document.visibility": "Changed document sharing",
+  "model.register": "Registered a model version",
   "model.activate": "Activated a model version",
   "hospital.create": "Created a hospital",
   "hospital.update": "Changed hospital details",

@@ -4,7 +4,7 @@ Two variants from one context:
 - patient:   plain language, the doctor's category, summary and recommendation, photos, sign-off. No AI numbers.
 - clinician: adds the AI result (score, uncertainty, reasons), the review, the change summary, the difference map
              and the doctor's notes.
-Both carry the disclaimer, and a watermark while the model is a mock (invariant 8).
+Both carry the disclaimer, and a watermark while the model is a mock or a research model (invariant 8).
 """
 import io
 from dataclasses import dataclass, field
@@ -15,6 +15,7 @@ from zoneinfo import ZoneInfo
 
 from fpdf import FPDF
 from fpdf.enums import MethodReturnValue, XPos, YPos
+from PIL import Image
 
 from app.core.config import settings
 
@@ -73,6 +74,7 @@ class ReportContext:
     model_name: str | None = None
     model_version: str | None = None
     is_mock: bool = False
+    is_research: bool = False  # a trained model that is not validated for clinical use
     ai_category: str | None = None
     risk_score: float | None = None
     uncertainty_score: float | None = None
@@ -97,6 +99,12 @@ def _fonts() -> tuple[str | None, str | None]:
         if regular and Path(regular).exists():
             return regular, bold if bold and Path(bold).exists() else regular
     return None, None
+
+
+def picture_ratio(data: bytes) -> float:
+    """Height divided by width."""
+    with Image.open(io.BytesIO(data)) as im:
+        return im.height / im.width
 
 
 def _local(dt: datetime) -> str:
@@ -143,14 +151,15 @@ class _ReportPDF(FPDF):
         self.set_line_width(0.6)
         self.line(16, self.get_y() + 2, 194, self.get_y() + 2)
         self.ln(5)
-        if ctx.is_mock:
+        notice = "MOCK MODEL" if ctx.is_mock else "RESEARCH MODEL" if ctx.is_research else None
+        if notice:
             self.set_fill_color(252, 236, 200)
             self.font(8.5, True, (150, 90, 0))
-            self.cell(0, 6, "MOCK MODEL - NOT FOR CLINICAL USE", align="C", fill=True,
+            self.cell(0, 6, f"{notice} - NOT FOR CLINICAL USE", align="C", fill=True,
                       new_x=XPos.LMARGIN, new_y=YPos.NEXT)
             with self.rotation(35, 105, 160), self.local_context(fill_opacity=0.10):
-                self.font(54, True, (200, 120, 0))
-                self.text(28, 172, "MOCK MODEL")
+                self.font(54 if ctx.is_mock else 44, True, (200, 120, 0))
+                self.text(28, 172, notice)
             self.ln(2)
 
     def footer(self):
@@ -210,16 +219,17 @@ class _ReportPDF(FPDF):
     def photos(self, photos: list[tuple[date, bytes]]):
         shown = photos[-6:]
         width = min(40.0, (178 - 4 * (len(shown) - 1)) / len(shown))
-        if self.get_y() + width * 0.75 + 10 > 297 - 22:
+        height = max(width * picture_ratio(jpeg) for _, jpeg in shown)
+        if self.get_y() + height + 10 > 297 - 22:
             self.add_page()
         y = self.get_y()
         for i, (visit_date, jpeg) in enumerate(shown):
             x = 16 + i * (width + 4)
             self.image(io.BytesIO(jpeg), x=x, y=y, w=width)
-            self.set_xy(x, y + width * 0.75 + 1)
+            self.set_xy(x, y + height + 1)
             self.font(8, color=MUTED)
             self.cell(width, 5, visit_date.strftime("%d %b %Y"), align="C")
-        self.set_y(y + width * 0.75 + 8)
+        self.set_y(y + height + 8)
 
 
 def render(ctx: ReportContext, variant: str) -> bytes:
@@ -273,9 +283,9 @@ def render(ctx: ReportContext, variant: str) -> bytes:
             for s in ctx.change_summary:
                 pdf.paragraph(f"-  {s}", 10)
         if ctx.difference_map_png:
+            if pdf.get_y() + 10 + 95 * picture_ratio(ctx.difference_map_png) > 297 - 22:
+                pdf.add_page()  # before the heading, so it stays with its picture
             pdf.heading("Difference map (first vs latest visit, after alignment)")
-            if pdf.get_y() + 75 > 297 - 22:
-                pdf.add_page()
             pdf.image(io.BytesIO(ctx.difference_map_png), x=16, w=95)
             pdf.ln(2)
         if ctx.doctor_notes:
@@ -283,8 +293,9 @@ def render(ctx: ReportContext, variant: str) -> bytes:
             pdf.paragraph(ctx.doctor_notes, 10)
         if ctx.model_name:
             pdf.heading("Model")
-            pdf.paragraph(f"{ctx.model_name} {ctx.model_version}" + (" (mock, not for clinical use)" if ctx.is_mock
-                                                                     else ""), 9.5, MUTED)
+            pdf.paragraph(f"{ctx.model_name} {ctx.model_version}" + (
+                " (mock, not for clinical use)" if ctx.is_mock else
+                " (research model, not validated for clinical use)" if ctx.is_research else ""), 9.5, MUTED)
 
     pdf.ln(4)
     if pdf.get_y() > 297 - 45:

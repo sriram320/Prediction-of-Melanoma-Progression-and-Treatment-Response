@@ -8,7 +8,7 @@ import ImageViewer from "../../components/ImageViewer.jsx";
 import SecureImage from "../../components/SecureImage.jsx";
 import { Alert } from "../../components/ui.jsx";
 import {
-  featureLabel, formatFeature, REASON_CODES, RISK_CATEGORIES, RISK_THRESHOLDS,
+  featureLabel, formatFeature, REASON_CODES, modelNotice, RISK_CATEGORIES, riskThresholds,
 } from "../../utils/clinical.js";
 import { actionLabel } from "../../utils/audit.js";
 import { formatDate, formatDateTime } from "../../utils/format.js";
@@ -17,16 +17,18 @@ import ReviewBox from "./ReviewBox.jsx";
 const roleLabel = (r) => ROLE_LABELS[r] || r;
 
 /** Risk score on a 0-1 track, with the category thresholds marked. Value and category are also given as text. */
-function RiskMeter({ score, tone }) {
+function RiskMeter({ score, tone, thresholds }) {
   return (
     <div className="risk-meter" role="img"
-      aria-label={`Risk score ${score.toFixed(2)} on a scale of 0 to 1; thresholds at ${RISK_THRESHOLDS.join(" and ")}`}>
+      aria-label={`Risk score ${score.toFixed(2)} on a scale of 0 to 1; thresholds at ${thresholds.map((t) => t.toFixed(2)).join(" and ")}`}>
       <div className={`risk-meter__track risk-meter__track--${tone}`}>
         <div className={`risk-meter__fill risk-meter__fill--${tone}`} style={{ width: `${Math.max(score * 100, 2)}%` }} />
-        {RISK_THRESHOLDS.map((t) => <span key={t} className="risk-meter__tick" style={{ left: `${t * 100}%` }} />)}
+        {thresholds.map((t) => <span key={t} className="risk-meter__tick" style={{ left: `${t * 100}%` }} />)}
       </div>
       <div className="risk-meter__scale" aria-hidden="true">
-        <span>0</span><span style={{ left: "35%" }}>0.35</span><span style={{ left: "65%" }}>0.65</span><span>1</span>
+        <span>0</span>
+        {thresholds.map((t) => <span key={t} style={{ left: `${t * 100}%` }}>{t.toFixed(2)}</span>)}
+        <span>1</span>
       </div>
     </div>
   );
@@ -69,7 +71,7 @@ function Verdict({ p }) {
           {p.uncertainty_score != null && <span>Uncertainty <strong>{p.uncertainty_score.toFixed(2)}</strong></span>}
           {p.change_score != null && <span>Change <strong>{p.change_score.toFixed(2)}</strong></span>}
         </div>
-        <RiskMeter score={p.risk_score} tone={cat.tone} />
+        <RiskMeter score={p.risk_score} tone={cat.tone} thresholds={riskThresholds(p.model)} />
       </div>
     </div>
   );
@@ -113,10 +115,12 @@ function Measurements({ features, attention }) {
 
 /** Risk score per analysed visit, plus each measurement over the visits as small multiples (one axis each). */
 function Trends({ prediction: p, lesionId }) {
-  const { data: history } = useQuery({
+  const { data: allHistory } = useQuery({
     queryKey: ["lesion", lesionId, "timeline", "predictions", p.id],
     queryFn: () => get(`/lesions/${lesionId}/predictions`),
   });
+  // Scores of different models are not on the same scale, so only this model's results share one line.
+  const history = allHistory?.filter((h) => h.model.name === p.model.name && h.model.version === p.model.version);
   const keys = [...new Set(p.visit_features.flatMap((f) => Object.keys(f.features)))];
   const series = keys.map((k) => ({
     key: k,
@@ -128,7 +132,7 @@ function Trends({ prediction: p, lesionId }) {
   return (
     <div className="stack stack--sm">
       <h3 className="analysis-panel__h">Trend</h3>
-      {history && <RiskTrendChart history={history} id="risk-trend-chart" />}
+      {history && <RiskTrendChart history={history} thresholds={riskThresholds(p.model)} id="risk-trend-chart" />}
       {history && scored === 1 && (
         <p className="faint" style={{ fontSize: "0.82rem" }}>One scored result so far. The trend fills in as later visits are analysed.</p>
       )}
@@ -188,7 +192,7 @@ export default function AnalysisPanel({ prediction: p, lesionId, onReviewed }) {
 
   return (
     <section className="card analysis-panel" aria-labelledby="analysis-title">
-      {p.model.is_mock && <div className="analysis-panel__mock">MOCK MODEL — NOT FOR CLINICAL USE</div>}
+      <div className="analysis-panel__mock">{modelNotice(p.model)}</div>
       <div className="card__header">
         <div>
           <h2 id="analysis-title" className="card__title">AI analysis</h2>

@@ -94,7 +94,7 @@ Legend: SA super_admin · HA hospital_admin · DR doctor · TE technician · PT 
 ### Analysis
 | `POST /lesions/{id}/analyze` | DR TE | `{visit_id?}` (default latest) → **202** `{job_id, status:"queued"}`; 409 if a job is already queued/running |
 | `GET /jobs/{id}` | DR TE | `{status, error?, prediction_id?}` |
-| `GET /predictions/{id}` | HA DR | full prediction + `model:{name,version,is_mock}` |
+| `GET /predictions/{id}` | HA DR | full prediction + `model:{name,version,is_mock,thresholds}` (`thresholds` = `[t1,t2]` of the trained model, `null` for the mock) |
 | `GET /predictions/{id}/explanation` | HA DR | `{attention_weights, difference_map_file_id, saliency_file_id, change_summary[], registration_warning}` |
 | `POST /predictions/{id}/review` | DR | `{decision, final_category, reason}`; reason required if overridden **or** if the prediction was referred |
 | `GET/POST /lesions/{id}/treatment-events` | DR | `{treatment_type, treatment_date, notes}` |
@@ -228,7 +228,7 @@ Legend: SA super_admin · HA hospital_admin · DR doctor · TE technician · PT 
 `patient.update`, `patient.invite`, `patient.activate`, `file.upload`, `file.read`, `visit.create`,
 `visit.exclude`, `mask.update`, `job.create`, `prediction.create`, `prediction.review`,
 `report.create`, `report.sign`, `report.release`, `report.amend`, `report.download`,
-`document.visibility`, `model.activate`, `hospital.create`, `hospital.update` (P1), `lesion.create` (P2), `treatment.create` (P4),
+`document.visibility`, `model.register` (P6), `model.activate`, `hospital.create`, `hospital.update` (P1), `lesion.create` (P2), `treatment.create` (P4),
 `treatment.update`, `audit.verify` (P5).
 Patient changes log field names only, never values.
 `app/services/audit.py` rejects any action not in this list.

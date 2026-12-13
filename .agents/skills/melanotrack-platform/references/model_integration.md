@@ -1,7 +1,6 @@
 # Model Integration (ml-service + ModelAdapter)
 
-The trained model is delivered later by the ML teammates. Everything on the web side is built against this
-contract, so swapping the mock for the real model means writing **one adapter file** and changing an env var.
+Two adapters exist: `mock` (default) and `longitudinal` (the trained research model, §4c). Both follow this contract.
 
 ## 1. Service boundary
 - Container `ml-service` (FastAPI) runs on the internal Docker network only, with no published port.
@@ -121,11 +120,11 @@ The registry is in `adapters/__init__.py`: `ADAPTERS = {"mock": MockAdapter, ...
 - `MOCK_FORCE_ERROR=1` raises an exception (used to test the safety wrapper).
 - Always returns `is_mock=True`; its version is the last part of `MODEL_DIR`.
 
-## 4b. Training (P6, in progress)
+## 4b. Training (P6)
 The model is now trained in-house on Google Colab: `training/README.md` (steps, Drive layout, rules) and
 `training/notebooks/`. Artifacts arrive as ONNX files + JSON metadata in `MyDrive/melanotrack/models/
 melanotrack-longitudinal/<version>/` (e.g. `segmentation.onnx`, `segmentation.json` with input size, mean/std, TTA,
-`tau_seg`, metrics). The adapter will run them with ONNX Runtime (CPU) and OpenCV; no torch in the ml-service.
+`tau_seg`, metrics). The adapter runs them with ONNX Runtime (CPU) and OpenCV; no torch in the ml-service.
 Step 2 adds `classifier.onnx` (inputs 300 px; outputs `logits` over 9 diagnoses, a 256-d `embedding` and the
 `features` map), `classifier.json` (temperature, classes, thresholds), `classifier_ood.npz` (Mahalanobis mean,
 precision, `tau_ood`) and `classifier_cam.npz` (weights for numpy Grad-CAM, formula in the JSON). Average logits and
@@ -133,10 +132,31 @@ embeddings over the 8 TTA views; `melanoma_probability = softmax(logits / T)[MEL
 alone misses flat-colour, stripe and noise images (0/39 flagged), so the adapter must also refer on low quality,
 low segmentation confidence or no lesion found. The ISIC 2020-type melanomas get low probabilities, so do not use
 the probability alone as a "routine" signal.
-Note: `tau_seg` is a TTA-agreement threshold (Week 5: 0.85); set the backend's `SEGMENTATION_CONFIDENCE_THRESHOLD` to
-match when the adapter goes live (the mock uses solidity with 0.6).
+`tau_seg` is a TTA-agreement threshold: for non-mock models the backend uses max(setting, 0.85)
+(`trained_model_min_mask_confidence`); the mock uses solidity with 0.6.
 
-## 5. Integrating the real model (checklist)
+## 4c. LongitudinalAdapter (trained model, P6 steps 3-4)
+- Files in `MODEL_DIR`: `segmentation.*`, `classifier.*`, `classifier_ood.npz`, `classifier_cam.npz`, `sequence.onnx`,
+  `sequence.json` (temperatures, t1/t2, conformal `q_hat`, `tau_mi`, `image_checks`, metrics), `sequence_preprocess.npz`,
+  `MODEL_CARD.md`. Every threshold comes from the JSON, so a retrained model needs no code change.
+- Code: `ml_service/app/longitudinal/` (`vision`, `register`, `features`, `texture`, `tokens`, `decision`, `explain`). The
+  training script imports the same code, so training and serving cannot drift apart. `texture.py` replaces scikit-image,
+  whose DLL Smart App Control blocks; it matches scikit-image 0.24 to 6e-16.
+- Target: "progressed" = melanoma OR suspicious change. Category: risk < t1 (0.22) routine, < t2 (0.51) shortened
+  interval, else specialist referral. t1/t2 are chosen on validation; the UI reads them from `model.thresholds`.
+- Referral reasons: blur or glare (`low_image_quality`); not dermoscopic or Mahalanobis distance > τ_OOD
+  (`out_of_distribution`); no lesion outlined (`segmentation_low_confidence`); failed alignment
+  (`registration_uncertain`); conformal set without exactly one outcome (`ambiguous_prediction`); ensemble mutual
+  information > τ_MI (`model_disagreement`).
+- Uses at most 6 visits (the first and the latest five) and one image per visit (dermoscopic preferred). Age, sex and
+  site are not used: they carry no information about simulated progression.
+- Retrain: `fetch_images.py`, `build_sequences.py` (about 1 h 45 min on 7 CPU processes), `train_sequence.py` (about 1 min)
+  in `training/sequence/`.
+- Switch (from `backend/`): `python -m app.scripts.register_model register <folder>`, then `activate <name> <version>`,
+  and start the ml-service with the same model (`start_ml_service.ps1 -Model trained`). A mismatch is stored as
+  `model_error` referrals. `activate mock 0.1.0` switches back.
+
+## 5. Integrating another model (checklist)
 1. Receive from teammates: weights (TorchScript/ONNX preferred), preprocessing spec, sequence and time-gap
    encoding, segmentation weights + threshold, calibration temperature, category thresholds,
    uncertainty method + referral threshold, conformal quantile, Grad-CAM target layer, `requirements.txt`
@@ -148,8 +168,8 @@ match when the adapter goes live (the mock uses solidity with 0.6).
 5. Put the test vectors in `ml_service/tests/vectors/`; `pytest ml_service/tests/test_<name>.py` must match the
    expected outputs within tolerance.
 6. Set `MODEL_ADAPTER=<name>`, `MODEL_DIR=/models/<name>/<version>`, then run `docker compose up -d --build ml-service`.
-7. `POST /api/v1/models` with metrics + model card, then `POST /models/{id}/activate`. The mock watermark disappears automatically
-   because `is_mock=false`.
+7. `python -m app.scripts.register_model register <folder>` and `activate <name> <version>` (there is no API for this
+   yet). With `is_mock=false` the mock watermark is replaced by the research-model one.
 8. Update the SKILL.md status table (P6).
 
 ## 6. Backend safety wrapper (`backend/app/services/inference.py`), applied to every result

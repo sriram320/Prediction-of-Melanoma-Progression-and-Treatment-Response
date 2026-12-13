@@ -20,6 +20,7 @@ class ModelInfo(BaseModel):
     name: str
     version: str
     is_mock: bool
+    thresholds: list[float] | None = None  # risk scores where the category changes; None = the mock's 0.35 / 0.65
 
 
 class JobOut(BaseModel):

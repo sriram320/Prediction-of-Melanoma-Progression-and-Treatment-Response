@@ -118,7 +118,7 @@ export default function ReportEditor() {
         actions={<Badge kind={status.kind} dot>{status.label}</Badge>} />
 
       <div className="stack">
-        {r.model?.is_mock && <Alert kind="warning">Based on the MOCK model. The PDFs carry a "not for clinical use" watermark.</Alert>}
+        {r.model && <Alert kind="warning">Based on {r.model.is_mock ? "the MOCK model" : "a RESEARCH model that is not clinically validated"}. The PDFs carry a "not for clinical use" watermark.</Alert>}
         {r.supersedes_number && <Alert kind="info">This version replaces report {r.supersedes_number}. The patient keeps seeing the old version until this one is released.</Alert>}
         {r.superseded_by_id && (
           <Alert kind="warning">

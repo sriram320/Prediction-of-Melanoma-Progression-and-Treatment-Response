@@ -41,7 +41,7 @@ def test_full_analysis_flow(client, ml):
     assert job["prediction_id"] and job["error"] is None
 
     pred = client.get(f"{API}/predictions/{job['prediction_id']}", headers=auth(doctor)).json()
-    assert pred["model"] == {"name": "mock", "version": "0.1.0", "is_mock": True}
+    assert pred["model"] == {"name": "mock", "version": "0.1.0", "is_mock": True, "thresholds": None}
     assert pred["is_baseline"] is False and pred["visit_id"] == visits[-1]["id"]
     assert pred["referral_flag"] or pred["risk_category"] in ("routine_monitoring", "shortened_interval",
                                                               "specialist_referral")

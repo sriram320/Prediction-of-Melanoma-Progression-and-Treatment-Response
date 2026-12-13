@@ -1,12 +1,20 @@
-"""Adapter registry. Add the teammates' model here: ADAPTERS["<name>"] = TheirAdapter (see model_integration.md §5)."""
+"""Adapter registry: MODEL_ADAPTER picks one by name (see model_integration.md §5)."""
 import os
 from functools import lru_cache
 from pathlib import Path
+from typing import Callable
 
 from .base import ModelAdapter
 from .mock import MockAdapter
 
-ADAPTERS: dict[str, type] = {"mock": MockAdapter}
+
+
+def _longitudinal() -> ModelAdapter:
+    from .longitudinal import LongitudinalAdapter  # imported on use: needs OpenCV, SciPy and ONNX Runtime
+    return LongitudinalAdapter()
+
+
+ADAPTERS: dict[str, Callable[[], ModelAdapter]] = {"mock": MockAdapter, "longitudinal": _longitudinal}
 
 
 @lru_cache(maxsize=1)

@@ -86,7 +86,13 @@ export const REASON_CODES = {
   ambiguous_prediction: "Result sits on a category boundary",
 };
 
-export const RISK_THRESHOLDS = [0.35, 0.65];
+export const RISK_THRESHOLDS = [0.35, 0.65]; // the mock model's; a trained model sends its own
+
+/** Risk scores at which this model changes category. */
+export const riskThresholds = (model) => (model?.thresholds?.length === 2 ? model.thresholds : RISK_THRESHOLDS);
+
+/** Every model here is either the mock or an unvalidated research model, so a notice is always shown. Fail-safe: unknown = mock. */
+export const modelNotice = (model) => `${model?.is_mock === false ? "RESEARCH" : "MOCK"} MODEL — NOT FOR CLINICAL USE`;
 
 const FEATURES = {
   area_relative_to_baseline: { label: "Area vs first visit", format: (v) => `${v.toFixed(2)}×` },

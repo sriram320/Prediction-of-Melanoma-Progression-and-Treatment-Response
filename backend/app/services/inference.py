@@ -130,8 +130,11 @@ def apply_safety_wrapper(output: PredictionOutput | None, error: str | None, *, 
                           error=error or "No model output")
 
     reasons = list(dict.fromkeys(output.reason_codes))
+    tau_seg = settings.segmentation_confidence_threshold
+    if not model.is_mock:
+        tau_seg = max(tau_seg, settings.trained_model_min_mask_confidence)
     low_conf = [r.image_id for r in output.images
-                if r.mask_confidence is not None and r.mask_confidence < settings.segmentation_confidence_threshold
+                if r.mask_confidence is not None and r.mask_confidence < tau_seg
                 and r.image_id not in confirmed_image_ids]
     if low_conf and "segmentation_low_confidence" not in reasons:
         reasons.append("segmentation_low_confidence")

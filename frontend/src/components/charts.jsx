@@ -83,7 +83,7 @@ function timeDomain(xs) {
  * Risk score of a lesion over its visits (the newest analysis of each visit). The category bands sit behind the
  * line; visits whose newest result was a referral (no score) are marked with a labelled vertical line instead.
  */
-export function RiskTrendChart({ history, id }) {
+export function RiskTrendChart({ history, id, thresholds = RISK_THRESHOLDS }) {
   const byVisit = new Map();
   for (const p of history) {
     if (p.is_baseline) continue;
@@ -97,9 +97,9 @@ export function RiskTrendChart({ history, id }) {
   if (!points.length && !referrals.length) return null;
   const xs = [...points.map((d) => d.x), ...referrals];
   const bands = [
-    [0, RISK_THRESHOLDS[0], "routine", "Routine"],
-    [RISK_THRESHOLDS[0], RISK_THRESHOLDS[1], "shortened", "Shortened interval"],
-    [RISK_THRESHOLDS[1], 1, "referral", "Specialist referral"],
+    [0, thresholds[0], "routine", "Routine"],
+    [thresholds[0], thresholds[1], "shortened", "Shortened interval"],
+    [thresholds[1], 1, "referral", "Specialist referral"],
   ];
 
   return (
@@ -116,7 +116,7 @@ export function RiskTrendChart({ history, id }) {
           {grid()}
           <XAxis dataKey="x" type="number" scale="time" domain={timeDomain(xs)} ticks={[...new Set(xs)].sort()}
             tickFormatter={shortDate} {...axisProps()} />
-          <YAxis domain={[0, 1]} ticks={[0, ...RISK_THRESHOLDS, 1]} {...axisProps()} axisLine={false} width={48} />
+          <YAxis domain={[0, 1]} ticks={[0, ...thresholds, 1]} tickFormatter={(v) => +v.toFixed(2)} {...axisProps()} axisLine={false} width={48} />
           {referrals.map((x) => (
             <ReferenceLine key={x} x={x} stroke={token("referral")} strokeWidth={2}
               label={{ value: "Referred", position: "top", fill: token("text-muted"), fontSize: 11 }} />
@@ -150,7 +150,7 @@ export function MiniLine({ data, format, id, label }) {
     <div className="chart chart--xs" id={id} role="img"
       aria-label={`${label}: ${data.map((d) => `${shortDate(d.x)} ${format(d.value)}`).join(", ")}`}>
       <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={data} margin={{ top: 8, right: 10, bottom: 0, left: -18 }}>
+        <LineChart data={data} margin={{ top: 8, right: 10, bottom: 0, left: -6 }}>
           {grid()}
           <XAxis dataKey="x" type="number" scale="time" domain={timeDomain(xs)} ticks={[xs[0], xs[xs.length - 1]]}
             tickFormatter={shortDate} {...axisProps()} />

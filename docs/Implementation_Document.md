@@ -206,7 +206,7 @@ This is the default (`MODEL_ADAPTER=mock`). It produces **deterministic, realist
 | `referral_flag = true` | `risk_category` forced to `NULL`; the UI shows "Refer to dermatologist" |
 | Segmentation confidence below threshold | Visit marked `needs_mask_review`; no score until a doctor confirms the mask |
 | Registration uncertain | Difference map shown with a warning banner (M10) |
-| Mock model active | Watermark on the UI and PDF |
+| Mock or research model active | Watermark on the UI and PDF |
 
 ### 7.4 Model handover checklist (give this to your teammates)
 1. **Weights format:** TorchScript (`.pt`) or ONNX preferred. Otherwise `state_dict` plus the exact model class code.
@@ -219,7 +219,7 @@ This is the default (`MODEL_ADAPTER=mock`). It produces **deterministic, realist
 8. **Test vectors:** 3–5 sample lesion sequences with expected outputs, used for a regression test.
 9. **Model card:** training data, metrics (AUROC, AUPRC, calibration error), subgroup results, known limitations.
 
-Integration steps: drop the files into `ml_service/models/<name>/<version>/`, write `adapters/<name>.py`, set `MODEL_ADAPTER=<name>`, run the test vectors, then register the version through `POST /v1/models` and activate it.
+Integration steps: drop the files into `ml_service/models/<name>/<version>/`, write `adapters/<name>.py`, set `MODEL_ADAPTER=<name>`, run the test vectors, then register and activate the version with `python -m app.scripts.register_model`.
 
 ### 7.5 Training plan (P6, as built)
 The model is trained by the team on **Google Colab** (free T4 GPU) from notebooks in `training/notebooks/`, reusing
@@ -376,16 +376,20 @@ the browser sees a single origin. Docker Compose (with PostgreSQL 16) remains th
 
 ## 13. Phased roadmap
 
-Status as of 2026-11-01: **P0-P5 are done** (verified with a native local run against PostgreSQL 18, 64 backend and
-10 ml-service tests; `docker compose up` has not been run yet). **P6 has started**: the model is being trained on
+Status as of 2026-12-13: **P0-P6 are built** (64 backend and 24 ml-service tests; `docker compose up` has not been run
+yet). For **P6**, the image models were trained on
 Google Colab with the team's Week 5-9 code (`training/`, see its README). Step 1, lesion segmentation, is trained
 (model 0.1.0: test Dice 0.907 with TTA vs 0.900 in Week 5; confidence AUROC 0.875 vs 0.824; 0.8 s per image on CPU
 with ONNX Runtime). Step 2, the EfficientNet-B3 melanoma classifier and image embedding, is trained on 49,972 ISIC 2017-2020 images
 (model 0.1.0: ISIC 2017 test melanoma AUROC 0.870 vs 0.802 for the best Week 9 model; internal ISIC 2019/2020 test
 AUROC 0.934, calibration error 0.010). Two gaps carry into the adapter: low sensitivity on ISIC 2020 screening
 photos at the default threshold, and an OOD score that misses synthetic non-dermoscopy images (step 4 adds
-image-level gates). The sequence model and the ONNX adapter follow. P7 (hardening) can proceed in
-parallel.
+image-level gates). Step 3, the sequence model (five GRU-128 + attention networks), is trained on **simulated** follow-up
+visits: on 415 ISIC 2017 test lesions AUROC 0.961 [0.942-0.977], against 0.743 for an area-growth rule and 0.684 for a
+single image. This shows the method works on simulated change; it is not clinical performance. Its main weakness is
+melanoma without visible change: 6 of 17 such test lesions end in routine monitoring. Step 4, the `longitudinal`
+adapter, is verified end to end on the website (upload, analysis in about 8 s for 5 visits on CPU, review, PDF). The mock
+stays the default until the team switches. Next: real serial dermoscopy data and P7 (hardening).
 
 | Phase | Deliverable | Done when |
 |---|---|---|
@@ -395,7 +399,7 @@ parallel.
 | **P3 Inference (mock)** ✅ | Job queue, worker, ml-service with `MockAdapter`, predictions/explanations, safety wrapper | Analyze returns a result in under 60 s; a forced error produces a referral flag |
 | **P4 Review & reports** ✅ | Doctor worklist, analysis view, override, mask correction, PDF reports, sign/release, patient report view | Released PDF is downloadable by the patient; drafts are invisible to the patient |
 | **P5 Dashboards** ✅ | Risk trend charts, hospital stats, fairness report (S1), audit viewer | Subgroup table renders from prediction and review data |
-| **P6 Real model** | Teammates' model behind the adapter, test vectors pass, model version registry | `MODEL_ADAPTER=<real>` passes the regression tests; watermark removed |
+| **P6 Real model** ✅ | Trained model behind the `longitudinal` adapter, tests, model version registry | `MODEL_ADAPTER=longitudinal` passes the tests; the mock watermark becomes "RESEARCH MODEL — NOT FOR CLINICAL USE" |
 | **P7 Hardening** | RLS, rate limits, backups, test coverage, optional FHIR export / DICOM import | Security checklist (§11) fully ticked |
 
 ---

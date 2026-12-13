@@ -8,6 +8,7 @@ the team's design documents (Week 5 to 9) and reuses the team's code.
 | `melanotrack_ml/` | The team's Week 5-9 code and results (segmentation, registration, features, sequence simulator, temporal models). See its README. |
 | `melanotrack_ml/splits/isic2017_splits.csv` | The ISIC 2017 split used everywhere: the 430 test images of Weeks 5-9 (81 melanomas), plus train/validation split by near-duplicate group. Built by `melanotrack_ml/scripts/make_splits.py`. |
 | `notebooks/` | Google Colab notebooks, one per training step. Edit the `.py` file, then rebuild the `.ipynb`. |
+| `sequence/` | Step 3, run on the laptop CPU (no GPU needed): `fetch_images.py` → `build_sequences.py` → `train_sequence.py`. Working files go to `data/sequence/` (git-ignored). |
 | `tools/build_notebooks.py` | Builds `notebooks/*.ipynb` from `notebooks/*.py` and checks every cell compiles. |
 
 ## The steps (Week 6 design)
@@ -16,8 +17,8 @@ the team's design documents (Week 5 to 9) and reuses the team's code.
 |---|---|---|---|---|
 | 1 | M3 segmentation | U-Net, ResNet-34 encoder, 512 px, 8-way TTA confidence | ISIC 2017 + ISIC 2018 Task 1 | Trained (0.1.0): test Dice 0.907 vs 0.900 in Week 5 · `01_segmentation_unet.ipynb` |
 | 2 | M5 per-visit encoder | EfficientNet-B3 fine-tuned at 300 px on 9 diagnoses: calibrated melanoma probability, 256-d embedding, Mahalanobis OOD statistics, Grad-CAM | ISIC 2017 splits + ISIC 2019 (HAM10000, BCN20000, MSK) + ISIC 2020; copies of ISIC 2017 images removed, split by lesion/patient | Trained (0.1.0): ISIC 2017 test AUROC 0.870 vs 0.802 best in Week 9 · `02_classifier_effnet.ipynb` |
-| 3 | M7/M8/M11 sequence model | GRU-128 + attention over the step 2 embeddings, 5-seed ensemble, focal loss, temperature scaling, conformal set, OOD threshold | Simulated sequences (Week 7 simulator) now; real serial dermoscopy when access is granted | Later |
-| 4 | Packaging | ONNX models + `ml_service/app/adapters/longitudinal.py`, test vectors, model card | | Later |
+| 3 | M7/M8/M11 sequence model | Five GRU-128 + attention networks over the step 2 embeddings and the 29 measurements, focal loss, temperature scaling, conformal set, disagreement limit | **Simulated** follow-up of 2,215 ISIC lesions the classifier never trained on; real serial dermoscopy when access is granted | Trained (0.1.0): AUROC 0.961 vs 0.684 for a single image, on simulated follow-up of the ISIC 2017 test lesions · `sequence/` |
+| 4 | Packaging | ONNX models + `ml_service/app/adapters/longitudinal.py`, tests, model card | | Done: see `model_integration.md` §4c for how to switch the website to it |
 
 Registration (M4, skin-anchored SIFT) and the 29 descriptors (M5) are classical code from `melanotrack_ml/src/`
 and need no training. Real serial data: the University of Queensland's longitudinal dermoscopy dataset
