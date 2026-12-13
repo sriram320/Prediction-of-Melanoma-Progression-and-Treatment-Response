@@ -1,0 +1,42 @@
+18:06:00 commit 31106dd5435044edaaec47b2ef5e4c3ccd2ea225 | python 3.11.9 | numpy 2.2.6
+18:07:06 sequence.auroc                     0.9605984299
+18:07:06 sequence.auprc                     0.9500369558
+18:07:06 sequence.brier                     0.0759794765
+18:07:06 sequence.ece                       0.0495412428
+18:07:06 sequence.sensitivity               0.8535031847
+18:07:06 sequence.specificity               0.9186046512
+18:07:06 sequence.precision                 0.8645161290
+18:07:06 sequence.f1                        0.8589743590
+18:07:06 sequence.ci_low                    0.9423083822
+18:07:06 sequence.ci_high                   0.9773570525
+18:07:06 single_visit.auroc                 0.6837258678
+18:07:06 single_visit.auprc                 0.5849832927
+18:07:06 single_visit.brier                 0.2173456798
+18:07:06 single_visit.ece                   0.0595827354
+18:07:06 single_visit.sensitivity           0.2866242038
+18:07:06 single_visit.specificity           0.9031007752
+18:07:06 single_visit.precision             0.6428571429
+18:07:06 single_visit.f1                    0.3964757709
+18:07:06 change_features.auroc              0.9046561003
+18:07:06 growth_rule.auroc                  0.7430997877
+18:07:06 conformal.coverage                 0.8481927711
+18:07:06 lesions                            415
+18:07:06 progressed                         157
+18:07:06 changing.total                     61
+18:07:06 changing.specialist                45
+18:07:06 changing.routine                   0
+18:07:06 changing.no_category               16
+18:07:06 changing.no_category_model_only    4
+18:07:06 unchanged.total                    17
+18:07:06 unchanged.routine                  6
+18:07:06 unchanged.routine_model_only       10
+18:07:06 non_skin.referred                  39
+18:07:06 non_skin.total                     39
+18:07:06 cut-offs {"sequence_t2": 0.5107605354107803, "sequence_t2_recomputed_from_validation": 0.5107605595356182, "sequence_t1": 0.22390453896425713, "single_visit_calibrated": 0.4035060401980392, "validation_samples": 1316, "validation_lesions": 329, "validation_samples_not_progressed": 903}
+18:07:06 splits {"test_lesions_evaluated": 415, "unique_image_ids": 415, "all_from_test_split": true, "distinct_near_duplicate_groups": 414, "test_images_chosen": 430, "test_images_with_usable_outline": 416, "overlap_by_image_id": {"train": 0, "val": 0, "cal": 0}, "overlap_by_lesion_or_patient_group": {"train": 0, "val": 0, "cal": 0}, "overlap_with_isic2017_training_split_of_the_image_models": {"by_image_id": 0, "by_group": 0}, "lesions_used": {"cal": 364, "test": 416, "train": 858, "val": 329}, "test_lesions_where_a_visit_without_outline_was_left_out_of_the_pool": 1}
+18:07:06 non-skin {"total": 39, "referred": 39, "referred_without_outline_confidence_check": 39, "by_check": {"low_image_quality": 23, "out_of_distribution": 0, "no_lesion_found": 38, "weak_outline": 39}}
+18:07:06 extra checks, lesions hit {"glare": 18, "blur": 0, "unfamiliar_image": 23, "failed_alignment": 33}
+18:07:06 45 comparisons with the audit and the saved model: all match
+18:07:06 running the automated tests
+18:10:13 tests {"ml_service": {"passed": 24, "failed": 0, "error": 0, "skipped": 0, "summary": "24 passed, 1 warning in 93.62s (0:01:33)", "exit_code": 0}, "backend": {"passed": 64, "failed": 0, "error": 0, "skipped": 0, "summary": "64 passed, 1 warning in 92.35s (0:01:32)", "exit_code": 0}, "environment": {"venv": "backend/.venv", "python": "3.11.9", "numpy": "2.1.3"}, "passed": 88}
+18:10:13 written to results/paper_2026-12-13
