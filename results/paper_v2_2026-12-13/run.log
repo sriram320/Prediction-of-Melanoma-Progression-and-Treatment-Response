@@ -1,0 +1,10 @@
+# Run 1, code at 49aa7908fe5d40c8bf8d7bdf79ebb04f156748ff: stopped at the v0.1.0 comparison, no results written
+STOPPED: v0.1.0 does not reproduce:
+single visit auroc: was 0.6837258677726756, now 0.6837505554732632
+single visit auprc: was 0.584983292728193, now 0.5849774723452118
+
+# Run 2, after the ranking fix
+$ D:/ml-venv/Scripts/python training/sequence/paper_v2/evaluate_v2.py
+start 2026-12-13T21:01:40+05:30 commit 425909e79e37dd15a150d468946c986a9d4f196c
+written results/paper_v2_2026-12-13 | The grouped split does not change any of the four conclusions checked. | Chosen variant per lesion: 0.904, within the 0.88-0.92 band. Per visit: 0.879, **missed**: below the 0.88-0.92 band.
+exit 0 end 2026-12-13T21:04:45+05:30

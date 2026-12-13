@@ -1,0 +1,2569 @@
+{
+  "what": "Sequence model on SIMULATED follow-up of public ISIC images. Not clinical performance, and not the Week 14 gradient-boosted model.",
+  "created": "2026-12-13T21:03:31+05:30",
+  "run_commit": "425909e79e37dd15a150d468946c986a9d4f196c",
+  "freeze_commit": "49aa7908fe5d40c8bf8d7bdf79ebb04f156748ff",
+  "frozen": {
+    "what": "Every choice of the paper v2 evaluation, made before its test run. See choose.py for the rules.",
+    "code_commit_when_chosen": "fbc21bcaecf0e2dabc17d51197db5a09d0826c8f",
+    "split": {
+      "file": "training/sequence/paper_v2/split_grouped.csv",
+      "sha256": "41380ce59582f0196b8e93eb07d894df9779d67d5e732c9c8e008509b85dbbb5"
+    },
+    "model": {
+      "version": "paper_v2 (grouped split)",
+      "sha256": {
+        "sequence.onnx": "6e151b9d23ece78b4e14045c5ecd1957e5c7f18c62c66fd873f291fb6c6a2149",
+        "sequence_preprocess.npz": "a0cc1cb6c8a14691f08c53083b9f94435c292620546149a76cee9e2450f90031",
+        "sequence.json": "368fa0967e0a127fc07222685f72140c402f01d115a0db536d6849ff329c3ab1"
+      }
+    },
+    "visits_grouped_sha256": "ca3d72895f4dd5964c630d71c3b6886e1cdccc841547e674c6c080203906676e",
+    "thresholds": {
+      "t1": 0.17418552168081594,
+      "t2": 0.392829529898035
+    },
+    "tau_mi": 0.17837150802020593,
+    "single_visit": {
+      "slope": 0.20449185021998012,
+      "intercept": -0.0387449065353357,
+      "main": 0.4092869504885769,
+      "second": 0.18974876307555294
+    },
+    "conformal": {
+      "target": 0.9,
+      "tolerance": 0.02,
+      "chosen": "class_conditional",
+      "quantiles": {
+        "marginal": {
+          "stable": 0.3851357230848429,
+          "progressed": 0.3851357230848429
+        },
+        "class_conditional": {
+          "stable": 0.2977834087541398,
+          "progressed": 0.8087916992725663
+        }
+      },
+      "calibration_lesions": 358,
+      "calibration_progressed": 126,
+      "cross_validation": {
+        "class_conditional": {
+          "overall": 0.9005586592178771,
+          "stable": 0.9006465517241379,
+          "progressed": 0.9003968253968253,
+          "one_outcome": 0.9597765363128492
+        },
+        "marginal": {
+          "overall": 0.9018156424581006,
+          "stable": 0.9349137931034482,
+          "progressed": 0.8408730158730158,
+          "one_outcome": 0.9789106145251397
+        }
+      }
+    },
+    "outline_confidence_limit": 0.85,
+    "test_scenario_seed": 10000,
+    "bootstrap": {
+      "seed": 0,
+      "samples": 2000
+    },
+    "secondary_analysis": "All metrics again without the test lesions whose lesion or patient the image models saw (image_models_saw_group).",
+    "conclusions_checked": [
+      "sequence model beats single visit (95 % CI of the AUROC difference above 0)",
+      "sequence model beats the growth rule (same test)",
+      "conformal coverage is below 0.88",
+      "no changing melanoma is marked routine"
+    ]
+  },
+  "v1_reproduced": {
+    "values_compared": 70,
+    "differences": []
+  },
+  "grouping": {
+    "method": "SIFT + RANSAC on 256 px thumbnails, plus ISIC lesion and patient ids, plus the earlier RECOD groups",
+    "threshold_matched_points": 15,
+    "pairs_compared": 134673,
+    "pairs_above_threshold": 42,
+    "pairs_above_threshold_list": [
+      [
+        "ISIC_0000157",
+        "ISIC_0014946"
+      ],
+      [
+        "ISIC_0000164",
+        "ISIC_0014795"
+      ],
+      [
+        "ISIC_0000165",
+        "ISIC_0014788"
+      ],
+      [
+        "ISIC_0000171",
+        "ISIC_0015124"
+      ],
+      [
+        "ISIC_0000177",
+        "ISIC_0014657"
+      ],
+      [
+        "ISIC_0000204",
+        "ISIC_0014748"
+      ],
+      [
+        "ISIC_0000205",
+        "ISIC_0014742"
+      ],
+      [
+        "ISIC_0000206",
+        "ISIC_0014739"
+      ],
+      [
+        "ISIC_0000215",
+        "ISIC_0015313"
+      ],
+      [
+        "ISIC_0000222",
+        "ISIC_0014846"
+      ],
+      [
+        "ISIC_0000223",
+        "ISIC_0014818"
+      ],
+      [
+        "ISIC_0000224",
+        "ISIC_0014791"
+      ],
+      [
+        "ISIC_0000225",
+        "ISIC_0014778"
+      ],
+      [
+        "ISIC_0000229",
+        "ISIC_0014771"
+      ],
+      [
+        "ISIC_0000240",
+        "ISIC_0009998"
+      ],
+      [
+        "ISIC_0000392",
+        "ISIC_0010475"
+      ],
+      [
+        "ISIC_0000396",
+        "ISIC_0009880"
+      ],
+      [
+        "ISIC_0000397",
+        "ISIC_0010074"
+      ],
+      [
+        "ISIC_0000410",
+        "ISIC_0009955"
+      ],
+      [
+        "ISIC_0000416",
+        "ISIC_0011292"
+      ],
+      [
+        "ISIC_0000419",
+        "ISIC_0010465"
+      ],
+      [
+        "ISIC_0000420",
+        "ISIC_0009910"
+      ],
+      [
+        "ISIC_0000427",
+        "ISIC_0011333"
+      ],
+      [
+        "ISIC_0000436",
+        "ISIC_0010573"
+      ],
+      [
+        "ISIC_0000439",
+        "ISIC_0010853"
+      ],
+      [
+        "ISIC_0000444",
+        "ISIC_0011166"
+      ],
+      [
+        "ISIC_0000451",
+        "ISIC_0010216"
+      ],
+      [
+        "ISIC_0001105",
+        "ISIC_0009950"
+      ],
+      [
+        "ISIC_0001128",
+        "ISIC_0010358"
+      ],
+      [
+        "ISIC_0001131",
+        "ISIC_0011126"
+      ],
+      [
+        "ISIC_0001134",
+        "ISIC_0010016"
+      ],
+      [
+        "ISIC_0012127",
+        "ISIC_0012970"
+      ],
+      [
+        "ISIC_0012205",
+        "ISIC_0013204"
+      ],
+      [
+        "ISIC_0012290",
+        "ISIC_0013594"
+      ],
+      [
+        "ISIC_0012672",
+        "ISIC_0012673"
+      ],
+      [
+        "ISIC_0012756",
+        "ISIC_0013184"
+      ],
+      [
+        "ISIC_0012787",
+        "ISIC_0012901"
+      ],
+      [
+        "ISIC_0012877",
+        "ISIC_0012878"
+      ],
+      [
+        "ISIC_0013579",
+        "ISIC_0013577_downsampled"
+      ],
+      [
+        "ISIC_0014480",
+        "ISIC_0014507"
+      ],
+      [
+        "ISIC_0014369_downsampled",
+        "ISIC_0333091"
+      ],
+      [
+        "ISIC_8454818",
+        "ISIC_0766935"
+      ]
+    ],
+    "ids_available": {
+      "lesion": 2159,
+      "patient": 729,
+      "lesion19": 763,
+      "lesion20": 541,
+      "patient20": 541
+    },
+    "test_images_with_archive_lesion_id": 163,
+    "test_images_with_archive_patient_id": 21,
+    "groups_by_picture_and_recod": {
+      "images": 3507,
+      "groups": 3064,
+      "groups_of_2_or_more": 152
+    },
+    "groups_with_ids": {
+      "images": 3507,
+      "groups": 3040,
+      "groups_of_2_or_more": 170
+    },
+    "known_pair": {
+      "known_pair_in_one_group": true,
+      "known_pair_in_one_group_by_picture_or_recod_only": true,
+      "known_pair_matched_points": 175
+    },
+    "test_groups": 413,
+    "v1_split_crossing": {
+      "pictures_and_recod_only": {
+        "groups": 5,
+        "images": 10,
+        "groups_with_test": 2,
+        "test_images": 2,
+        "other_images_next_to_test": 2
+      },
+      "with_lesion_and_patient_ids": {
+        "groups": 8,
+        "images": 16,
+        "groups_with_test": 4,
+        "test_images": 4,
+        "other_images_next_to_test": 4
+      }
+    },
+    "v2_split_crossing": {
+      "groups": 0,
+      "images": 0,
+      "groups_with_test": 0,
+      "test_images": 0,
+      "other_images_next_to_test": 0
+    },
+    "image_models": {
+      "test_images_sharing_a_group_with_isic2017_train_or_val": 9,
+      "test_images_flagged": 10
+    },
+    "sizes_v1": {
+      "train": 858,
+      "test": 416,
+      "cal": 364,
+      "val": 329
+    },
+    "sizes_v2": {
+      "train": 860,
+      "test": 416,
+      "cal": 358,
+      "val": 329,
+      "excluded": 4
+    },
+    "moved": [
+      {
+        "image_id": "ISIC_0000420",
+        "source": "isic2017",
+        "v1": "cal",
+        "v2": "excluded"
+      },
+      {
+        "image_id": "ISIC_0000439",
+        "source": "isic2017",
+        "v1": "cal",
+        "v2": "train"
+      },
+      {
+        "image_id": "ISIC_0001134",
+        "source": "isic2017",
+        "v1": "cal",
+        "v2": "val"
+      },
+      {
+        "image_id": "ISIC_0013498",
+        "source": "isic2017",
+        "v1": "train",
+        "v2": "excluded"
+      },
+      {
+        "image_id": "ISIC_0014795",
+        "source": "isic2017",
+        "v1": "cal",
+        "v2": "train"
+      },
+      {
+        "image_id": "ISIC_0014819",
+        "source": "isic2017",
+        "v1": "val",
+        "v2": "train"
+      },
+      {
+        "image_id": "ISIC_0015124",
+        "source": "isic2017",
+        "v1": "cal",
+        "v2": "excluded"
+      },
+      {
+        "image_id": "ISIC_0014077_downsampled",
+        "source": "isic2019",
+        "v1": "cal",
+        "v2": "excluded"
+      }
+    ],
+    "split_file": "training/sequence/paper_v2/split_grouped.csv",
+    "split_sha256": "41380ce59582f0196b8e93eb07d894df9779d67d5e732c9c8e008509b85dbbb5"
+  },
+  "item1_v1": {
+    "sequence": {
+      "auroc": 0.9605984298622426,
+      "auprc": 0.9500369557753664,
+      "brier": 0.07597947647255622,
+      "ece": 0.049541242843365,
+      "sensitivity": 0.8535031847133758,
+      "specificity": 0.9186046511627907,
+      "precision": 0.864516129032258,
+      "f1": 0.858974358974359,
+      "ci": [
+        0.9423083821927217,
+        0.9773570524946573
+      ],
+      "cutoff": 0.5107605354107803,
+      "confusion": {
+        "tp": 134,
+        "fn": 23,
+        "fp": 21,
+        "tn": 237
+      }
+    },
+    "n": 415,
+    "progressed": 157,
+    "single_main": {
+      "auroc": 0.6837258677726756,
+      "auprc": 0.584983292728193,
+      "brier": 0.21734567977664743,
+      "ece": 0.05958273543863125,
+      "sensitivity": 0.28662420382165604,
+      "specificity": 0.9031007751937985,
+      "precision": 0.6428571428571429,
+      "f1": 0.3964757709251101,
+      "ci": [
+        0.627985065943735,
+        0.7356774624317217
+      ],
+      "cutoff": 0.4035060401980392,
+      "confusion": {
+        "tp": 45,
+        "fn": 112,
+        "fp": 25,
+        "tn": 233
+      }
+    },
+    "single_second": {
+      "auroc": 0.6837258677726756,
+      "auprc": 0.584983292728193,
+      "brier": 0.21734567977664743,
+      "ece": 0.05958273543863125,
+      "sensitivity": 0.9872611464968153,
+      "specificity": 0.08914728682170543,
+      "precision": 0.3974358974358974,
+      "f1": 0.5667276051188299,
+      "ci": [
+        0.627985065943735,
+        0.7356774624317217
+      ],
+      "cutoff": 0.19528104520426626,
+      "confusion": {
+        "tp": 155,
+        "fn": 2,
+        "fp": 235,
+        "tn": 23
+      }
+    },
+    "growth": {
+      "auroc": 0.743099787685775,
+      "ci": [
+        0.6846212477797164,
+        0.799507590697127
+      ]
+    },
+    "difference_ci": {
+      "sequence_minus_single": [
+        0.22423113937456218,
+        0.3325702329704907
+      ],
+      "sequence_minus_growth": [
+        0.16423367274967476,
+        0.2758815222033138
+      ]
+    }
+  },
+  "item1_v2": {
+    "sequence": {
+      "auroc": 0.9600306127487286,
+      "auprc": 0.9505880610956717,
+      "brier": 0.07329105790997886,
+      "ece": 0.03824619224182762,
+      "sensitivity": 0.8662420382165605,
+      "specificity": 0.9147286821705426,
+      "precision": 0.8607594936708861,
+      "f1": 0.8634920634920635,
+      "ci": [
+        0.9410840250776291,
+        0.9773603425775735
+      ],
+      "cutoff": 0.392829529898035,
+      "confusion": {
+        "tp": 136,
+        "fn": 21,
+        "fp": 22,
+        "tn": 236
+      }
+    },
+    "n": 415,
+    "progressed": 157,
+    "single_main": {
+      "auroc": 0.6837258677726756,
+      "auprc": 0.584983292728193,
+      "brier": 0.21605279058043989,
+      "ece": 0.05373471996914098,
+      "sensitivity": 0.3184713375796178,
+      "specificity": 0.875968992248062,
+      "precision": 0.6097560975609756,
+      "f1": 0.4184100418410041,
+      "ci": [
+        0.627985065943735,
+        0.7356774624317217
+      ],
+      "cutoff": 0.4092869504885769,
+      "confusion": {
+        "tp": 50,
+        "fn": 107,
+        "fp": 32,
+        "tn": 226
+      }
+    },
+    "single_second": {
+      "auroc": 0.6837258677726756,
+      "auprc": 0.584983292728193,
+      "brier": 0.21605279058043989,
+      "ece": 0.05373471996914098,
+      "sensitivity": 0.9872611464968153,
+      "specificity": 0.08914728682170543,
+      "precision": 0.3974358974358974,
+      "f1": 0.5667276051188299,
+      "ci": [
+        0.627985065943735,
+        0.7356774624317217
+      ],
+      "cutoff": 0.18974876307555294,
+      "confusion": {
+        "tp": 155,
+        "fn": 2,
+        "fp": 235,
+        "tn": 23
+      }
+    },
+    "growth": {
+      "auroc": 0.743099787685775,
+      "ci": [
+        0.6846212477797164,
+        0.799507590697127
+      ]
+    },
+    "difference_ci": {
+      "sequence_minus_single": [
+        0.22388358009546133,
+        0.3314967404950109
+      ],
+      "sequence_minus_growth": [
+        0.16218772345193028,
+        0.27526687564883767
+      ]
+    }
+  },
+  "auroc_v2_minus_v1_ci": [
+    -0.006117459739467571,
+    0.004649469084374879
+  ],
+  "image_models_saw": 10,
+  "clean_v1": {
+    "sequence": {
+      "auroc": 0.9594566407675862,
+      "auprc": 0.9475647247793124,
+      "brier": 0.07734397785125464,
+      "ece": 0.051735607258902645,
+      "sensitivity": 0.847682119205298,
+      "specificity": 0.9173228346456693,
+      "precision": 0.8590604026845637,
+      "f1": 0.8533333333333333,
+      "ci": [
+        0.9416015174281808,
+        0.9751190193295196
+      ],
+      "cutoff": 0.5107605354107803,
+      "confusion": {
+        "tp": 128,
+        "fn": 23,
+        "fp": 21,
+        "tn": 233
+      }
+    },
+    "n": 405,
+    "progressed": 151,
+    "single_main": {
+      "auroc": 0.6821192052980132,
+      "auprc": 0.5799383601972214,
+      "brier": 0.21595681404805725,
+      "ece": 0.05448943072976253,
+      "sensitivity": 0.2847682119205298,
+      "specificity": 0.905511811023622,
+      "precision": 0.6417910447761194,
+      "f1": 0.39449541284403666,
+      "ci": [
+        0.6295283636476265,
+        0.7339820889596147
+      ],
+      "cutoff": 0.4035060401980392,
+      "confusion": {
+        "tp": 43,
+        "fn": 108,
+        "fp": 24,
+        "tn": 230
+      }
+    },
+    "single_second": {
+      "auroc": 0.6821192052980132,
+      "auprc": 0.5799383601972214,
+      "brier": 0.21595681404805725,
+      "ece": 0.05448943072976253,
+      "sensitivity": 0.9867549668874173,
+      "specificity": 0.09055118110236221,
+      "precision": 0.39210526315789473,
+      "f1": 0.5612052730696798,
+      "ci": [
+        0.6295283636476265,
+        0.7339820889596147
+      ],
+      "cutoff": 0.19528104520426626,
+      "confusion": {
+        "tp": 149,
+        "fn": 2,
+        "fp": 231,
+        "tn": 23
+      }
+    },
+    "growth": {
+      "auroc": 0.7372894613338896,
+      "ci": [
+        0.6779675165192057,
+        0.7934221978476055
+      ]
+    },
+    "difference_ci": {
+      "sequence_minus_single": [
+        0.22726460420390457,
+        0.33223525409598476
+      ],
+      "sequence_minus_growth": [
+        0.1659288350362822,
+        0.2800558007787026
+      ]
+    }
+  },
+  "clean_v2": {
+    "sequence": {
+      "auroc": 0.9589351827710277,
+      "auprc": 0.9482811407650465,
+      "brier": 0.07422017855936906,
+      "ece": 0.04070708779945262,
+      "sensitivity": 0.8609271523178808,
+      "specificity": 0.9133858267716536,
+      "precision": 0.8552631578947368,
+      "f1": 0.858085808580858,
+      "ci": [
+        0.9401977013314102,
+        0.975650123957629
+      ],
+      "cutoff": 0.392829529898035,
+      "confusion": {
+        "tp": 130,
+        "fn": 21,
+        "fp": 22,
+        "tn": 232
+      }
+    },
+    "n": 405,
+    "progressed": 151,
+    "single_main": {
+      "auroc": 0.6821192052980132,
+      "auprc": 0.5799383601972214,
+      "brier": 0.2147451256755012,
+      "ece": 0.04874063902250739,
+      "sensitivity": 0.31788079470198677,
+      "specificity": 0.8779527559055118,
+      "precision": 0.6075949367088608,
+      "f1": 0.4173913043478261,
+      "ci": [
+        0.6295283636476265,
+        0.7339820889596147
+      ],
+      "cutoff": 0.4092869504885769,
+      "confusion": {
+        "tp": 48,
+        "fn": 103,
+        "fp": 31,
+        "tn": 223
+      }
+    },
+    "single_second": {
+      "auroc": 0.6821192052980132,
+      "auprc": 0.5799383601972214,
+      "brier": 0.2147451256755012,
+      "ece": 0.04874063902250739,
+      "sensitivity": 0.9867549668874173,
+      "specificity": 0.09055118110236221,
+      "precision": 0.39210526315789473,
+      "f1": 0.5612052730696798,
+      "ci": [
+        0.6295283636476265,
+        0.7339820889596147
+      ],
+      "cutoff": 0.18974876307555294,
+      "confusion": {
+        "tp": 149,
+        "fn": 2,
+        "fp": 231,
+        "tn": 23
+      }
+    },
+    "growth": {
+      "auroc": 0.7372894613338896,
+      "ci": [
+        0.6779675165192057,
+        0.7934221978476055
+      ]
+    },
+    "difference_ci": {
+      "sequence_minus_single": [
+        0.2270132373174998,
+        0.3316396367722519
+      ],
+      "sequence_minus_growth": [
+        0.1637566318496851,
+        0.2816203196376195
+      ]
+    }
+  },
+  "conclusions": {
+    "checked": [
+      "sequence model beats single visit (95 % CI of the AUROC difference above 0)",
+      "sequence model beats the growth rule (same test)",
+      "conformal coverage is below 0.88",
+      "no changing melanoma is marked routine"
+    ],
+    "v1": [
+      1.0,
+      1.0,
+      true,
+      true
+    ],
+    "v2": [
+      1.0,
+      1.0,
+      true,
+      true
+    ]
+  },
+  "conclusion": "The grouped split does not change any of the four conclusions checked.",
+  "item2": {
+    "v1": {
+      "test_marginal": {
+        "per_lesion": {
+          "coverage": 0.8481927710843373,
+          "n": 415,
+          "one_outcome": 0.9228915662650602
+        },
+        "per_visit": {
+          "coverage": 0.829,
+          "n": 1000,
+          "one_outcome": 0.905
+        },
+        "per_lesion_by_class": {
+          "0": {
+            "coverage": 0.872093023255814,
+            "n": 258,
+            "one_outcome": 0.9224806201550387
+          },
+          "1": {
+            "coverage": 0.8089171974522293,
+            "n": 157,
+            "one_outcome": 0.9235668789808917
+          }
+        },
+        "per_visit_by_class": {
+          "0": {
+            "coverage": 0.8412698412698413,
+            "n": 630,
+            "one_outcome": 0.9047619047619048
+          },
+          "1": {
+            "coverage": 0.8081081081081081,
+            "n": 370,
+            "one_outcome": 0.9054054054054054
+          }
+        },
+        "per_visit_by_visit_number": {
+          "2": {
+            "coverage": 0.7518072289156627,
+            "n": 415,
+            "one_outcome": 0.8578313253012049
+          },
+          "3": {
+            "coverage": 0.8489932885906041,
+            "n": 298,
+            "one_outcome": 0.9228187919463087
+          },
+          "4": {
+            "coverage": 0.9162303664921466,
+            "n": 191,
+            "one_outcome": 0.9528795811518325
+          },
+          "5": {
+            "coverage": 0.9270833333333334,
+            "n": 96,
+            "one_outcome": 0.9583333333333334
+          }
+        },
+        "per_lesion_by_truth": {
+          "benign, no suspicious change": {
+            "coverage": 0.872093023255814,
+            "n": 258,
+            "one_outcome": 0.9224806201550387
+          },
+          "benign, suspicious change": {
+            "coverage": 0.8607594936708861,
+            "n": 79,
+            "one_outcome": 0.9240506329113924
+          },
+          "melanoma, changing": {
+            "coverage": 0.9344262295081968,
+            "n": 61,
+            "one_outcome": 0.9344262295081968
+          },
+          "melanoma, no visible change": {
+            "coverage": 0.11764705882352941,
+            "n": 17,
+            "one_outcome": 0.8823529411764706
+          }
+        },
+        "per_lesion_by_source": {
+          "isic2017": {
+            "coverage": 0.8481927710843373,
+            "n": 415,
+            "one_outcome": 0.9228915662650602
+          }
+        }
+      },
+      "calibration_marginal": {
+        "per_lesion": {
+          "coverage": 0.9038461538461539,
+          "n": 364,
+          "one_outcome": 0.945054945054945
+        },
+        "per_visit": {
+          "coverage": 0.8922558922558923,
+          "n": 891,
+          "one_outcome": 0.9483726150392817
+        },
+        "per_lesion_by_class": {
+          "0": {
+            "coverage": 0.9152542372881356,
+            "n": 236,
+            "one_outcome": 0.9533898305084746
+          },
+          "1": {
+            "coverage": 0.8828125,
+            "n": 128,
+            "one_outcome": 0.9296875
+          }
+        },
+        "per_visit_by_class": {
+          "0": {
+            "coverage": 0.9112627986348123,
+            "n": 586,
+            "one_outcome": 0.9522184300341296
+          },
+          "1": {
+            "coverage": 0.8557377049180328,
+            "n": 305,
+            "one_outcome": 0.940983606557377
+          }
+        },
+        "per_visit_by_visit_number": {
+          "2": {
+            "coverage": 0.8159340659340659,
+            "n": 364,
+            "one_outcome": 0.9010989010989011
+          },
+          "3": {
+            "coverage": 0.9310344827586207,
+            "n": 261,
+            "one_outcome": 0.9808429118773946
+          },
+          "4": {
+            "coverage": 0.9545454545454546,
+            "n": 176,
+            "one_outcome": 0.9772727272727273
+          },
+          "5": {
+            "coverage": 0.9666666666666667,
+            "n": 90,
+            "one_outcome": 0.9888888888888889
+          }
+        },
+        "per_lesion_by_truth": {
+          "benign, no suspicious change": {
+            "coverage": 0.9152542372881356,
+            "n": 236,
+            "one_outcome": 0.9533898305084746
+          },
+          "benign, suspicious change": {
+            "coverage": 0.958904109589041,
+            "n": 73,
+            "one_outcome": 0.958904109589041
+          },
+          "melanoma, changing": {
+            "coverage": 0.9534883720930233,
+            "n": 43,
+            "one_outcome": 0.9534883720930233
+          },
+          "melanoma, no visible change": {
+            "coverage": 0.16666666666666666,
+            "n": 12,
+            "one_outcome": 0.6666666666666666
+          }
+        },
+        "per_lesion_by_source": {
+          "isic2017": {
+            "coverage": 0.8727272727272727,
+            "n": 110,
+            "one_outcome": 0.9363636363636364
+          },
+          "isic2019": {
+            "coverage": 0.922077922077922,
+            "n": 154,
+            "one_outcome": 0.948051948051948
+          },
+          "isic2020": {
+            "coverage": 0.91,
+            "n": 100,
+            "one_outcome": 0.95
+          }
+        }
+      }
+    },
+    "v2": {
+      "test_marginal": {
+        "per_lesion": {
+          "coverage": 0.8722891566265061,
+          "n": 415,
+          "one_outcome": 0.9493975903614458
+        },
+        "per_visit": {
+          "coverage": 0.847,
+          "n": 1000,
+          "one_outcome": 0.924
+        },
+        "per_lesion_by_class": {
+          "0": {
+            "coverage": 0.9147286821705426,
+            "n": 258,
+            "one_outcome": 0.9573643410852714
+          },
+          "1": {
+            "coverage": 0.802547770700637,
+            "n": 157,
+            "one_outcome": 0.9363057324840764
+          }
+        },
+        "per_visit_by_class": {
+          "0": {
+            "coverage": 0.8904761904761904,
+            "n": 630,
+            "one_outcome": 0.9412698412698413
+          },
+          "1": {
+            "coverage": 0.772972972972973,
+            "n": 370,
+            "one_outcome": 0.8945945945945946
+          }
+        },
+        "per_visit_by_visit_number": {
+          "2": {
+            "coverage": 0.7710843373493976,
+            "n": 415,
+            "one_outcome": 0.8819277108433735
+          },
+          "3": {
+            "coverage": 0.8791946308724832,
+            "n": 298,
+            "one_outcome": 0.9463087248322147
+          },
+          "4": {
+            "coverage": 0.9214659685863874,
+            "n": 191,
+            "one_outcome": 0.9581151832460733
+          },
+          "5": {
+            "coverage": 0.9270833333333334,
+            "n": 96,
+            "one_outcome": 0.96875
+          }
+        },
+        "per_lesion_by_truth": {
+          "benign, no suspicious change": {
+            "coverage": 0.9147286821705426,
+            "n": 258,
+            "one_outcome": 0.9573643410852714
+          },
+          "benign, suspicious change": {
+            "coverage": 0.8607594936708861,
+            "n": 79,
+            "one_outcome": 0.9493670886075949
+          },
+          "melanoma, changing": {
+            "coverage": 0.9344262295081968,
+            "n": 61,
+            "one_outcome": 0.9344262295081968
+          },
+          "melanoma, no visible change": {
+            "coverage": 0.058823529411764705,
+            "n": 17,
+            "one_outcome": 0.8823529411764706
+          }
+        },
+        "per_lesion_by_source": {
+          "isic2017": {
+            "coverage": 0.8722891566265061,
+            "n": 415,
+            "one_outcome": 0.9493975903614458
+          }
+        }
+      },
+      "test_class_conditional": {
+        "per_lesion": {
+          "coverage": 0.9036144578313253,
+          "n": 415,
+          "one_outcome": 0.9614457831325302
+        },
+        "per_visit": {
+          "coverage": 0.879,
+          "n": 1000,
+          "one_outcome": 0.954
+        },
+        "per_lesion_by_class": {
+          "0": {
+            "coverage": 0.8875968992248062,
+            "n": 258,
+            "one_outcome": 0.9496124031007752
+          },
+          "1": {
+            "coverage": 0.9299363057324841,
+            "n": 157,
+            "one_outcome": 0.9808917197452229
+          }
+        },
+        "per_visit_by_class": {
+          "0": {
+            "coverage": 0.8492063492063492,
+            "n": 630,
+            "one_outcome": 0.9396825396825397
+          },
+          "1": {
+            "coverage": 0.9297297297297298,
+            "n": 370,
+            "one_outcome": 0.9783783783783784
+          }
+        },
+        "per_visit_by_visit_number": {
+          "2": {
+            "coverage": 0.8216867469879519,
+            "n": 415,
+            "one_outcome": 0.9397590361445783
+          },
+          "3": {
+            "coverage": 0.8993288590604027,
+            "n": 298,
+            "one_outcome": 0.959731543624161
+          },
+          "4": {
+            "coverage": 0.9424083769633508,
+            "n": 191,
+            "one_outcome": 0.9738219895287958
+          },
+          "5": {
+            "coverage": 0.9375,
+            "n": 96,
+            "one_outcome": 0.9583333333333334
+          }
+        },
+        "per_lesion_by_truth": {
+          "benign, no suspicious change": {
+            "coverage": 0.8875968992248062,
+            "n": 258,
+            "one_outcome": 0.9496124031007752
+          },
+          "benign, suspicious change": {
+            "coverage": 0.9873417721518988,
+            "n": 79,
+            "one_outcome": 0.9746835443037974
+          },
+          "melanoma, changing": {
+            "coverage": 1.0,
+            "n": 61,
+            "one_outcome": 1.0
+          },
+          "melanoma, no visible change": {
+            "coverage": 0.4117647058823529,
+            "n": 17,
+            "one_outcome": 0.9411764705882353
+          }
+        },
+        "per_lesion_by_source": {
+          "isic2017": {
+            "coverage": 0.9036144578313253,
+            "n": 415,
+            "one_outcome": 0.9614457831325302
+          }
+        }
+      },
+      "calibration_marginal": {
+        "per_lesion": {
+          "coverage": 0.9050279329608939,
+          "n": 358,
+          "one_outcome": 0.9832402234636871
+        },
+        "per_visit": {
+          "coverage": 0.8923253150057274,
+          "n": 873,
+          "one_outcome": 0.9667812142038946
+        },
+        "per_lesion_by_class": {
+          "0": {
+            "coverage": 0.9396551724137931,
+            "n": 232,
+            "one_outcome": 0.978448275862069
+          },
+          "1": {
+            "coverage": 0.8412698412698413,
+            "n": 126,
+            "one_outcome": 0.9920634920634921
+          }
+        },
+        "per_visit_by_class": {
+          "0": {
+            "coverage": 0.9270462633451957,
+            "n": 562,
+            "one_outcome": 0.9715302491103203
+          },
+          "1": {
+            "coverage": 0.8295819935691319,
+            "n": 311,
+            "one_outcome": 0.9581993569131833
+          }
+        },
+        "per_visit_by_visit_number": {
+          "2": {
+            "coverage": 0.8268156424581006,
+            "n": 358,
+            "one_outcome": 0.9357541899441341
+          },
+          "3": {
+            "coverage": 0.9176470588235294,
+            "n": 255,
+            "one_outcome": 0.9803921568627451
+          },
+          "4": {
+            "coverage": 0.9476744186046512,
+            "n": 172,
+            "one_outcome": 0.9941860465116279
+          },
+          "5": {
+            "coverage": 0.9772727272727273,
+            "n": 88,
+            "one_outcome": 1.0
+          }
+        },
+        "per_lesion_by_truth": {
+          "benign, no suspicious change": {
+            "coverage": 0.9396551724137931,
+            "n": 232,
+            "one_outcome": 0.978448275862069
+          },
+          "benign, suspicious change": {
+            "coverage": 0.9210526315789473,
+            "n": 76,
+            "one_outcome": 1.0
+          },
+          "melanoma, changing": {
+            "coverage": 0.918918918918919,
+            "n": 37,
+            "one_outcome": 0.972972972972973
+          },
+          "melanoma, no visible change": {
+            "coverage": 0.15384615384615385,
+            "n": 13,
+            "one_outcome": 1.0
+          }
+        },
+        "per_lesion_by_source": {
+          "isic2017": {
+            "coverage": 0.8857142857142857,
+            "n": 105,
+            "one_outcome": 0.9904761904761905
+          },
+          "isic2019": {
+            "coverage": 0.9150326797385621,
+            "n": 153,
+            "one_outcome": 0.9673202614379085
+          },
+          "isic2020": {
+            "coverage": 0.91,
+            "n": 100,
+            "one_outcome": 1.0
+          }
+        }
+      },
+      "calibration_class_conditional": {
+        "per_lesion": {
+          "coverage": 0.9078212290502793,
+          "n": 358,
+          "one_outcome": 0.9636871508379888
+        },
+        "per_visit": {
+          "coverage": 0.9060710194730813,
+          "n": 873,
+          "one_outcome": 0.9667812142038946
+        },
+        "per_lesion_by_class": {
+          "0": {
+            "coverage": 0.9051724137931034,
+            "n": 232,
+            "one_outcome": 0.9612068965517241
+          },
+          "1": {
+            "coverage": 0.9126984126984127,
+            "n": 126,
+            "one_outcome": 0.9682539682539683
+          }
+        },
+        "per_visit_by_class": {
+          "0": {
+            "coverage": 0.896797153024911,
+            "n": 562,
+            "one_outcome": 0.9590747330960854
+          },
+          "1": {
+            "coverage": 0.9228295819935691,
+            "n": 311,
+            "one_outcome": 0.9807073954983923
+          }
+        },
+        "per_visit_by_visit_number": {
+          "2": {
+            "coverage": 0.8687150837988827,
+            "n": 358,
+            "one_outcome": 0.9497206703910615
+          },
+          "3": {
+            "coverage": 0.9137254901960784,
+            "n": 255,
+            "one_outcome": 0.9725490196078431
+          },
+          "4": {
+            "coverage": 0.9476744186046512,
+            "n": 172,
+            "one_outcome": 0.9883720930232558
+          },
+          "5": {
+            "coverage": 0.9545454545454546,
+            "n": 88,
+            "one_outcome": 0.9772727272727273
+          }
+        },
+        "per_lesion_by_truth": {
+          "benign, no suspicious change": {
+            "coverage": 0.9051724137931034,
+            "n": 232,
+            "one_outcome": 0.9612068965517241
+          },
+          "benign, suspicious change": {
+            "coverage": 0.9605263157894737,
+            "n": 76,
+            "one_outcome": 1.0
+          },
+          "melanoma, changing": {
+            "coverage": 1.0,
+            "n": 37,
+            "one_outcome": 0.9459459459459459
+          },
+          "melanoma, no visible change": {
+            "coverage": 0.38461538461538464,
+            "n": 13,
+            "one_outcome": 0.8461538461538461
+          }
+        },
+        "per_lesion_by_source": {
+          "isic2017": {
+            "coverage": 0.8571428571428571,
+            "n": 105,
+            "one_outcome": 0.9523809523809523
+          },
+          "isic2019": {
+            "coverage": 0.9281045751633987,
+            "n": 153,
+            "one_outcome": 0.9738562091503268
+          },
+          "isic2020": {
+            "coverage": 0.93,
+            "n": 100,
+            "one_outcome": 0.96
+          }
+        }
+      }
+    },
+    "verdict": "Chosen variant per lesion: 0.904, within the 0.88-0.92 band. Per visit: 0.879, **missed**: below the 0.88-0.92 band."
+  },
+  "item3": {
+    "v1": {
+      "model_only": {
+        "melanoma, changing": {
+          "total": 61,
+          "specialist_referral": 57,
+          "shortened_interval": 0,
+          "routine_monitoring": 0,
+          "no_category": 4
+        },
+        "melanoma, no visible change": {
+          "total": 17,
+          "specialist_referral": 2,
+          "shortened_interval": 2,
+          "routine_monitoring": 10,
+          "no_category": 3
+        },
+        "benign, suspicious change": {
+          "total": 79,
+          "specialist_referral": 68,
+          "shortened_interval": 2,
+          "routine_monitoring": 2,
+          "no_category": 7
+        },
+        "benign, no suspicious change": {
+          "total": 258,
+          "specialist_referral": 11,
+          "shortened_interval": 10,
+          "routine_monitoring": 209,
+          "no_category": 28
+        },
+        "all lesions": {
+          "total": 415,
+          "specialist_referral": 138,
+          "shortened_interval": 14,
+          "routine_monitoring": 221,
+          "no_category": 42
+        }
+      },
+      "old_checks": {
+        "melanoma, changing": {
+          "total": 61,
+          "specialist_referral": 45,
+          "shortened_interval": 0,
+          "routine_monitoring": 0,
+          "no_category": 16
+        },
+        "melanoma, no visible change": {
+          "total": 17,
+          "specialist_referral": 2,
+          "shortened_interval": 2,
+          "routine_monitoring": 6,
+          "no_category": 7
+        },
+        "benign, suspicious change": {
+          "total": 79,
+          "specialist_referral": 58,
+          "shortened_interval": 2,
+          "routine_monitoring": 1,
+          "no_category": 18
+        },
+        "benign, no suspicious change": {
+          "total": 258,
+          "specialist_referral": 9,
+          "shortened_interval": 7,
+          "routine_monitoring": 177,
+          "no_category": 65
+        },
+        "all lesions": {
+          "total": 415,
+          "specialist_referral": 114,
+          "shortened_interval": 11,
+          "routine_monitoring": 184,
+          "no_category": 106
+        }
+      },
+      "all_checks": {
+        "melanoma, changing": {
+          "total": 61,
+          "specialist_referral": 30,
+          "shortened_interval": 0,
+          "routine_monitoring": 0,
+          "no_category": 31
+        },
+        "melanoma, no visible change": {
+          "total": 17,
+          "specialist_referral": 1,
+          "shortened_interval": 1,
+          "routine_monitoring": 5,
+          "no_category": 10
+        },
+        "benign, suspicious change": {
+          "total": 79,
+          "specialist_referral": 43,
+          "shortened_interval": 1,
+          "routine_monitoring": 0,
+          "no_category": 35
+        },
+        "benign, no suspicious change": {
+          "total": 258,
+          "specialist_referral": 4,
+          "shortened_interval": 5,
+          "routine_monitoring": 153,
+          "no_category": 96
+        },
+        "all lesions": {
+          "total": 415,
+          "specialist_referral": 78,
+          "shortened_interval": 7,
+          "routine_monitoring": 158,
+          "no_category": 172
+        }
+      },
+      "lesions_with_weak_outline": 93,
+      "lesions_with_missing_outline": 1,
+      "referred_only_by_outline_checks": [
+        {
+          "image_id": "ISIC_0000040",
+          "truth": "melanoma, changing",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.7554
+        },
+        {
+          "image_id": "ISIC_0000275",
+          "truth": "benign, no suspicious change",
+          "before": "routine_monitoring",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.8261
+        },
+        {
+          "image_id": "ISIC_0001126",
+          "truth": "melanoma, changing",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.7728
+        },
+        {
+          "image_id": "ISIC_0003657",
+          "truth": "benign, no suspicious change",
+          "before": "routine_monitoring",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.7824
+        },
+        {
+          "image_id": "ISIC_0007528",
+          "truth": "benign, suspicious change",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.7849
+        },
+        {
+          "image_id": "ISIC_0009875",
+          "truth": "benign, no suspicious change",
+          "before": "routine_monitoring",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.7709
+        },
+        {
+          "image_id": "ISIC_0009883",
+          "truth": "benign, suspicious change",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.8259
+        },
+        {
+          "image_id": "ISIC_0009946",
+          "truth": "benign, suspicious change",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.6702
+        },
+        {
+          "image_id": "ISIC_0010054",
+          "truth": "melanoma, no visible change",
+          "before": "routine_monitoring",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.8091
+        },
+        {
+          "image_id": "ISIC_0010060",
+          "truth": "benign, no suspicious change",
+          "before": "routine_monitoring",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.795
+        },
+        {
+          "image_id": "ISIC_0010267",
+          "truth": "melanoma, changing",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.7937
+        },
+        {
+          "image_id": "ISIC_0010441",
+          "truth": "melanoma, changing",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.5969
+        },
+        {
+          "image_id": "ISIC_0010562",
+          "truth": "benign, suspicious change",
+          "before": "shortened_interval",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.6926
+        },
+        {
+          "image_id": "ISIC_0010846",
+          "truth": "benign, no suspicious change",
+          "before": "routine_monitoring",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.8401
+        },
+        {
+          "image_id": "ISIC_0011098",
+          "truth": "benign, suspicious change",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.8288
+        },
+        {
+          "image_id": "ISIC_0011164",
+          "truth": "benign, suspicious change",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.8303
+        },
+        {
+          "image_id": "ISIC_0011166",
+          "truth": "melanoma, changing",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.7953
+        },
+        {
+          "image_id": "ISIC_0012254",
+          "truth": "benign, no suspicious change",
+          "before": "routine_monitoring",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.818
+        },
+        {
+          "image_id": "ISIC_0012274",
+          "truth": "benign, suspicious change",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.6665
+        },
+        {
+          "image_id": "ISIC_0012329",
+          "truth": "benign, no suspicious change",
+          "before": "routine_monitoring",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.8081
+        },
+        {
+          "image_id": "ISIC_0012397",
+          "truth": "benign, no suspicious change",
+          "before": "routine_monitoring",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.7869
+        },
+        {
+          "image_id": "ISIC_0012473",
+          "truth": "benign, no suspicious change",
+          "before": "routine_monitoring",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.7821
+        },
+        {
+          "image_id": "ISIC_0012508",
+          "truth": "benign, no suspicious change",
+          "before": "routine_monitoring",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.7955
+        },
+        {
+          "image_id": "ISIC_0012527",
+          "truth": "benign, no suspicious change",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.8444
+        },
+        {
+          "image_id": "ISIC_0012662",
+          "truth": "benign, no suspicious change",
+          "before": "routine_monitoring",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.6711
+        },
+        {
+          "image_id": "ISIC_0012512",
+          "truth": "melanoma, no visible change",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.7961
+        },
+        {
+          "image_id": "ISIC_0012746",
+          "truth": "benign, suspicious change",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.7182
+        },
+        {
+          "image_id": "ISIC_0012907",
+          "truth": "benign, no suspicious change",
+          "before": "routine_monitoring",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.7768
+        },
+        {
+          "image_id": "ISIC_0013034",
+          "truth": "benign, no suspicious change",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.744
+        },
+        {
+          "image_id": "ISIC_0013128",
+          "truth": "benign, no suspicious change",
+          "before": "routine_monitoring",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.6984
+        },
+        {
+          "image_id": "ISIC_0013127",
+          "truth": "benign, no suspicious change",
+          "before": "routine_monitoring",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.8042
+        },
+        {
+          "image_id": "ISIC_0013140",
+          "truth": "benign, suspicious change",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.6111
+        },
+        {
+          "image_id": "ISIC_0013150",
+          "truth": "benign, no suspicious change",
+          "before": "routine_monitoring",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.8139
+        },
+        {
+          "image_id": "ISIC_0013238",
+          "truth": "benign, suspicious change",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.7368
+        },
+        {
+          "image_id": "ISIC_0013227",
+          "truth": "benign, suspicious change",
+          "before": "routine_monitoring",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.7978
+        },
+        {
+          "image_id": "ISIC_0013334",
+          "truth": "melanoma, changing",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.6062
+        },
+        {
+          "image_id": "ISIC_0013370",
+          "truth": "benign, no suspicious change",
+          "before": "routine_monitoring",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.8252
+        },
+        {
+          "image_id": "ISIC_0013310",
+          "truth": "benign, suspicious change",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.7468
+        },
+        {
+          "image_id": "ISIC_0013474",
+          "truth": "benign, suspicious change",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.4763
+        },
+        {
+          "image_id": "ISIC_0013626",
+          "truth": "melanoma, changing",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.834
+        },
+        {
+          "image_id": "ISIC_0013595",
+          "truth": "benign, no suspicious change",
+          "before": "routine_monitoring",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.4848
+        },
+        {
+          "image_id": "ISIC_0013651",
+          "truth": "melanoma, changing",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.7359
+        },
+        {
+          "image_id": "ISIC_0013664",
+          "truth": "benign, no suspicious change",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.5898
+        },
+        {
+          "image_id": "ISIC_0013644",
+          "truth": "melanoma, changing",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.5587
+        },
+        {
+          "image_id": "ISIC_0013832",
+          "truth": "melanoma, changing",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.7558
+        },
+        {
+          "image_id": "ISIC_0013946",
+          "truth": "benign, no suspicious change",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.705
+        },
+        {
+          "image_id": "ISIC_0013986",
+          "truth": "melanoma, changing",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.646
+        },
+        {
+          "image_id": "ISIC_0014001",
+          "truth": "benign, suspicious change",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.8186
+        },
+        {
+          "image_id": "ISIC_0014157",
+          "truth": "melanoma, changing",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.6524
+        },
+        {
+          "image_id": "ISIC_0014108",
+          "truth": "melanoma, changing",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.7734
+        },
+        {
+          "image_id": "ISIC_0014074",
+          "truth": "benign, no suspicious change",
+          "before": "shortened_interval",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.8004
+        },
+        {
+          "image_id": "ISIC_0014337",
+          "truth": "melanoma, changing",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.7643
+        },
+        {
+          "image_id": "ISIC_0014366",
+          "truth": "melanoma, changing",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.8169
+        },
+        {
+          "image_id": "ISIC_0014393",
+          "truth": "benign, no suspicious change",
+          "before": "routine_monitoring",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.8129
+        },
+        {
+          "image_id": "ISIC_0014433",
+          "truth": "benign, no suspicious change",
+          "before": "routine_monitoring",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.7443
+        },
+        {
+          "image_id": "ISIC_0014502",
+          "truth": "benign, no suspicious change",
+          "before": "routine_monitoring",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.7934
+        },
+        {
+          "image_id": "ISIC_0014525",
+          "truth": "melanoma, no visible change",
+          "before": "shortened_interval",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.8457
+        },
+        {
+          "image_id": "ISIC_0014568",
+          "truth": "benign, no suspicious change",
+          "before": "routine_monitoring",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.528
+        },
+        {
+          "image_id": "ISIC_0014582",
+          "truth": "benign, no suspicious change",
+          "before": "routine_monitoring",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.6713
+        },
+        {
+          "image_id": "ISIC_0014576",
+          "truth": "benign, no suspicious change",
+          "before": "shortened_interval",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.6431
+        },
+        {
+          "image_id": "ISIC_0014603",
+          "truth": "benign, suspicious change",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.6819
+        },
+        {
+          "image_id": "ISIC_0014605",
+          "truth": "benign, suspicious change",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.7495
+        },
+        {
+          "image_id": "ISIC_0014613",
+          "truth": "benign, no suspicious change",
+          "before": "routine_monitoring",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.7131
+        },
+        {
+          "image_id": "ISIC_0014625",
+          "truth": "benign, no suspicious change",
+          "before": "routine_monitoring",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.7171
+        },
+        {
+          "image_id": "ISIC_0014635",
+          "truth": "benign, no suspicious change",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.5163
+        },
+        {
+          "image_id": "ISIC_0014667",
+          "truth": "benign, suspicious change",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.8289
+        }
+      ],
+      "not_scored": [
+        {
+          "image_id": "ISIC_0013207",
+          "reason": "fewer than two visits with an outline: the website refers it"
+        }
+      ]
+    },
+    "v2": {
+      "model_only": {
+        "melanoma, changing": {
+          "total": 61,
+          "specialist_referral": 61,
+          "shortened_interval": 0,
+          "routine_monitoring": 0,
+          "no_category": 0
+        },
+        "melanoma, no visible change": {
+          "total": 17,
+          "specialist_referral": 3,
+          "shortened_interval": 3,
+          "routine_monitoring": 10,
+          "no_category": 1
+        },
+        "benign, suspicious change": {
+          "total": 79,
+          "specialist_referral": 69,
+          "shortened_interval": 3,
+          "routine_monitoring": 1,
+          "no_category": 6
+        },
+        "benign, no suspicious change": {
+          "total": 258,
+          "specialist_referral": 18,
+          "shortened_interval": 11,
+          "routine_monitoring": 211,
+          "no_category": 18
+        },
+        "all lesions": {
+          "total": 415,
+          "specialist_referral": 151,
+          "shortened_interval": 17,
+          "routine_monitoring": 222,
+          "no_category": 25
+        }
+      },
+      "old_checks": {
+        "melanoma, changing": {
+          "total": 61,
+          "specialist_referral": 47,
+          "shortened_interval": 0,
+          "routine_monitoring": 0,
+          "no_category": 14
+        },
+        "melanoma, no visible change": {
+          "total": 17,
+          "specialist_referral": 3,
+          "shortened_interval": 3,
+          "routine_monitoring": 6,
+          "no_category": 5
+        },
+        "benign, suspicious change": {
+          "total": 79,
+          "specialist_referral": 58,
+          "shortened_interval": 2,
+          "routine_monitoring": 1,
+          "no_category": 18
+        },
+        "benign, no suspicious change": {
+          "total": 258,
+          "specialist_referral": 15,
+          "shortened_interval": 10,
+          "routine_monitoring": 178,
+          "no_category": 55
+        },
+        "all lesions": {
+          "total": 415,
+          "specialist_referral": 123,
+          "shortened_interval": 15,
+          "routine_monitoring": 185,
+          "no_category": 92
+        }
+      },
+      "all_checks": {
+        "melanoma, changing": {
+          "total": 61,
+          "specialist_referral": 32,
+          "shortened_interval": 0,
+          "routine_monitoring": 0,
+          "no_category": 29
+        },
+        "melanoma, no visible change": {
+          "total": 17,
+          "specialist_referral": 2,
+          "shortened_interval": 2,
+          "routine_monitoring": 4,
+          "no_category": 9
+        },
+        "benign, suspicious change": {
+          "total": 79,
+          "specialist_referral": 44,
+          "shortened_interval": 1,
+          "routine_monitoring": 0,
+          "no_category": 34
+        },
+        "benign, no suspicious change": {
+          "total": 258,
+          "specialist_referral": 7,
+          "shortened_interval": 8,
+          "routine_monitoring": 155,
+          "no_category": 88
+        },
+        "all lesions": {
+          "total": 415,
+          "specialist_referral": 85,
+          "shortened_interval": 11,
+          "routine_monitoring": 159,
+          "no_category": 160
+        }
+      },
+      "lesions_with_weak_outline": 93,
+      "lesions_with_missing_outline": 1,
+      "referred_only_by_outline_checks": [
+        {
+          "image_id": "ISIC_0000040",
+          "truth": "melanoma, changing",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.7554
+        },
+        {
+          "image_id": "ISIC_0000275",
+          "truth": "benign, no suspicious change",
+          "before": "routine_monitoring",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.8261
+        },
+        {
+          "image_id": "ISIC_0000412",
+          "truth": "melanoma, no visible change",
+          "before": "shortened_interval",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.829
+        },
+        {
+          "image_id": "ISIC_0001126",
+          "truth": "melanoma, changing",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.7728
+        },
+        {
+          "image_id": "ISIC_0003657",
+          "truth": "benign, no suspicious change",
+          "before": "routine_monitoring",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.7824
+        },
+        {
+          "image_id": "ISIC_0007528",
+          "truth": "benign, suspicious change",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.7849
+        },
+        {
+          "image_id": "ISIC_0009875",
+          "truth": "benign, no suspicious change",
+          "before": "routine_monitoring",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.7709
+        },
+        {
+          "image_id": "ISIC_0009883",
+          "truth": "benign, suspicious change",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.8259
+        },
+        {
+          "image_id": "ISIC_0009946",
+          "truth": "benign, suspicious change",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.6702
+        },
+        {
+          "image_id": "ISIC_0010054",
+          "truth": "melanoma, no visible change",
+          "before": "routine_monitoring",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.8091
+        },
+        {
+          "image_id": "ISIC_0010060",
+          "truth": "benign, no suspicious change",
+          "before": "routine_monitoring",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.795
+        },
+        {
+          "image_id": "ISIC_0010267",
+          "truth": "melanoma, changing",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.7937
+        },
+        {
+          "image_id": "ISIC_0010441",
+          "truth": "melanoma, changing",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.5969
+        },
+        {
+          "image_id": "ISIC_0010562",
+          "truth": "benign, suspicious change",
+          "before": "shortened_interval",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.6926
+        },
+        {
+          "image_id": "ISIC_0011098",
+          "truth": "benign, suspicious change",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.8288
+        },
+        {
+          "image_id": "ISIC_0011164",
+          "truth": "benign, suspicious change",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.8303
+        },
+        {
+          "image_id": "ISIC_0011166",
+          "truth": "melanoma, changing",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.7953
+        },
+        {
+          "image_id": "ISIC_0012254",
+          "truth": "benign, no suspicious change",
+          "before": "shortened_interval",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.818
+        },
+        {
+          "image_id": "ISIC_0012274",
+          "truth": "benign, suspicious change",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.6665
+        },
+        {
+          "image_id": "ISIC_0012329",
+          "truth": "benign, no suspicious change",
+          "before": "routine_monitoring",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.8081
+        },
+        {
+          "image_id": "ISIC_0012397",
+          "truth": "benign, no suspicious change",
+          "before": "routine_monitoring",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.7869
+        },
+        {
+          "image_id": "ISIC_0012473",
+          "truth": "benign, no suspicious change",
+          "before": "routine_monitoring",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.7821
+        },
+        {
+          "image_id": "ISIC_0012508",
+          "truth": "benign, no suspicious change",
+          "before": "routine_monitoring",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.7955
+        },
+        {
+          "image_id": "ISIC_0012527",
+          "truth": "benign, no suspicious change",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.8444
+        },
+        {
+          "image_id": "ISIC_0012662",
+          "truth": "benign, no suspicious change",
+          "before": "routine_monitoring",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.6711
+        },
+        {
+          "image_id": "ISIC_0012512",
+          "truth": "melanoma, no visible change",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.7961
+        },
+        {
+          "image_id": "ISIC_0012746",
+          "truth": "benign, suspicious change",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.7182
+        },
+        {
+          "image_id": "ISIC_0012907",
+          "truth": "benign, no suspicious change",
+          "before": "routine_monitoring",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.7768
+        },
+        {
+          "image_id": "ISIC_0013000",
+          "truth": "benign, no suspicious change",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.7175
+        },
+        {
+          "image_id": "ISIC_0013034",
+          "truth": "benign, no suspicious change",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.744
+        },
+        {
+          "image_id": "ISIC_0013128",
+          "truth": "benign, no suspicious change",
+          "before": "routine_monitoring",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.6984
+        },
+        {
+          "image_id": "ISIC_0013127",
+          "truth": "benign, no suspicious change",
+          "before": "routine_monitoring",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.8042
+        },
+        {
+          "image_id": "ISIC_0013134",
+          "truth": "benign, no suspicious change",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.6104
+        },
+        {
+          "image_id": "ISIC_0013140",
+          "truth": "benign, suspicious change",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.6111
+        },
+        {
+          "image_id": "ISIC_0013150",
+          "truth": "benign, no suspicious change",
+          "before": "routine_monitoring",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.8139
+        },
+        {
+          "image_id": "ISIC_0013238",
+          "truth": "benign, suspicious change",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.7368
+        },
+        {
+          "image_id": "ISIC_0013227",
+          "truth": "benign, suspicious change",
+          "before": "routine_monitoring",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.7978
+        },
+        {
+          "image_id": "ISIC_0013334",
+          "truth": "melanoma, changing",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.6062
+        },
+        {
+          "image_id": "ISIC_0013370",
+          "truth": "benign, no suspicious change",
+          "before": "routine_monitoring",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.8252
+        },
+        {
+          "image_id": "ISIC_0013310",
+          "truth": "benign, suspicious change",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.7468
+        },
+        {
+          "image_id": "ISIC_0013474",
+          "truth": "benign, suspicious change",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.4763
+        },
+        {
+          "image_id": "ISIC_0013626",
+          "truth": "melanoma, changing",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.834
+        },
+        {
+          "image_id": "ISIC_0013595",
+          "truth": "benign, no suspicious change",
+          "before": "routine_monitoring",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.4848
+        },
+        {
+          "image_id": "ISIC_0013651",
+          "truth": "melanoma, changing",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.7359
+        },
+        {
+          "image_id": "ISIC_0013664",
+          "truth": "benign, no suspicious change",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.5898
+        },
+        {
+          "image_id": "ISIC_0013644",
+          "truth": "melanoma, changing",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.5587
+        },
+        {
+          "image_id": "ISIC_0013832",
+          "truth": "melanoma, changing",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.7558
+        },
+        {
+          "image_id": "ISIC_0013946",
+          "truth": "benign, no suspicious change",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.705
+        },
+        {
+          "image_id": "ISIC_0013986",
+          "truth": "melanoma, changing",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.646
+        },
+        {
+          "image_id": "ISIC_0014001",
+          "truth": "benign, suspicious change",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.8186
+        },
+        {
+          "image_id": "ISIC_0014073",
+          "truth": "benign, no suspicious change",
+          "before": "shortened_interval",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.8219
+        },
+        {
+          "image_id": "ISIC_0014157",
+          "truth": "melanoma, changing",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.6524
+        },
+        {
+          "image_id": "ISIC_0014108",
+          "truth": "melanoma, changing",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.7734
+        },
+        {
+          "image_id": "ISIC_0014337",
+          "truth": "melanoma, changing",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.7643
+        },
+        {
+          "image_id": "ISIC_0014366",
+          "truth": "melanoma, changing",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.8169
+        },
+        {
+          "image_id": "ISIC_0014393",
+          "truth": "benign, no suspicious change",
+          "before": "routine_monitoring",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.8129
+        },
+        {
+          "image_id": "ISIC_0014433",
+          "truth": "benign, no suspicious change",
+          "before": "routine_monitoring",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.7443
+        },
+        {
+          "image_id": "ISIC_0014502",
+          "truth": "benign, no suspicious change",
+          "before": "routine_monitoring",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.7934
+        },
+        {
+          "image_id": "ISIC_0014525",
+          "truth": "melanoma, no visible change",
+          "before": "routine_monitoring",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.8457
+        },
+        {
+          "image_id": "ISIC_0014568",
+          "truth": "benign, no suspicious change",
+          "before": "routine_monitoring",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.528
+        },
+        {
+          "image_id": "ISIC_0014582",
+          "truth": "benign, no suspicious change",
+          "before": "routine_monitoring",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.6713
+        },
+        {
+          "image_id": "ISIC_0014576",
+          "truth": "benign, no suspicious change",
+          "before": "routine_monitoring",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.6431
+        },
+        {
+          "image_id": "ISIC_0014603",
+          "truth": "benign, suspicious change",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.6819
+        },
+        {
+          "image_id": "ISIC_0014605",
+          "truth": "benign, suspicious change",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.7495
+        },
+        {
+          "image_id": "ISIC_0014612",
+          "truth": "benign, no suspicious change",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.5807
+        },
+        {
+          "image_id": "ISIC_0014613",
+          "truth": "benign, no suspicious change",
+          "before": "routine_monitoring",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.7131
+        },
+        {
+          "image_id": "ISIC_0014625",
+          "truth": "benign, no suspicious change",
+          "before": "routine_monitoring",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.7171
+        },
+        {
+          "image_id": "ISIC_0014635",
+          "truth": "benign, no suspicious change",
+          "before": "specialist_referral",
+          "reason": "outline confidence below 0.85",
+          "lowest_confidence": 0.5163
+        }
+      ],
+      "not_scored": [
+        {
+          "image_id": "ISIC_0013207",
+          "reason": "fewer than two visits with an outline: the website refers it"
+        }
+      ]
+    }
+  },
+  "environment": {
+    "venv": "D:/ml-venv",
+    "python": "3.11.9",
+    "os": "Windows-10-10.0.26300-SP0",
+    "libraries": {
+      "anyio": "4.16.0",
+      "certifi": "2026.11.20",
+      "charset-normalizer": "3.5.3",
+      "click": "8.5.1",
+      "cloudpickle": "3.1.3",
+      "colorama": "0.4.6",
+      "coloredlogs": "15.0.1",
+      "contourpy": "1.3.3",
+      "cycler": "0.12.1",
+      "filelock": "4.2.4",
+      "flatbuffers": "26.12.11",
+      "fonttools": "4.69.1",
+      "fsspec": "2026.9.0",
+      "h11": "0.16.0",
+      "hf-xet": "1.8.2",
+      "httpcore2": "2.18.1",
+      "httpx2": "2.18.1",
+      "huggingface_hub": "2.7.0",
+      "humanfriendly": "10.1",
+      "idna": "3.22",
+      "imageio": "2.38.2",
+      "iniconfig": "2.3.1",
+      "jinja2": "3.1.6",
+      "joblib": "1.6.0",
+      "kiwisolver": "1.5.1",
+      "lazy-loader": "0.6",
+      "markupsafe": "3.0.3",
+      "matplotlib": "3.9.3",
+      "mpmath": "1.3.0",
+      "networkx": "3.6.1",
+      "numpy": "2.2.6",
+      "onnx": "1.17.0",
+      "onnxruntime": "1.20.1",
+      "opencv-python-headless": "4.10.0.84",
+      "packaging": "26.4",
+      "pandas": "2.2.3",
+      "pillow": "13.0.0",
+      "pip": "24.0",
+      "pluggy": "1.7.0",
+      "protobuf": "7.37.0",
+      "psutil": "7.2.2",
+      "pygments": "2.21.0",
+      "pymupdf": "2.2",
+      "pymupdf4llm": "2.2",
+      "pymupdf_layout": "2.2",
+      "pyparsing": "3.3.3",
+      "pypdf": "7.3.1",
+      "pyreadline3": "3.5.6",
+      "pytest": "9.2.0",
+      "python-dateutil": "4.0.0",
+      "pytz": "2026.6",
+      "pyyaml": "6.0.4",
+      "requests": "2.34.2",
+      "safetensors": "0.8.0",
+      "scikit-image": "0.24.0",
+      "scikit-learn": "1.5.2",
+      "scipy": "1.14.1",
+      "setuptools": "78.1.0",
+      "sympy": "1.14.0",
+      "tabulate": "0.10.0",
+      "threadpoolctl": "3.8.0",
+      "tifffile": "2026.3.3",
+      "timm": "1.0.32",
+      "torch": "2.15.0+cpu",
+      "torchvision": "0.29.2+cpu",
+      "tqdm": "4.70.1",
+      "truststore": "0.10.5",
+      "typing_extensions": "4.16.0",
+      "tzdata": "2026.6",
+      "urllib3": "2.8.0"
+    }
+  },
+  "limitations": [
+    "The follow-up visits are simulated; only the latest photo of each lesion is real.",
+    "The v0.1.0 results on these test lesions were known before this work started. The v2 choices did not use them, but the test set is not untouched.",
+    "The single-visit IMAGE model (EfficientNet-B3) and the U-Net were not retrained: that needs the Colab GPU and the full image sets. Only the calibration and cut-offs of the single-visit score were redone. The growth rule has nothing to train.",
+    "ISIC lesion and patient ids exist for only part of the ISIC 2017 images, and picture matching finds the same lesion only when details agree, so some overlap may remain.",
+    "The ISIC 2019/2020 images the classifier trained on were compared with the test set through archive ids only, not by picture.",
+    "Outline confidence uses the website's 8 views; the stored outlines and measurements of the simulated visits use 1 view, as in v0.1.0.",
+    "Per-visit coverage counts several visits of one lesion, which are not independent; conformal guarantees hold per lesion only.",
+    "The website itself still runs v0.1.0 with marginal sets; nothing in the website was changed."
+  ]
+}
