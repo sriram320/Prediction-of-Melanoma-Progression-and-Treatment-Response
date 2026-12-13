@@ -59,9 +59,9 @@ class System:
         self.samples, self.y = self.run.scenario(split, [0])
         self.decisions = [self.run.decide(s["rows"]) for s in self.samples]
         self.p = np.array([d.risk for d in self.decisions])
-        latest = self.run.p_mel[[s["rows"][-1] for s in self.samples]]
-        self.single_raw = log_odds(latest)[:, 0]
-        self.single = 1 / (1 + np.exp(-(single["slope"] * self.single_raw + single["intercept"])))
+        latest = [s["rows"][-1] for s in self.samples]
+        self.single_raw = self.run.logit[latest]  # the saved log-odds, as v0.1.0 ranks: recomputing them ties the scores below 1e-5
+        self.single = 1 / (1 + np.exp(-(single["slope"] * log_odds(self.run.p_mel[latest])[:, 0] + single["intercept"])))
         self.growth, self.tau_ood = T.growth(self.run.data, self.samples), tau_ood
         self.ids = [s["image_id"] for s in self.samples]
         self.truth = np.array([truth(s) for s in self.samples])
