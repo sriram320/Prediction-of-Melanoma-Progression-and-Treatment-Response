@@ -170,7 +170,7 @@ source("fig4_coverage_by_visit", rows)
 
 **Figure 1.** Receiver operating characteristic curves on the {d['clean_v2']['n']} test lesions with no known lesion or patient in common with the images used to train or select the image models ({d['clean_v2']['progressed']} progressed). Follow-up visits are simulated.
 
-**Figure 2.** Calibration of the sequence model on all {d['item1_v2']['n']} test lesions ({d['item1_v2']['progressed']} progressed), in ten equal-width bins of predicted risk; the lower panel gives the lesions per bin. Expected calibration error {m['ece']:.3f}, Brier score {m['brier']:.3f}. Follow-up visits are simulated.
+**Figure 2.** Calibration of the sequence model on all {d['item1_v2']['n']} test lesions ({d['item1_v2']['progressed']} progressed), in ten equal-width bins of predicted risk; the lower panel gives the lesions per bin. Bins with fewer than 10 lesions (0.5–0.9) are noisy. Expected calibration error {m['ece']:.3f}, Brier score {m['brier']:.3f}. Follow-up visits are simulated.
 
 **Figure 3.** Outcome by lesion type on the {d['item1_v2']['n']} test lesions with every website check on: photo quality, unfamiliar image, alignment, outline confidence, missing outline and model uncertainty. Lesions without a category are referred. The model's sets are class-conditional conformal sets, which the website does not yet use. Follow-up visits are simulated.
 
