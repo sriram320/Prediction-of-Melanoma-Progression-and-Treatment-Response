@@ -19,6 +19,7 @@ from PIL import Image
 
 from app.core.config import settings
 
+RISK_MEANING = "Risk = simulated progression, not a diagnosis"
 DISCLAIMER = "AI decision support - final assessment by the signing clinician."
 INK, MUTED, FAINT, RULE = (26, 31, 44), (84, 92, 110), (130, 138, 155), (214, 219, 228)
 ACCENT = (14, 124, 140)
@@ -156,10 +157,11 @@ class _ReportPDF(FPDF):
         if notice:
             self.set_fill_color(252, 236, 200)
             self.font(8.5, True, (150, 90, 0))
-            self.cell(0, 6, f"{notice} - NOT FOR CLINICAL USE", align="C", fill=True,
+            dash = "—" if self.unicode else "-"
+            self.cell(0, 6, f"{notice} {dash} NOT FOR CLINICAL USE", align="C", fill=True,
                       new_x=XPos.LMARGIN, new_y=YPos.NEXT)
             if ctx.mock_reason == "weights_not_found" and self.variant == "clinician":
-                self.cell(0, 6, f"MOCK MODEL {'—' if self.unicode else '-'} trained weights not found", align="C", fill=True,
+                self.cell(0, 6, f"MOCK MODEL {dash} trained weights not found", align="C", fill=True,
                           new_x=XPos.LMARGIN, new_y=YPos.NEXT)
             with self.rotation(35, 105, 160), self.local_context(fill_opacity=0.10):
                 self.font(54 if ctx.is_mock else 44, True, (200, 120, 0))
@@ -271,6 +273,7 @@ def render(ctx: ReportContext, variant: str) -> bytes:
             if ctx.uncertainty_score is not None:
                 ai += f"; uncertainty {ctx.uncertainty_score:.2f}"
             lines.append(f"AI result: {ai}")
+            lines.append(f"AI model: {ctx.model_name} {ctx.model_version}" + (f". {RISK_MEANING}" if ctx.is_research else ""))
             if ctx.review_decision:
                 lines.append(f"Review: {ctx.review_decision}" + (f" - {ctx.review_reason}" if ctx.review_reason else ""))
         pdf.result_box(CLINICIAN_LABEL[ctx.final_category], lines, ctx.final_category)

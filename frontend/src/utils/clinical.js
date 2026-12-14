@@ -97,6 +97,9 @@ export const modelNotice = (model) => (model?.is_mock !== false && model?.mock_r
   ? "MOCK MODEL — trained weights not found — NOT FOR CLINICAL USE"
   : `${model?.is_mock === false ? "RESEARCH" : "MOCK"} MODEL — NOT FOR CLINICAL USE`);
 
+/** Shown with every result of a trained model: what its risk score does and does not mean. */
+export const RISK_MEANING = "Risk = simulated progression, not a diagnosis";
+
 const FEATURES = {
   area_relative_to_baseline: { label: "Area vs first visit", format: (v) => `${v.toFixed(2)}×` },
   colour_variation: { label: "Colour variation", format: (v) => v.toFixed(2) },

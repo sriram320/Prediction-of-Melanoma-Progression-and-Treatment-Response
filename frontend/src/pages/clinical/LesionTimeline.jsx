@@ -340,6 +340,9 @@ function Treatments({ lesionId, events, onChanged }) {
           ))}
         </ul>
       )}
+      <p className="faint" id="treatment-response-note" style={{ fontSize: "0.82rem", marginTop: 12 }}>
+        Treatment response assessment: Future work. The AI model does not assess it.
+      </p>
       {adding && <TreatmentModal lesionId={lesionId} onClose={() => setAdding(false)}
         onSaved={() => { setAdding(false); onChanged(); }} />}
     </section>

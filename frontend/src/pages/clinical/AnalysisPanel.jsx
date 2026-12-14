@@ -8,7 +8,7 @@ import ImageViewer from "../../components/ImageViewer.jsx";
 import SecureImage from "../../components/SecureImage.jsx";
 import { Alert } from "../../components/ui.jsx";
 import {
-  featureLabel, formatFeature, REASON_CODES, modelNotice, RISK_CATEGORIES, riskThresholds,
+  featureLabel, formatFeature, REASON_CODES, modelNotice, RISK_CATEGORIES, RISK_MEANING, riskThresholds,
 } from "../../utils/clinical.js";
 import { actionLabel } from "../../utils/audit.js";
 import { formatDate, formatDateTime } from "../../utils/format.js";
@@ -198,7 +198,7 @@ export default function AnalysisPanel({ prediction: p, lesionId, onReviewed }) {
   });
   const maps = exp ? [
     exp.difference_map_file_id && { fileId: exp.difference_map_file_id, caption: "Difference map: colour change, first vs latest visit" },
-    exp.saliency_file_id && { fileId: exp.saliency_file_id, caption: "Highlight map: regions that drove the result" },
+    exp.saliency_file_id && { fileId: exp.saliency_file_id, caption: "Highlight map: areas the image model focused on, not the reason for the risk score" },
   ].filter(Boolean) : [];
 
   return (
@@ -217,6 +217,7 @@ export default function AnalysisPanel({ prediction: p, lesionId, onReviewed }) {
 
       <div className="stack">
         <Verdict p={p} />
+        {!p.model.is_mock && <p className="muted" id="analysis-risk-meaning">{RISK_MEANING}</p>}
         {p.model_error && <p className="faint" style={{ fontSize: "0.82rem" }}>Technical detail: {p.model_error}</p>}
         {exp?.registration_warning && (
           <Alert kind="warning">The visits could not be aligned reliably. Compare the images directly before relying on the change measurements.</Alert>

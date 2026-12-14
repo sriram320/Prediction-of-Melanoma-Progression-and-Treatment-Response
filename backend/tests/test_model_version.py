@@ -144,3 +144,24 @@ def test_a_mock_chosen_on_purpose_still_gives_a_category_without_the_notice(clie
     pred = client.get(f"{API}/lesions/{lesion['id']}/timeline", headers=auth(doctor)).json()["latest_prediction"]
     assert pred["model"]["is_mock"] is True and pred["mock_reason"] is None
     assert pred["risk_category"] and pred["risk_score"] is not None and pred["referral_flag"] is False
+
+
+def test_the_clinician_pdf_names_the_model_and_says_what_the_risk_means(monkeypatch):
+    from datetime import date, datetime, timezone
+
+    from app.services import report_pdf
+
+    monkeypatch.setattr(report_pdf, "_fonts", lambda: (None, None))  # core font: text stays greppable
+    original = report_pdf._ReportPDF.__init__
+    monkeypatch.setattr(report_pdf._ReportPDF, "__init__",
+                        lambda self, ctx, variant: (original(self, ctx, variant), self.set_compression(False))[0])
+    ctx = report_pdf.ReportContext(
+        hospital_name="H", hospital_address=None, report_number="MT-2026-000998", version=1, supersedes_number=None,
+        patient_name="Test Patient", mrn="T-2", date_of_birth=date(1980, 1, 1), lesion_label="L1", anatomical_site="unknown",
+        final_category="specialist_referral", patient_summary="Plain words.", recommendation="Come back soon.", doctor_notes=None,
+        signed_by="Dr. A", signed_by_registration=None, signed_at=datetime.now(timezone.utc), model_name=NAME, model_version="v2",
+        is_research=True, ai_category="specialist_referral", risk_score=0.94)
+    clinician, patient = report_pdf.render(ctx, "clinician"), report_pdf.render(ctx, "patient")
+    assert b"AI model: melanotrack-longitudinal v2" in clinician and b"Risk = simulated progression, not a diagnosis" in clinician
+    assert b"RESEARCH MODEL - NOT FOR CLINICAL USE" in clinician and b"RESEARCH MODEL - NOT FOR CLINICAL USE" in patient
+    assert b"melanotrack-longitudinal" not in patient and b"Risk =" not in patient  # patients see no AI details
