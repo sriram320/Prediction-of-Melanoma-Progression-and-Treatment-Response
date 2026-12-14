@@ -1,0 +1,27 @@
+Figure 1: ROC, 405 lesions (151 progressed)
+  Sequence model: AUROC 0.9589351827710277; 56 curve points
+  Single visit: AUROC 0.6821192052980132; 176 curve points
+  Growth rule: AUROC 0.7372894613338896; 122 curve points
+
+Figure 2: calibration, 415 lesions; calibration error 0.03824619224182762
+  bin        lesions  mean predicted  observed
+  0.0-0.1      201          0.0274    0.0448
+  0.1-0.2       27          0.1456    0.0741
+  0.2-0.3       17          0.2589    0.2941
+  0.3-0.4       13          0.3554    0.4615
+  0.4-0.5       15          0.4457    0.4000
+  0.5-0.6        5          0.5325    0.6000
+  0.6-0.7        4          0.6494    0.2500
+  0.7-0.8        9          0.7517    0.6667
+  0.8-0.9        6          0.8455    1.0000
+  0.9-1.0      118          0.9928    0.9576
+
+Figure 3: safety counts, every check on (specialist / shortened / routine / no category / total)
+  melanoma, changing             32 / 0 / 0 / 29 / 61
+  melanoma, no visible change    2 / 2 / 4 / 9 / 17
+  benign, suspicious change      44 / 1 / 0 / 34 / 79
+  benign, no suspicious change   7 / 8 / 155 / 88 / 258
+
+Figure 4: test coverage by visit number
+  Class-conditional (chosen): visit 2 0.8217 (n=415), visit 3 0.8993 (n=298), visit 4 0.9424 (n=191), visit 5 0.9375 (n=96)
+  Marginal: visit 2 0.7711 (n=415), visit 3 0.8792 (n=298), visit 4 0.9215 (n=191), visit 5 0.9271 (n=96)
