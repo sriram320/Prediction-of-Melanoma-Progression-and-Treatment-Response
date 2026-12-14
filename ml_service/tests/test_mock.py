@@ -124,3 +124,32 @@ def test_missing_image_part_is_rejected():
         "images": [{"image_id": "absent", "modality": "dermoscopic", "sha256": "0" * 64}]}]}
     r = client.post("/infer", data={"payload": json.dumps(payload)}, files=[("other", ("o.png", data, "image/png"))])
     assert r.status_code == 422 and "absent" in r.text
+
+
+@pytest.mark.parametrize("absent", [["classifier.onnx"], ["segmentation.onnx"], ["sequence.onnx", "sequence.json", "sequence_preprocess.npz"]])
+def test_missing_weights_start_the_mock_with_a_warning(monkeypatch, tmp_path, caplog, absent):
+    from app import adapters
+
+    folder = tmp_path / adapters.TRAINED_MODEL / "v2"
+    folder.mkdir(parents=True)
+    for name in set(adapters.MODEL_FILES) - set(absent):
+        (folder / name).touch()
+    monkeypatch.delenv("MODEL_DIR", raising=False)
+    for k, v in (("MODELS_ROOT", str(tmp_path)), ("MODEL_ADAPTER", "trained"), ("MODEL_VERSION", "v2")):
+        monkeypatch.setenv(k, v)
+    adapters.get_adapter.cache_clear()
+    try:
+        with caplog.at_level("WARNING"), TestClient(app) as started:  # entering the client starts the service
+            warning = next(r.getMessage() for r in caplog.records if "trained weights not found" in r.getMessage())
+            assert all(name in warning for name in absent)
+            body = started.get("/health").json()
+            assert body["is_mock"] is True and body["model_name"] == "mock" and body["mock_reason"] == "weights_not_found"
+            out = infer([lesion(60, seed=1), lesion(105, seed=3, dots=8)]).json()
+            assert out["is_mock"] is True and out["mock_reason"] == "weights_not_found"
+    finally:
+        adapters.get_adapter.cache_clear()
+
+
+def test_a_chosen_mock_has_no_missing_weights_notice():
+    assert client.get("/health").json()["mock_reason"] is None
+    assert infer([lesion(60, seed=1), lesion(105, seed=3, dots=8)]).json()["mock_reason"] is None

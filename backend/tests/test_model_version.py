@@ -1,0 +1,121 @@
+"""Registering the trained model v2 and showing its version. The ml-service answer is stubbed: no weights are needed."""
+import asyncio
+import json
+
+import httpx
+import pytest
+
+from tests.conftest import API, _load_ml_service, auth, staff_login
+from tests.helpers import analyse, lesion_with_visits, run_worker
+
+NAME, T1, T2 = "melanotrack-longitudinal", 0.1742, 0.3928
+
+
+def model_folder(root, version="v2"):
+    folder = root / NAME / version
+    folder.mkdir(parents=True)
+    table = {"Sequence model (GRU ensemble)": {"auroc": 0.5, "lo": 0.4, "hi": 0.6, "auprc": 0.5}}
+    for name, content in {
+        "sequence": {"thresholds": {"t1": T1, "t2": T2}, "licence_note": "Test entry",
+                     "metrics_test": {"table": table, "ece": 0.1, "conformal_coverage": 0.9, "test_lesions": 2, "progressed": 1}},
+        "classifier": {"metrics_test_int": {"auroc": 0.5, "ece": 0.1}},
+        "segmentation": {"metrics_test": {"U-Net + 8-way TTA (automatic)": {"dice_mean": 0.5}}}}.items():
+        (folder / f"{name}.json").write_text(json.dumps(content), encoding="utf-8")
+    from app.scripts.register_model import MODEL_FILES
+    for name in MODEL_FILES:
+        (folder / name).touch()  # the weights themselves are never read by the backend
+
+
+@pytest.fixture
+def v2_active(client, monkeypatch, tmp_path):
+    """v2 made active the way the start scripts do it; the mock is active again afterwards."""
+    from app.scripts import register_model
+
+    model_folder(tmp_path)
+    monkeypatch.setenv("MODELS_ROOT", str(tmp_path))
+    monkeypatch.setenv("MODEL_ADAPTER", "trained")
+    monkeypatch.setenv("MODEL_VERSION", "v2")
+    asyncio.run(register_model.sync())
+    yield
+    monkeypatch.setenv("MODEL_ADAPTER", "mock")
+    asyncio.run(register_model.sync())
+
+
+def test_v2_version_is_shown_with_its_thresholds(client, monkeypatch, v2_active):
+    from app.services import ml_client
+
+    answer = {"model_name": NAME, "model_version": "v2", "is_mock": False, "risk_score": 0.3, "risk_category": "shortened_interval"}
+    monkeypatch.setattr(ml_client, "transport", httpx.MockTransport(lambda request: httpx.Response(200, json=answer)))
+    tech, doctor = staff_login(client, "tech@demo.example"), staff_login(client, "doctor@demo.example")
+    _, lesion, _ = lesion_with_visits(client, tech, 2)
+    analyse(client, tech, lesion["id"])
+    run_worker()
+    pred = client.get(f"{API}/lesions/{lesion['id']}/timeline", headers=auth(doctor)).json()["latest_prediction"]
+    assert pred["model"] == {"name": NAME, "version": "v2", "is_mock": False, "thresholds": [T1, T2]}
+    assert pred["risk_category"] == "shortened_interval" and pred["referral_flag"] is False
+
+
+def test_an_answer_from_another_version_becomes_a_referral(client, monkeypatch, v2_active):
+    from app.services import ml_client
+
+    answer = {"model_name": NAME, "model_version": "0.1.0", "is_mock": False, "risk_score": 0.1, "risk_category": "routine_monitoring"}
+    monkeypatch.setattr(ml_client, "transport", httpx.MockTransport(lambda request: httpx.Response(200, json=answer)))
+    tech, doctor = staff_login(client, "tech@demo.example"), staff_login(client, "doctor@demo.example")
+    _, lesion, _ = lesion_with_visits(client, tech, 2)
+    analyse(client, tech, lesion["id"])
+    run_worker()
+    pred = client.get(f"{API}/lesions/{lesion['id']}/timeline", headers=auth(doctor)).json()["latest_prediction"]
+    assert pred["referral_flag"] is True and pred["risk_category"] is None and pred["reason_codes"] == ["model_error"]
+
+
+def test_both_services_need_the_same_files():
+    from app.scripts import register_model
+
+    assert _load_ml_service()[1].MODEL_FILES == register_model.MODEL_FILES
+
+
+def test_missing_weights_run_the_mock_and_say_so_on_the_card_and_the_clinician_pdf(client, ml, monkeypatch, tmp_path, capsys, v2_active):
+    """v2 was active, then its weights disappear: the real ml-service, sync, result card and clinician PDF together."""
+    from app.scripts import register_model
+    from app.services import report_pdf
+
+    adapters = _load_ml_service()[1]
+    monkeypatch.setenv("MODELS_ROOT", str(tmp_path / "empty"))
+    asyncio.run(register_model.sync())
+    asyncio.run(register_model.show())
+    text = capsys.readouterr().out
+    assert "WARNING: MOCK MODEL - trained weights not found" in text and "* mock 0.1.0 (mock)" in text
+
+    monkeypatch.setattr(report_pdf, "_fonts", lambda: (None, None))  # core font: text stays greppable
+    original = report_pdf._ReportPDF.__init__
+    monkeypatch.setattr(report_pdf._ReportPDF, "__init__",
+                        lambda self, ctx, variant: (original(self, ctx, variant), self.set_compression(False))[0])
+    tech, doctor = staff_login(client, "tech@demo.example"), staff_login(client, "doctor@demo.example")
+    _, lesion, _ = lesion_with_visits(client, tech, 2)
+    analyse(client, tech, lesion["id"])
+    adapters.get_adapter.cache_clear()
+    try:
+        run_worker()
+    finally:
+        adapters.get_adapter.cache_clear()
+    pred = client.get(f"{API}/lesions/{lesion['id']}/timeline", headers=auth(doctor)).json()["latest_prediction"]
+    assert pred["model"] == {"name": "mock", "version": "0.1.0", "is_mock": True, "thresholds": None}
+    assert pred["mock_reason"] == "weights_not_found"
+    assert "model_error" not in pred["reason_codes"]
+
+    client.post(f"{API}/predictions/{pred['id']}/review", headers=auth(doctor),
+                json={"final_category": "specialist_referral", "reason": "Reviewed clinically"})
+    report = client.post(f"{API}/reports", headers=auth(doctor), json={"lesion_id": lesion["id"]}).json()
+    client.patch(f"{API}/reports/{report['id']}", headers=auth(doctor), json={"patient_summary": "Plain.", "recommendation": "Visit."})
+    assert client.post(f"{API}/reports/{report['id']}/sign", headers=auth(doctor)).json()["status"] == "signed"
+    pdf = client.get(f"{API}/reports/{report['id']}/pdf?variant=clinician", headers=auth(doctor)).content
+    assert b"MOCK MODEL - trained weights not found" in pdf and b"MOCK MODEL - NOT FOR CLINICAL USE" in pdf
+
+
+def test_a_mock_chosen_on_purpose_has_no_missing_weights_notice(client, ml):
+    tech, doctor = staff_login(client, "tech@demo.example"), staff_login(client, "doctor@demo.example")
+    _, lesion, _ = lesion_with_visits(client, tech, 2)
+    analyse(client, tech, lesion["id"])
+    run_worker()
+    pred = client.get(f"{API}/lesions/{lesion['id']}/timeline", headers=auth(doctor)).json()["latest_prediction"]
+    assert pred["model"]["is_mock"] is True and pred["mock_reason"] is None

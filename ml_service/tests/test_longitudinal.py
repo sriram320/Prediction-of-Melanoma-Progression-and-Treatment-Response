@@ -13,7 +13,7 @@ from PIL import Image
 pytest.importorskip("cv2")
 from app.contract import LesionSequenceInput  # noqa: E402
 from app.longitudinal import tokens  # noqa: E402
-from app.longitudinal.decision import gate  # noqa: E402
+from app.longitudinal.decision import conformal_outcomes, gate  # noqa: E402
 from app.longitudinal.explain import ciede2000  # noqa: E402
 from app.longitudinal.features import describe  # noqa: E402
 from app.longitudinal.vision import to_frame  # noqa: E402
@@ -75,6 +75,45 @@ def test_gate_withholds_ambiguous_and_disputed_results():
     split = decide([-6, -6, -6, 6, -6])
     assert split.category is None and "model_disagreement" in split.reasons
 
+
+PER_CLASS = {"q_hat": 0.385136, "quantiles": {"stable": 0.297783, "progressed": 0.808792}}  # model v2
+
+
+@pytest.mark.parametrize("risk,expected", [
+    (0.05, ["stable"]), (0.19, ["stable"]),        # progressed: 1 - risk is above 0.8088
+    (0.20, ["stable", "progressed"]), (0.29, ["stable", "progressed"]),
+    (0.30, ["progressed"]), (0.98, ["progressed"])])  # stable: risk is above 0.2978
+def test_class_conditional_set(risk, expected):
+    assert conformal_outcomes(risk, PER_CLASS) == expected
+
+
+def test_class_conditional_set_can_be_empty_and_marginal_sets_are_unchanged():
+    assert conformal_outcomes(0.5, {"quantiles": {"stable": 0.3, "progressed": 0.4}}) == []
+    marginal = {"q_hat": 0.355438}  # model 0.1.0: one quantile for both outcomes
+    assert [conformal_outcomes(r, marginal) for r in (0.35, 0.36, 0.64, 0.65)] == [["stable"], [], [], ["progressed"]]
+
+
+def test_gate_uses_the_class_conditional_set():
+    def at(risk, quantiles=PER_CLASS):
+        return decide([np.log(risk / (1 - risk))] * 5, thresholds={"t1": 0.174186, "t2": 0.392830}, conformal=quantiles)
+    assert [at(r).category for r in (0.1, 0.18, 0.35, 0.9)] == ["routine_monitoring", "shortened_interval", "shortened_interval",
+                                                               "specialist_referral"]
+    for d in (at(0.25), at(0.5, {"quantiles": {"stable": 0.3, "progressed": 0.4}})):  # both outcomes, and neither
+        assert len(d.conformal_set) != 1 and d.category is None and d.reasons == ["ambiguous_prediction"]
+
+
+def test_version_setting_picks_the_model_folder(monkeypatch, tmp_path):
+    from app import adapters
+
+    for k in ("MODEL_DIR", "MODEL_VERSION"):
+        monkeypatch.delenv(k, raising=False)
+    monkeypatch.setenv("MODELS_ROOT", str(tmp_path))
+    trained = tmp_path / adapters.TRAINED_MODEL
+    assert adapters.model_dir("trained") == trained / "v2"
+    for value, folder in (("v2", "v2"), ("v0.1.0", "0.1.0"), ("0.1.0", "0.1.0")):
+        monkeypatch.setenv("MODEL_VERSION", value)
+        assert adapters.model_dir("trained") == trained / folder
+    assert adapters.model_dir("mock") == tmp_path / "mock" / "0.1.0"  # the mock ignores MODEL_VERSION
 
 def test_tokens_ignore_absolute_size_but_see_growth():
     rng = np.random.default_rng(0)
@@ -189,3 +228,25 @@ def test_every_unusual_picture_ends_in_referral(adapter):
 def test_clinical_photos_are_referred(adapter):
     out = run(adapter, [lesion(60, seed=1), lesion(62, seed=2)], modality="clinical_photo")
     assert out.referral_flag and "out_of_distribution" in out.reason_codes and out.risk_category is None
+
+
+@pytest.mark.parametrize("version,folder,quantiles", [("v2", "v2", {"stable": 0.2978, "progressed": 0.8088}), ("v0.1.0", "0.1.0", None)])
+def test_both_trained_versions_load_and_report_their_version(monkeypatch, version, folder, quantiles):
+    from app import adapters
+
+    if not (MODEL_DIR.parent / folder / "sequence.onnx").exists():
+        pytest.skip(f"weights of {version} not installed")
+    monkeypatch.delenv("MODEL_DIR", raising=False)
+    monkeypatch.setenv("MODELS_ROOT", str(MODEL_DIR.parents[1]))
+    monkeypatch.setenv("MODEL_ADAPTER", "trained")
+    monkeypatch.setenv("MODEL_VERSION", version)
+    adapters.get_adapter.cache_clear()
+    try:
+        a = adapters.get_adapter()
+    finally:
+        adapters.get_adapter.cache_clear()
+    assert a.health() == {"model_name": "melanotrack-longitudinal", "model_version": folder, "is_mock": False, "device": "cpu"}
+    got = a.sequence.meta["conformal"].get("quantiles")
+    assert got == (quantiles and pytest.approx(quantiles, abs=5e-5))
+    out = run(a, growing_photo(1.0, 1.3))
+    assert (out.model_name, out.model_version, out.is_mock) == ("melanotrack-longitudinal", folder, False)
