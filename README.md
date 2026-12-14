@@ -58,7 +58,11 @@ The model is chosen in `.env`: `MODEL_ADAPTER=trained` with `MODEL_VERSION=v2` (
 The trained model is a **research model, not for clinical use**, trained on simulated follow-up visits. Its weights are not
 in git: set `MODEL_RELEASE_URL` and run `powershell -ExecutionPolicy Bypass -File scripts\dev\download_models.ps1`, then
 restart the ml-service and the backend. Without the weights no result is given: every analysis is referred to a clinician and
-marked "MOCK MODEL — trained weights not found". Details: `.agents/skills/melanotrack-platform/references/model_integration.md`.
+marked "MOCK MODEL — trained weights not found".
+
+The image classifier and outline model were trained on images from the ISIC archive. All model files are shared for research use only. They are not a medical device and must not be used for clinical decisions. Check the licence of each ISIC dataset before any other use.
+
+Results, safety checks and known limits: [docs/MODEL_CARD_v2.md](docs/MODEL_CARD_v2.md). Details: `.agents/skills/melanotrack-platform/references/model_integration.md`.
 
 ### Reviewing a result and issuing a report
 
