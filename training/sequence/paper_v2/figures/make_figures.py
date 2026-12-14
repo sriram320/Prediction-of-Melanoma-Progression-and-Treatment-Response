@@ -174,6 +174,6 @@ source("fig4_coverage_by_visit", rows)
 
 **Figure 3.** Outcome by lesion type on the {d['item1_v2']['n']} test lesions with every website check on: photo quality, unfamiliar image, alignment, outline confidence, missing outline and model uncertainty. Lesions without a category are referred. The model's sets are class-conditional conformal sets, which the website does not yet use. Follow-up visits are simulated.
 
-**Figure 4.** Conformal coverage on the test lesions by visit number, with the target of 0.90 and the lower limit of 0.88. The quantiles are fitted on the last visit of each calibration lesion, so earlier visits carry no coverage guarantee. Follow-up visits are simulated. Dashed: one quantile for all lesions, as the website uses.
+**Figure 4.** Conformal coverage on the test lesions by visit number, with the target of 0.90 and the lower limit of 0.88. The quantiles are fitted on the last visit of each calibration lesion, so earlier visits carry no coverage guarantee. Follow-up visits are simulated. Dashed: one quantile for all lesions, shown for comparison.
 """, encoding="utf-8", newline="\n")
 (OUT / "plotted_values.txt").write_text("\n".join(printed) + "\n", encoding="utf-8", newline="\n")
