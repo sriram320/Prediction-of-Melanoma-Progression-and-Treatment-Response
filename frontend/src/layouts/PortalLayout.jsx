@@ -6,13 +6,12 @@ import Icon from "../components/Icon.jsx";
 import Logo from "../components/Logo.jsx";
 import MockBanner from "../components/MockBanner.jsx";
 
-// Navigation per role. `soon` marks items whose page is a placeholder for a later phase.
+// Navigation per role.
 const NAV = {
   super_admin: [
     { to: "/admin", label: "Hospitals", icon: "hospital", end: true },
     { to: "/admin/fairness", label: "Fairness report", icon: "scale" },
     { to: "/admin/audit", label: "Audit log", icon: "audit" },
-    { to: "/admin/models", label: "Model versions", icon: "model", soon: "P6" },
     { to: "/admin/account", label: "My account", icon: "user" },
   ],
   hospital_admin: [
@@ -85,7 +84,6 @@ export default function PortalLayout() {
               id={`nav-${item.to.replaceAll("/", "-").replace(/^-/, "")}`}>
               <Icon name={item.icon} />
               {item.label}
-              {item.soon && <span className="nav__soon" title={`Planned for phase ${item.soon}`}>{item.soon}</span>}
             </NavLink>
           ))}
         </nav>

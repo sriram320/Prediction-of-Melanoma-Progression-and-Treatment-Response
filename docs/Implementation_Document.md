@@ -320,7 +320,7 @@ The full request/response spec is in [api_contract.md](file:///d:/MAJOR__PROJECT
 | Technician | Patient search/register, Patient record, New visit + drag-and-drop upload with quality preview, Documents upload, Job status |
 | Doctor | Worklist (pending reviews, referrals first), **Lesion Analysis view** (side-by-side registered images, timeline slider, risk trend chart, attention bars, difference map / saliency overlay toggle, change summary, referral banner), Review & override, Report editor & sign |
 | Hospital Admin | Staff management, Patients, Hospital stats, Fairness report, Audit log |
-| Super Admin | Hospitals, Hospital admins, Model versions, Platform audit |
+| Super Admin | Hospitals, Hospital admins, Platform audit (the model is chosen in `.env`; there is no model screen) |
 
 ---
 

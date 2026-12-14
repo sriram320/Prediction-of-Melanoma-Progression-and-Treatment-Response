@@ -208,15 +208,13 @@ code, .mono { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; }
 .page-header__eyebrow { font-size: 0.78rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-strong); margin-bottom: 6px; }
 .page-header__sub { color: var(--text-muted); margin-top: 6px; max-width: 70ch; }
 
-/* ---------- Empty / coming-soon ---------- */
+/* ---------- Empty states ---------- */
 .empty { text-align: center; padding: 48px 24px; color: var(--text-muted); }
 .empty__icon {
   width: 56px; height: 56px; margin: 0 auto 16px; border-radius: 16px; display: grid; place-items: center;
   background: var(--accent-soft); color: var(--accent-strong);
 }
 .empty__title { color: var(--text); margin-bottom: 6px; }
-.empty__list { text-align: left; display: inline-block; margin: 16px 0 0; padding-left: 20px; color: var(--text-muted); }
-.empty__list li { margin: 4px 0; }
 
 /* ---------- Modal ---------- */
 .modal-backdrop {
@@ -269,7 +267,6 @@ code, .mono { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; }
 .nav__link:hover { background: var(--surface-hover); color: var(--text); text-decoration: none; }
 .nav__link.active { background: var(--accent-soft); color: var(--accent-strong); }
 .nav__link svg { flex: none; opacity: 0.9; }
-.nav__soon { margin-left: auto; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.06em; color: var(--text-faint); border: 1px solid var(--border); border-radius: 999px; padding: 1px 6px; }
 .sidebar__user { margin-top: auto; padding: 12px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); }
 .sidebar__user-name { font-weight: 600; font-size: 0.9rem; }
 .sidebar__user-meta { font-size: 0.78rem; color: var(--text-faint); margin-top: 2px; }

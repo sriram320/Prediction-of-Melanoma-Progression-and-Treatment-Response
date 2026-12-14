@@ -106,17 +106,6 @@ export function EmptyState({ icon = "info", title, children }) {
 }
 
 /** Placeholder for features scheduled in a later roadmap phase. */
-export function ComingSoon({ phase, title, items = [], icon = "timeline" }) {
-  return (
-    <div className="card">
-      <EmptyState icon={icon} title={title}>
-        <p>Scheduled for phase <strong>{phase}</strong> of the build plan.</p>
-        {items.length > 0 && <ul className="empty__list">{items.map((i) => <li key={i}>{i}</li>)}</ul>}
-      </EmptyState>
-    </div>
-  );
-}
-
 export function Modal({ id, title, onClose, children, footer, dismissible = true, wide = false }) {
   const titleId = useId();
   const ref = useRef(null);
