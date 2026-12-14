@@ -9,8 +9,8 @@ if (-not (Test-Path $py)) {
     Write-Host "Creating backend virtualenv..."
     py -3.11 -m venv (Join-Path $backend ".venv")
     & $py -m pip install -q --upgrade pip
-    & $py -m pip install -q -r (Join-Path $backend "requirements.txt")
 }
+& (Join-Path $PSScriptRoot "python_deps.ps1") -Python $py
 . (Join-Path $PSScriptRoot "model_env.ps1") -Model $Model -Version $Version
 Push-Location $backend
 try {

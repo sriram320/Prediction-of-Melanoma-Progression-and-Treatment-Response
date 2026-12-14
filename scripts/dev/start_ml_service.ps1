@@ -8,6 +8,7 @@ $ErrorActionPreference = "Stop"
 $root = Resolve-Path (Join-Path $PSScriptRoot "..\..")
 $py = Join-Path $root "backend\.venv\Scripts\python.exe"
 if (-not (Test-Path $py)) { throw "Run scripts\dev\start_backend.ps1 once first (it creates the virtualenv)." }
+& (Join-Path $PSScriptRoot "python_deps.ps1") -Python $py
 . (Join-Path $PSScriptRoot "model_env.ps1") -Model $Model -Version $Version
 if ($env:MODEL_ADAPTER -ne "mock") {
     $folder = Join-Path $env:MODELS_ROOT ("melanotrack-longitudinal\" + ($env:MODEL_VERSION -replace '^v0', '0'))

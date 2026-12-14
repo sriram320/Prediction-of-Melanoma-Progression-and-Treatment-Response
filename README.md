@@ -9,10 +9,12 @@ The design is in [docs/Implementation_Document.md](docs/Implementation_Document.
 
 ## Run locally (Windows, native PostgreSQL)
 
-Prerequisites: PostgreSQL (tested with 18) running on `localhost:5432`, Python 3.11 (`py -3.11`), Node 20+.
+Prerequisites: PostgreSQL (tested with 18) running on `localhost:5432`, Python 3.11 (`py -3.11`), Node 20+, and an
+internet connection for the first start.
 
-1. **Environment.** `.env` holds local secrets and is never committed. To start fresh, copy `.env.example` and
-   fill in the secrets (the comments explain how to generate each one).
+1. **Environment.** `.env` holds local secrets and is never committed. To start fresh, copy `.env.example` to `.env` and
+   fill in `POSTGRES_PASSWORD` (also inside `DATABASE_URL`), `JWT_SECRET` and `STORAGE_MASTER_KEY` (the comments explain how
+   to generate each one).
 2. **Database, once.** This creates the `melanotrack` role and database with the password from `.env`. It asks for
    your `postgres` superuser password and does not store it:
    ```powershell
@@ -20,15 +22,22 @@ Prerequisites: PostgreSQL (tested with 18) running on `localhost:5432`, Python 3
    ```
    (Or in pgAdmin: create a login role `melanotrack` with *Can login* + *Create databases* and the
    `POSTGRES_PASSWORD` from `.env`, then a database `melanotrack` owned by it.)
-3. **Backend** (migrates, seeds, serves on :8000):
+3. **Model files** (about 139 MB, not in git). Without them every analysis is referred, marked "MOCK MODEL — trained
+   weights not found".
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File scripts\dev\download_models.ps1
+   ```
+   The files come from the release named in `MODEL_RELEASE_URL` (see `.env.example`) and are checked by SHA-256.
+4. **Backend** (migrates, seeds, serves on :8000). The first start creates `backend\.venv` and installs the packages of both
+   services, which takes a few minutes; let it finish before step 5.
    ```powershell
    powershell -ExecutionPolicy Bypass -File scripts\dev\start_backend.ps1
    ```
-4. **ml-service** (:8100), in a second terminal:
+5. **ml-service** (:8100), in a second terminal:
    ```powershell
    powershell -ExecutionPolicy Bypass -File scripts\dev\start_ml_service.ps1
    ```
-5. **Frontend** (:5173), in a third terminal:
+6. **Frontend** (:5173), in a third terminal:
    ```powershell
    cd frontend; npm install; npm run dev
    ```
@@ -47,29 +56,37 @@ The demo seed also gives `patient@demo.example` a lesion with three visits of **
 data) and two documents, one of them shared with the patient. To try uploading, generate sample scans with
 `backend\.venv\Scripts\python -m app.scripts.synthetic sample_scans` (run from `backend`).
 
-**Two patients with simulated follow-up** (optional; needs the ISIC images on this computer). Their visits are generated
-from two public ISIC images and labelled "SIMULATED FOLLOW-UP" in the visit notes. The photos stay in `training/data`
-(git-ignored) and must not be committed.
+### What each demo needs
+
+| Demo patients | What you need | What model v2 shows |
+|---|---|---|
+| Ordinary demo patients (created on the first start) | Only a fresh clone and the model files | Lakshmi Iyer (3 visits): **No category**, the visits could not be aligned. Arjun Shetty (1 visit): baseline only |
+| Simulated demo patients `DEMO-SIM-1` and `DEMO-SIM-2` | The ISIC images and the output of `export_timelines.py` | `DEMO-SIM-1`: specialist referral. `DEMO-SIM-2`: routine monitoring |
+
+**"No category" for Lakshmi Iyer is expected, not a fault.** The ordinary demo pictures are synthetic drawings, not photos,
+and v2 cannot align them. Use them to try the website; use the simulated patients to see v2 give a result.
+
+**The simulated patients cannot be recreated without the dataset.** Their visits are generated from two public ISIC images
+and labelled "SIMULATED FOLLOW-UP" in the visit notes. No image is in git, and none must be committed. On a computer that
+has the images, the training environment (here `D:\ml-venv`) and the training run's files in `training/data` (which
+`export_timelines.py` reads), from the repository root:
 
 ```powershell
-D:\ml-venv\Scripts\python training\sequence\paper_v2\demo\make_demo_visits.py   # from the repository root
+D:\ml-venv\Scripts\python training\sequence\paper_v2\parity\export_timelines.py
+D:\ml-venv\Scripts\python training\sequence\paper_v2\demo\make_demo_visits.py
 cd backend; .venv\Scripts\python -m app.scripts.seed_simulated_demo
 ```
-
-With model v2, `DEMO-SIM-1` (changing melanoma) gives specialist referral and `DEMO-SIM-2` (stable benign lesion) gives
-routine monitoring.
 
 ### Running an AI analysis
 
 Open a lesion that has scans (as a doctor or technician) and choose **Run analysis**. The API runs the job queue
-itself, so the ml-service (step 4) must be running; if it is not, the result is a referral with "The model could not
+itself, so the ml-service (step 5) must be running; if it is not, the result is a referral with "The model could not
 produce a result", never a silent default. Doctors and hospital admins see the result and explanation maps; technicians
 see progress only.
 
 The model is chosen in `.env`: `MODEL_ADAPTER=trained` with `MODEL_VERSION=v2` (default) or `v0.1.0`, or `MODEL_ADAPTER=mock`.
 The trained model is a **research model, not for clinical use**, trained on simulated follow-up visits. Its weights are not
-in git: set `MODEL_RELEASE_URL` and run `powershell -ExecutionPolicy Bypass -File scripts\dev\download_models.ps1`, then
-restart the ml-service and the backend. Without the weights no result is given: every analysis is referred to a clinician and
+in git: download them as in step 3 above, then restart the ml-service and the backend. Without the weights no result is given: every analysis is referred to a clinician and
 marked "MOCK MODEL — trained weights not found".
 
 The image classifier and outline model were trained on images from the ISIC archive. All model files are shared for research use only. They are not a medical device and must not be used for clinical decisions. Check the licence of each ISIC dataset before any other use.
