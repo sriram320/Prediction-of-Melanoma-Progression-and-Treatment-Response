@@ -47,6 +47,18 @@ The demo seed also gives `patient@demo.example` a lesion with three visits of **
 data) and two documents, one of them shared with the patient. To try uploading, generate sample scans with
 `backend\.venv\Scripts\python -m app.scripts.synthetic sample_scans` (run from `backend`).
 
+**Two patients with simulated follow-up** (optional; needs the ISIC images on this computer). Their visits are generated
+from two public ISIC images and labelled "SIMULATED FOLLOW-UP" in the visit notes. The photos stay in `training/data`
+(git-ignored) and must not be committed.
+
+```powershell
+D:\ml-venv\Scripts\python training\sequence\paper_v2\demo\make_demo_visits.py   # from the repository root
+cd backend; .venv\Scripts\python -m app.scripts.seed_simulated_demo
+```
+
+With model v2, `DEMO-SIM-1` (changing melanoma) gives specialist referral and `DEMO-SIM-2` (stable benign lesion) gives
+routine monitoring.
+
 ### Running an AI analysis
 
 Open a lesion that has scans (as a doctor or technician) and choose **Run analysis**. The API runs the job queue

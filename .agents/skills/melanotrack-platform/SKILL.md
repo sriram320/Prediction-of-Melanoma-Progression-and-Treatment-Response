@@ -76,6 +76,9 @@ docs/Implementation_Document.md      Week1/2/4 *.docx (repo root, original desig
   from `DATABASE_URL`/`.env`; role needs CREATEDB; files go to a temp folder, never to `storage/`).
 - **Synthetic scans** (no real patient data): the demo seed adds a 3-visit lesion for `patient@demo.example`;
   `python -m app.scripts.synthetic <dir>` writes 3 JPEGs for trying uploads.
+- **Simulated demo patients** (`DEMO-SIM-1` specialist, `DEMO-SIM-2` routine with v2): run
+  `training/sequence/paper_v2/demo/make_demo_visits.py` (ML venv), then `python -m app.scripts.seed_simulated_demo`. Never
+  commit the photos. The strongest spot of the v2 highlight map on `DEMO-SIM-1` is in a photo corner, not on the lesion.
 - **Protected files in the SPA:** never put `/api/v1/files/...` in an `<img src>` (no token is sent). Use
   `SecureImage` / `utils/files.js` (fetch with the token → blob: URL).
 - **Windows Smart App Control** on the dev laptop blocks low-reputation native DLLs (greenlet 3.5.x was blocked).
