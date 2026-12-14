@@ -27,8 +27,9 @@ services:
     build: ./ml_service
     restart: unless-stopped
     environment:
-      MODEL_ADAPTER: ${MODEL_ADAPTER:-mock}
-      MODEL_DIR: ${MODEL_DIR:-/models/mock/0.1.0}
+      MODEL_ADAPTER: ${MODEL_ADAPTER:-trained}
+      MODEL_VERSION: ${MODEL_VERSION:-v2}
+      MODEL_DIR: ${MODEL_DIR:-}
       MOCK_FORCE_ERROR: ${MOCK_FORCE_ERROR:-0}
     volumes:
       - ./ml_service/models:/models
@@ -42,9 +43,12 @@ services:
     environment:
       <<: *backend-env
       EMBEDDED_WORKER: "false"   # the worker service below processes analysis jobs
-    command: sh -c "alembic upgrade head && python -m app.scripts.seed && uvicorn app.main:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips='*'"
+      MODEL_ADAPTER: ${MODEL_ADAPTER:-trained}
+      MODEL_VERSION: ${MODEL_VERSION:-v2}
+    command: sh -c "alembic upgrade head && python -m app.scripts.seed && python -m app.scripts.register_model sync && uvicorn app.main:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips='*'"
     volumes:
       - ./storage:/data/storage
+      - ./ml_service/models:/models:ro   # only the JSON files are read, to register the model
     ports:
       - "8000:8000"   # exposed for local dev (Vite proxy); remove in production
     depends_on:

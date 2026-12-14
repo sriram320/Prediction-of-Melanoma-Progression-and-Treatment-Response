@@ -1,0 +1,10 @@
+# SHA-256, bytes, file: trained model v2 (melanotrack-longitudinal/v2). Used by download_models.ps1.
+754d50e7c9f39d4ccbeea26a47fa97d9cc450ed75d703ac0daf121caab512bf3  90251542  segmentation.onnx
+b3322f847433672e5704ea1bfe873e5ef5aa1c5e8aa4e0747701711d49c6228c  9405  segmentation.json
+57b24624c5d8fe3fa29e8230155194e1b2ae1acb5a917ba991b9d61f984a35b5  44291787  classifier.onnx
+d0c97cd8649aa2d5b63ed70fc1efeacb66eda46730b279f4d3cc457f034fe8fc  13902  classifier.json
+19f35e7fd7d72b4c29b8d4f6a07889e2e0f729198072a26e8646bf2db23303c4  263930  classifier_ood.npz
+6c9db6fa1a919a10fe1ec26ab0738a2486d6ccca0515d60c8ab821b83992e5e4  1574426  classifier_cam.npz
+6e151b9d23ece78b4e14045c5ecd1957e5c7f18c62c66fd873f291fb6c6a2149  2741867  sequence.onnx
+2782608c7dd000d24119b6152c8ea7075b2551432612316202cab3f45bcb8c5c  1931  sequence.json
+a0cc1cb6c8a14691f08c53083b9f94435c292620546149a76cee9e2450f90031  36016  sequence_preprocess.npz
