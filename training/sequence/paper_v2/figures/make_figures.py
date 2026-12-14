@@ -172,7 +172,7 @@ source("fig4_coverage_by_visit", rows)
 
 **Figure 2.** Calibration of the sequence model on all {d['item1_v2']['n']} test lesions ({d['item1_v2']['progressed']} progressed), in ten equal-width bins of predicted risk; the lower panel gives the lesions per bin. Bins with fewer than 10 lesions (0.5–0.9) are noisy. Expected calibration error {m['ece']:.3f}, Brier score {m['brier']:.3f}. Follow-up visits are simulated.
 
-**Figure 3.** Outcome by lesion type on the {d['item1_v2']['n']} test lesions with every website check on: photo quality, unfamiliar image, alignment, outline confidence, missing outline and model uncertainty. Lesions without a category are referred. The model's sets are class-conditional conformal sets, which the website does not yet use. Follow-up visits are simulated.
+**Figure 3.** Outcome by lesion type on the {d['item1_v2']['n']} test lesions with every website check on: photo quality, unfamiliar image, alignment, outline confidence, missing outline and model uncertainty. Lesions without a category are referred. The model's sets are class-conditional conformal sets, as in website version 2; the counts come from the evaluation code, not the website. Follow-up visits are simulated.
 
 **Figure 4.** Conformal coverage on the test lesions by visit number, with the target of 0.90 and the lower limit of 0.88. The quantiles are fitted on the last visit of each calibration lesion, so earlier visits carry no coverage guarantee. Follow-up visits are simulated. Dashed: one quantile for all lesions, shown for comparison.
 """, encoding="utf-8", newline="\n")
