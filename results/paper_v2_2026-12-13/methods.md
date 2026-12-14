@@ -157,3 +157,5 @@ None to the training code, the website, the v0.1.0 model or its results. `.gitig
 Everything ran in `D:\ml-venv` (Python 3.11.9). All library versions are in `results.json` under `environment`.
 
 _Added afterwards: the full per-visit outline confidence table (`outline_confidence_all.csv`, 19,670 visits) was committed after the results. It affects no reported value._
+
+_The `split` column of `outline_confidence_all.csv` is the v0.1.0 partition (858 train, 329 val, 364 cal, 416 test), not the grouped split (860 train, 329 val, 358 cal, 416 test). `outline_split_map.csv` gives both per lesion. No reported value uses this table._
