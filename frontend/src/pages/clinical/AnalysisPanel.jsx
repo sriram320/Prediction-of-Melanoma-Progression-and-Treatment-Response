@@ -192,7 +192,7 @@ export default function AnalysisPanel({ prediction: p, lesionId, onReviewed }) {
 
   return (
     <section className="card analysis-panel" aria-labelledby="analysis-title">
-      <div className="analysis-panel__mock">{modelNotice(p.model)}</div>
+      <div className="analysis-panel__mock">{modelNotice({ ...p.model, mock_reason: p.mock_reason })}</div>
       <div className="card__header">
         <div>
           <h2 id="analysis-title" className="card__title">AI analysis</h2>

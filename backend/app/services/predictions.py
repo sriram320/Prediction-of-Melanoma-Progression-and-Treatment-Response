@@ -65,7 +65,7 @@ async def prediction_out(db: AsyncSession, pred: Prediction) -> PredictionOut:
         uncertainty_score=_float(pred.uncertainty_score), referral_flag=pred.referral_flag,
         reason_codes=list(pred.reason_codes or []), modality_mask=pred.modality_mask or {},
         treatment_response=pred.treatment_response, inference_ms=pred.inference_ms, created_at=pred.created_at,
-        visit_features=features, model_error=raw.get("error"), reviewed=review is not None,
+        visit_features=features, mock_reason=raw.get("mock_reason"), model_error=raw.get("error"), reviewed=review is not None,
         latest_review=review)
 
 

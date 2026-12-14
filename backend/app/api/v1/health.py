@@ -31,7 +31,7 @@ async def health(db: AsyncSession = Depends(get_db)) -> dict:
                 ml_status = "ok"
                 body = r.json()
                 ml_model = {"name": body.get("model_name"), "version": body.get("model_version"),
-                            "is_mock": body.get("is_mock")}
+                            "is_mock": body.get("is_mock"), "mock_reason": body.get("mock_reason")}
     except (httpx.HTTPError, ValueError):
         pass
 

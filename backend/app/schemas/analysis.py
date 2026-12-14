@@ -82,6 +82,7 @@ class PredictionOut(BaseModel):
     inference_ms: int | None
     created_at: datetime
     visit_features: list[VisitFeatures]
+    mock_reason: str | None = None  # "weights_not_found": the mock answered because the trained files are missing
     model_error: str | None
     reviewed: bool
     latest_review: ReviewOut | None = None

@@ -207,6 +207,7 @@ async def _context(db: AsyncSession, report: Report, signer: User, signed_at: da
         exp = await db.scalar(select(Explanation).where(Explanation.prediction_id == pred.id))
         ctx.model_name, ctx.model_version, ctx.is_mock = model.name, model.version, model.is_mock
         ctx.is_research = not model.is_mock
+        ctx.mock_reason = (pred.raw_output or {}).get("mock_reason")
         ctx.ai_category, ctx.referral_flag, ctx.is_baseline = pred.risk_category, pred.referral_flag, pred.is_baseline
         ctx.risk_score = float(pred.risk_score) if pred.risk_score is not None else None
         ctx.uncertainty_score = float(pred.uncertainty_score) if pred.uncertainty_score is not None else None

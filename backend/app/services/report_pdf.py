@@ -74,6 +74,7 @@ class ReportContext:
     model_name: str | None = None
     model_version: str | None = None
     is_mock: bool = False
+    mock_reason: str | None = None  # "weights_not_found": the mock stood in for a trained model without its files
     is_research: bool = False  # a trained model that is not validated for clinical use
     ai_category: str | None = None
     risk_score: float | None = None
@@ -157,6 +158,9 @@ class _ReportPDF(FPDF):
             self.font(8.5, True, (150, 90, 0))
             self.cell(0, 6, f"{notice} - NOT FOR CLINICAL USE", align="C", fill=True,
                       new_x=XPos.LMARGIN, new_y=YPos.NEXT)
+            if ctx.mock_reason == "weights_not_found" and self.variant == "clinician":
+                self.cell(0, 6, f"MOCK MODEL {'—' if self.unicode else '-'} trained weights not found", align="C", fill=True,
+                          new_x=XPos.LMARGIN, new_y=YPos.NEXT)
             with self.rotation(35, 105, 160), self.local_context(fill_opacity=0.10):
                 self.font(54 if ctx.is_mock else 44, True, (200, 120, 0))
                 self.text(28, 172, notice)

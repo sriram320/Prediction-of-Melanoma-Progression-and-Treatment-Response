@@ -92,7 +92,9 @@ export const RISK_THRESHOLDS = [0.35, 0.65]; // the mock model's; a trained mode
 export const riskThresholds = (model) => (model?.thresholds?.length === 2 ? model.thresholds : RISK_THRESHOLDS);
 
 /** Every model here is either the mock or an unvalidated research model, so a notice is always shown. Fail-safe: unknown = mock. */
-export const modelNotice = (model) => `${model?.is_mock === false ? "RESEARCH" : "MOCK"} MODEL — NOT FOR CLINICAL USE`;
+export const modelNotice = (model) => (model?.is_mock !== false && model?.mock_reason === "weights_not_found"
+  ? "MOCK MODEL — trained weights not found — NOT FOR CLINICAL USE"
+  : `${model?.is_mock === false ? "RESEARCH" : "MOCK"} MODEL — NOT FOR CLINICAL USE`);
 
 const FEATURES = {
   area_relative_to_baseline: { label: "Area vs first visit", format: (v) => `${v.toFixed(2)}×` },

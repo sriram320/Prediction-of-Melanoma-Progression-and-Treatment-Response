@@ -10,7 +10,7 @@ export default function MockBanner() {
   return (
     <div className="mock-banner" role="note" id="mock-model-banner">
       <Icon name="alert" size={14} />
-      {modelNotice(isError ? null : data?.model)}
+      {modelNotice(isError ? null : data && { ...data.model, mock_reason: data.ml_model?.mock_reason })}
     </div>
   );
 }
