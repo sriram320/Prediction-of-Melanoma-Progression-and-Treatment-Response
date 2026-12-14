@@ -16,6 +16,8 @@ All follow-up visits are **simulated** from single public ISIC images. The resul
 - **Fix.** Both models now use the saved log-odds for ranking (commit `425909e79e37dd15a150d468946c986a9d4f196c`). No model, split, cut-off or coverage variant changed, and the comparison tolerance stayed the same.
 - **Second run.** All 70 values matched and the results were written. Both runs are in `run.log`.
 
+The frozen evaluation was repeated once on the same test lesions only to save per-lesion scores (`per_lesion_scores.csv`), with all 871 values in `results.json` reproduced with no differences and no choice changed.
+
 The v0.1.0 results on these test lesions were known before this work began. The new choices did not use them, but the test set is not untouched.
 
 ## Test lesions
