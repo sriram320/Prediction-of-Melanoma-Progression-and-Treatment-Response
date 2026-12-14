@@ -155,3 +155,5 @@ The main cut-off aimed at a specificity of 0.95 and reached 0.876 on the test le
 None to the training code, the website, the v0.1.0 model or its results. `.gitignore` gained one rule, so that retrained model weights are not committed. All other code is new, in `training/sequence/paper_v2/`. The website still runs the same version as before.
 
 Everything ran in `D:\ml-venv` (Python 3.11.9). All library versions are in `results.json` under `environment`.
+
+_Added afterwards: the full per-visit outline confidence table (`outline_confidence_all.csv`, 19,670 visits) was committed after the results. It affects no reported value._
