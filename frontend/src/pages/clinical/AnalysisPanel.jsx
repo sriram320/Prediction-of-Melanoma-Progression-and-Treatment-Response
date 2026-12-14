@@ -35,6 +35,17 @@ function RiskMeter({ score, tone, thresholds }) {
 }
 
 function Verdict({ p }) {
+  if (p.reason_codes.includes("model_files_missing")) {
+    return (
+      <div className="verdict verdict--referral" role="status">
+        <Icon name="alert" size={22} />
+        <div>
+          <div className="verdict__title">Referred to clinician: trained model files not found</div>
+          <p>The trained model did not run, so there is no risk score and no category. Run the analysis again once the files are installed.</p>
+        </div>
+      </div>
+    );
+  }
   if (p.referral_flag) {
     return (
       <div className="verdict verdict--referral" role="status">

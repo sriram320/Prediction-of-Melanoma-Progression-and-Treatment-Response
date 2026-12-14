@@ -83,7 +83,7 @@ async def sync() -> None:
                       Path(os.environ.get("MODELS_ROOT") or "/models") / "melanotrack-longitudinal" / wanted)
         if missing := [f for f in MODEL_FILES if not (folder / f).is_file()]:
             print(f"WARNING: MOCK MODEL - trained weights not found in {folder} (missing: {', '.join(missing)}). The mock is "
-                  "made the active model. Run scripts/dev/download_models.ps1 and restart to use the trained model.")
+                  "made the active model and every analysis becomes a referral. Run scripts/dev/download_models.ps1 and restart to use the trained model.")
         else:
             name, version = folder.parent.name, folder.name
     async with SessionLocal() as db:

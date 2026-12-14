@@ -6,7 +6,7 @@ MODELS_ROOT    folder that holds <model name>/<version>/ (default /models)
 MODEL_DIR      optional: the exact model folder, instead of the two settings above
 
 The trained weights are not in git. When one of MODEL_FILES is missing the service runs the mock instead, and every
-answer says so (`mock_reason`), so the result card and the clinician PDF can show it.
+answer says so (`mock_reason`). The backend then keeps nothing of the answer and refers the case to a clinician.
 """
 import logging
 import os
@@ -53,8 +53,8 @@ def get_adapter() -> ModelAdapter:
     folder = model_dir(name)
     missing = [f for f in MODEL_FILES if not (folder / f).is_file()] if name != "mock" else []
     if missing:
-        log.warning("MOCK MODEL - trained weights not found in %s (missing: %s). Every result now comes from the mock and "
-                    "means nothing clinically. Run scripts/dev/download_models.ps1, then restart the ml-service and the "
+        log.warning("MOCK MODEL - trained weights not found in %s (missing: %s). Every analysis is now referred to a "
+                    "clinician without a result. Run scripts/dev/download_models.ps1, then restart the ml-service and the "
                     "backend.", folder, ", ".join(missing))
         return MockAdapter(mock_reason="weights_not_found")
     adapter = ADAPTERS[name]()

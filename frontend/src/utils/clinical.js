@@ -82,6 +82,7 @@ export const REASON_CODES = {
   model_disagreement: "Model uncertainty is high",
   out_of_distribution: "Images unlike the model's training data",
   model_error: "The model could not produce a result",
+  model_files_missing: "Trained model files not found",
   segmentation_low_confidence: "Lesion outline is uncertain",
   ambiguous_prediction: "Result sits on a category boundary",
 };

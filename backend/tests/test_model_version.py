@@ -1,12 +1,13 @@
 """Registering the trained model v2 and showing its version. The ml-service answer is stubbed: no weights are needed."""
 import asyncio
 import json
+from types import SimpleNamespace
 
 import httpx
 import pytest
 
 from tests.conftest import API, _load_ml_service, auth, staff_login
-from tests.helpers import analyse, lesion_with_visits, run_worker
+from tests.helpers import analyse, db_conn, lesion_with_visits, run_worker
 
 NAME, T1, T2 = "melanotrack-longitudinal", 0.1742, 0.3928
 
@@ -74,7 +75,7 @@ def test_both_services_need_the_same_files():
     assert _load_ml_service()[1].MODEL_FILES == register_model.MODEL_FILES
 
 
-def test_missing_weights_run_the_mock_and_say_so_on_the_card_and_the_clinician_pdf(client, ml, monkeypatch, tmp_path, capsys, v2_active):
+def test_missing_weights_force_a_referral_and_say_so_on_the_card_and_the_clinician_pdf(client, ml, monkeypatch, tmp_path, capsys, v2_active):
     """v2 was active, then its weights disappear: the real ml-service, sync, result card and clinician PDF together."""
     from app.scripts import register_model
     from app.services import report_pdf
@@ -101,21 +102,45 @@ def test_missing_weights_run_the_mock_and_say_so_on_the_card_and_the_clinician_p
     pred = client.get(f"{API}/lesions/{lesion['id']}/timeline", headers=auth(doctor)).json()["latest_prediction"]
     assert pred["model"] == {"name": "mock", "version": "0.1.0", "is_mock": True, "thresholds": None}
     assert pred["mock_reason"] == "weights_not_found"
-    assert "model_error" not in pred["reason_codes"]
+    assert pred["referral_flag"] is True and pred["reason_codes"] == ["model_files_missing"]
+    assert all(pred[k] is None for k in ("risk_category", "risk_score", "change_score", "uncertainty_score"))
+    assert pred["visit_features"] == []
+    exp = client.get(f"{API}/predictions/{pred['id']}/explanation", headers=auth(doctor)).json()
+    assert exp["saliency_file_id"] is None and exp["difference_map_file_id"] is None and exp["change_summary"] == []
+    with db_conn() as conn:  # nothing of the mock's answer is kept, not even in the raw output
+        raw = conn.execute("SELECT raw_output FROM predictions WHERE id = %s", (pred["id"],)).fetchone()[0]
+    assert raw["risk_score"] is None and raw["risk_category"] is None and raw["images"] == []
 
-    client.post(f"{API}/predictions/{pred['id']}/review", headers=auth(doctor),
-                json={"final_category": "specialist_referral", "reason": "Reviewed clinically"})
+    review = {"final_category": "specialist_referral"}
+    assert client.post(f"{API}/predictions/{pred['id']}/review", headers=auth(doctor), json=review).json()["code"] == "REASON_REQUIRED"
+    client.post(f"{API}/predictions/{pred['id']}/review", headers=auth(doctor), json={**review, "reason": "Reviewed clinically"})
     report = client.post(f"{API}/reports", headers=auth(doctor), json={"lesion_id": lesion["id"]}).json()
     client.patch(f"{API}/reports/{report['id']}", headers=auth(doctor), json={"patient_summary": "Plain.", "recommendation": "Visit."})
     assert client.post(f"{API}/reports/{report['id']}/sign", headers=auth(doctor)).json()["status"] == "signed"
     pdf = client.get(f"{API}/reports/{report['id']}/pdf?variant=clinician", headers=auth(doctor)).content
     assert b"MOCK MODEL - trained weights not found" in pdf and b"MOCK MODEL - NOT FOR CLINICAL USE" in pdf
+    assert b"Referred to clinician: trained model files not found" in pdf and b"risk score" not in pdf
 
 
-def test_a_mock_chosen_on_purpose_has_no_missing_weights_notice(client, ml):
+def test_a_single_visit_without_weights_is_referred_too():
+    from app.schemas.inference import PredictionOutput
+    from app.services.inference import apply_safety_wrapper
+
+    model = SimpleNamespace(name="mock", version="0.1.0", is_mock=True)
+    answer = dict(model_name="mock", model_version="0.1.0", is_mock=True, risk_score=0.1, risk_category="routine_monitoring")
+    for visits in (1, 3):
+        r = apply_safety_wrapper(PredictionOutput(**answer, mock_reason="weights_not_found"), None, model=model, visit_count=visits,
+                                 confirmed_image_ids=set())
+        assert r.referral_flag and r.risk_category is None and r.risk_score is None and r.reason_codes == ["model_files_missing"]
+    chosen = apply_safety_wrapper(PredictionOutput(**answer), None, model=model, visit_count=3, confirmed_image_ids=set())
+    assert (chosen.referral_flag, chosen.risk_category, chosen.risk_score) == (False, "routine_monitoring", 0.1)
+
+
+def test_a_mock_chosen_on_purpose_still_gives_a_category_without_the_notice(client, ml):
     tech, doctor = staff_login(client, "tech@demo.example"), staff_login(client, "doctor@demo.example")
     _, lesion, _ = lesion_with_visits(client, tech, 2)
     analyse(client, tech, lesion["id"])
     run_worker()
     pred = client.get(f"{API}/lesions/{lesion['id']}/timeline", headers=auth(doctor)).json()["latest_prediction"]
     assert pred["model"]["is_mock"] is True and pred["mock_reason"] is None
+    assert pred["risk_category"] and pred["risk_score"] is not None and pred["referral_flag"] is False

@@ -41,7 +41,7 @@ REASONS = {
     "low_image_quality": "image quality too low", "registration_uncertain": "visits could not be aligned reliably",
     "model_disagreement": "model uncertainty high", "out_of_distribution": "images unlike the training data",
     "model_error": "the model could not produce a result", "segmentation_low_confidence": "lesion outline uncertain",
-    "ambiguous_prediction": "result on a category boundary",
+    "ambiguous_prediction": "result on a category boundary", "model_files_missing": "trained model files not found",
 }
 SITES = {
     "head_neck": "Head and neck", "anterior_torso": "Front of torso", "posterior_torso": "Back",
@@ -258,7 +258,9 @@ def render(ctx: ReportContext, variant: str) -> bytes:
     else:
         lines = [f"Doctor's category: {CLINICIAN_LABEL[ctx.final_category]}"]
         if ctx.model_name:
-            if ctx.is_baseline:
+            if "model_files_missing" in ctx.reason_codes:
+                ai = "Referred to clinician: trained model files not found"
+            elif ctx.is_baseline:
                 ai = "baseline only (one visit), no risk estimate"
             elif ctx.referral_flag:
                 ai = "referred, no category (" + ", ".join(REASONS.get(r, r) for r in ctx.reason_codes) + ")"

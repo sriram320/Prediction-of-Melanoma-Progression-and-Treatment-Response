@@ -57,8 +57,8 @@ see progress only.
 The model is chosen in `.env`: `MODEL_ADAPTER=trained` with `MODEL_VERSION=v2` (default) or `v0.1.0`, or `MODEL_ADAPTER=mock`.
 The trained model is a **research model, not for clinical use**, trained on simulated follow-up visits. Its weights are not
 in git: set `MODEL_RELEASE_URL` and run `powershell -ExecutionPolicy Bypass -File scripts\dev\download_models.ps1`, then
-restart the ml-service and the backend. Without the weights the **mock** answers, and every result says "MOCK MODEL —
-trained weights not found". Details: `.agents/skills/melanotrack-platform/references/model_integration.md`.
+restart the ml-service and the backend. Without the weights no result is given: every analysis is referred to a clinician and
+marked "MOCK MODEL — trained weights not found". Details: `.agents/skills/melanotrack-platform/references/model_integration.md`.
 
 ### Reviewing a result and issuing a report
 

@@ -105,7 +105,8 @@ Artifacts live in `MODELS_ROOT/<name>/<version>` (default `/models`); `MODEL_DIR
 is unset the code uses the mock; `.env.example`, Compose and the start scripts set `trained` + `v2`.
 **Missing weights:** if any of `MODEL_FILES` is absent, the ml-service starts the mock, logs a warning and sets
 `mock_reason="weights_not_found"` in `/health` and in every answer; `register_model sync` makes the mock the active model.
-The result card and clinician PDF show "MOCK MODEL — trained weights not found". `scripts/dev/download_models.ps1` fetches
+The backend refers every such analysis with reason `model_files_missing` and keeps no score, category, outline or map of the
+mock. Banner, result card and clinician PDF show "MOCK MODEL — trained weights not found". `scripts/dev/download_models.ps1` fetches
 v2 from `MODEL_RELEASE_URL` and checks SHA-256 (`model_checksums_v2.txt`). Restart both services afterwards.
 The registry is in `adapters/__init__.py`: `ADAPTERS = {"mock": MockAdapter, ...}`.
 
@@ -185,6 +186,7 @@ the probability alone as a "routine" signal.
 ```text
 if visits_with_valid_images < 2      -> is_baseline=True, risk_score=None, risk_category=None
 on exception / timeout / unreachable / validation error -> referral_flag=True, reason_codes=['model_error'], category=None
+if output.mock_reason is set (trained files missing) -> referral_flag=True, reason_codes=['model_files_missing'], answer discarded
 if output model name/version/is_mock != the active model_versions row -> model_error (watermark must never lie)
 if not baseline and no referral and (risk_score or risk_category missing) -> model_error
 if any reason code is present        -> referral_flag=True (even if the model forgot the flag)
