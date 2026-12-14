@@ -195,8 +195,8 @@ class ModelAdapter(Protocol):
 
 The full typed spec is in [model_integration.md](file:///d:/MAJOR__PROJECT_WEB_DEV/.agents/skills/melanotrack-platform/references/model_integration.md).
 
-### 7.2 Until the model arrives: `MockAdapter`
-This is the default (`MODEL_ADAPTER=mock`). It produces **deterministic, realistic-looking outputs**: Otsu segmentation, a simple Lab-space difference map, a risk score derived from the change in lesion area, attention weights and occasional referral flags. This lets the full UI and the report workflow be built and demonstrated now. Every result and PDF from the mock carries the watermark **"MOCK MODEL — NOT FOR CLINICAL USE"**.
+### 7.2 `MockAdapter`
+Selected with `MODEL_ADAPTER=mock`; the default is the trained model v2 (`MODEL_ADAPTER=trained`, `MODEL_VERSION=v2`). The mock also runs when the trained weights are missing; results and clinician PDFs then say **"MOCK MODEL — trained weights not found"**. It produces **deterministic, realistic-looking outputs**: Otsu segmentation, a simple Lab-space difference map, a risk score derived from the change in lesion area, attention weights and occasional referral flags. This lets the full UI and the report workflow be built and demonstrated now. Every result and PDF from the mock carries the watermark **"MOCK MODEL — NOT FOR CLINICAL USE"**.
 
 ### 7.3 Safety wrapper (always enforced by the backend)
 | Condition | Behaviour |
@@ -207,6 +207,7 @@ This is the default (`MODEL_ADAPTER=mock`). It produces **deterministic, realist
 | Segmentation confidence below threshold | Visit marked `needs_mask_review`; no score until a doctor confirms the mask |
 | Registration uncertain | Difference map shown with a warning banner (M10) |
 | Mock or research model active | Watermark on the UI and PDF |
+| Trained weights missing | The mock answers, marked "trained weights not found" (it can give a category) |
 
 ### 7.4 Model handover checklist (give this to your teammates)
 1. **Weights format:** TorchScript (`.pt`) or ONNX preferred. Otherwise `state_dict` plus the exact model class code.

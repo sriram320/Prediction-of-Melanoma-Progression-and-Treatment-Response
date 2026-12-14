@@ -52,8 +52,13 @@ data) and two documents, one of them shared with the patient. To try uploading, 
 Open a lesion that has scans (as a doctor or technician) and choose **Run analysis**. The API runs the job queue
 itself, so the ml-service (step 4) must be running; if it is not, the result is a referral with "The model could not
 produce a result", never a silent default. Doctors and hospital admins see the result and explanation maps; technicians
-see progress only. The model is a **mock** until the team's trained model is plugged in (see
-`.agents/skills/melanotrack-platform/references/model_integration.md`).
+see progress only.
+
+The model is chosen in `.env`: `MODEL_ADAPTER=trained` with `MODEL_VERSION=v2` (default) or `v0.1.0`, or `MODEL_ADAPTER=mock`.
+The trained model is a **research model, not for clinical use**, trained on simulated follow-up visits. Its weights are not
+in git: set `MODEL_RELEASE_URL` and run `powershell -ExecutionPolicy Bypass -File scripts\dev\download_models.ps1`, then
+restart the ml-service and the backend. Without the weights the **mock** answers, and every result says "MOCK MODEL —
+trained weights not found". Details: `.agents/skills/melanotrack-platform/references/model_integration.md`.
 
 ### Reviewing a result and issuing a report
 

@@ -100,7 +100,13 @@ class ModelAdapter(Protocol):
     def predict(self, seq: LesionSequenceInput, images: dict[str, np.ndarray]) -> PredictionOutput: ...
     def health(self) -> dict: ...
 ```
-Selected by env `MODEL_ADAPTER` (`mock` by default). Artifacts live in `MODEL_DIR=/models/<name>/<version>`.
+Selected by env `MODEL_ADAPTER`: `trained` (alias `longitudinal`) or `mock`. `MODEL_VERSION` is `v2` (default) or `v0.1.0`.
+Artifacts live in `MODELS_ROOT/<name>/<version>` (default `/models`); `MODEL_DIR` overrides the whole path. If the variable
+is unset the code uses the mock; `.env.example`, Compose and the start scripts set `trained` + `v2`.
+**Missing weights:** if any of `MODEL_FILES` is absent, the ml-service starts the mock, logs a warning and sets
+`mock_reason="weights_not_found"` in `/health` and in every answer; `register_model sync` makes the mock the active model.
+The result card and clinician PDF show "MOCK MODEL — trained weights not found". `scripts/dev/download_models.ps1` fetches
+v2 from `MODEL_RELEASE_URL` and checks SHA-256 (`model_checksums_v2.txt`). Restart both services afterwards.
 The registry is in `adapters/__init__.py`: `ADAPTERS = {"mock": MockAdapter, ...}`.
 
 ## 4. MockAdapter behaviour (deterministic, for UI and demos; numpy + Pillow only)
@@ -142,8 +148,10 @@ the probability alone as a "routine" signal.
 - Code: `ml_service/app/longitudinal/` (`vision`, `register`, `features`, `texture`, `tokens`, `decision`, `explain`). The
   training script imports the same code, so training and serving cannot drift apart. `texture.py` replaces scikit-image,
   whose DLL Smart App Control blocks; it matches scikit-image 0.24 to 6e-16.
-- Target: "progressed" = melanoma OR suspicious change. Category: risk < t1 (0.22) routine, < t2 (0.51) shortened
-  interval, else specialist referral. t1/t2 are chosen on validation; the UI reads them from `model.thresholds`.
+- Versions: `0.1.0` uses one conformal quantile for both outcomes (`q_hat` 0.3554); `v2` (grouped split, built by
+  `training/sequence/paper_v2/install_v2.py`) has one per outcome (`quantiles`: stable 0.2978, progressed 0.8088).
+- Target: "progressed" = melanoma OR suspicious change. Category: risk < t1 (0.1.0: 0.22, v2: 0.1742) routine, < t2
+  (0.1.0: 0.51, v2: 0.3928) shortened interval, else specialist referral. t1/t2 are chosen on validation; the UI reads them from `model.thresholds`.
 - Referral reasons: blur or glare (`low_image_quality`); not dermoscopic or Mahalanobis distance > τ_OOD
   (`out_of_distribution`); no lesion outlined (`segmentation_low_confidence`); failed alignment
   (`registration_uncertain`); conformal set without exactly one outcome (`ambiguous_prediction`); ensemble mutual
@@ -152,8 +160,9 @@ the probability alone as a "routine" signal.
   site are not used: they carry no information about simulated progression.
 - Retrain: `fetch_images.py`, `build_sequences.py` (about 1 h 45 min on 7 CPU processes), `train_sequence.py` (about 1 min)
   in `training/sequence/`.
-- Switch (from `backend/`): `python -m app.scripts.register_model register <folder>`, then `activate <name> <version>`,
-  and start the ml-service with the same model (`start_ml_service.ps1 -Model trained`). A mismatch is stored as
+- Switch: give both start scripts the same arguments (`-Model trained -Version v0.1.0`, or `-Model mock`);
+  `start_backend.ps1` runs `register_model sync`. By hand (from `backend/`): `register <folder>`, then `activate <name>
+  <version>`. A mismatch is stored as
   `model_error` referrals. `activate mock 0.1.0` switches back.
 
 ## 5. Integrating another model (checklist)

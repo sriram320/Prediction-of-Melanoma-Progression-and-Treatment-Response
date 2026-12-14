@@ -163,7 +163,8 @@ Legend: SA super_admin · HA hospital_admin · DR doctor · TE technician · PT 
 - A model failure does **not** fail the job: the job `succeeded` with a `model_error` referral stored and `error`
   set. `failed` means no prediction at all (scan unreadable, retries exhausted).
 - `GET /predictions/{id}` → adds `visit_date`, `visit_features[{visit_id, visit_date, features, melanoma_probability}]`,
-  `model_error`, `reviewed`. `GET /predictions/{id}/explanation` adds `saliency_passed_check`.
+  `model_error`, `reviewed`; `mock_reason` is `weights_not_found` when the mock stood in for the trained model.
+  `GET /predictions/{id}/explanation` adds `saliency_passed_check`.
 - Timeline: `latest_job{id,status,...}` for all staff; `latest_prediction` (full PredictionOut) for HA/DR only.
 - Files: masks and explanation maps are readable by HA/DR only (technicians and patients get 404).
 - Predictions are append-only history; stats count only each lesion's newest prediction.
