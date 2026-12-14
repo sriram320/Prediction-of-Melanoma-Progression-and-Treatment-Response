@@ -57,6 +57,8 @@ reviews the result and signs a report, and the patient logs in to view it.
    When the trained weights are missing every analysis is a referral (`model_files_missing`) and nothing of the mock's answer
    is kept (user decision, 2026-12-14); banner, result card and clinician PDF say "MOCK MODEL — trained weights not found".
    Only a mock chosen on purpose (`MODEL_ADAPTER=mock`) gives a category.
+   With a trained model, the result card and clinician PDF show its name and version, "RESEARCH MODEL — NOT FOR CLINICAL USE"
+   and "Risk = simulated progression, not a diagnosis". Treatment response is shown only as "Future work", never as a number.
 
 ## 4. Repository layout
 ```text
