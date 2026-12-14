@@ -4,13 +4,15 @@
   python -m app.scripts.register_model activate melanotrack-longitudinal 0.1.0
   python -m app.scripts.register_model activate mock 0.1.0
   python -m app.scripts.register_model list
+  python -m app.scripts.register_model sync   # the start scripts: make the model of MODEL_ADAPTER / MODEL_VERSION active
 
-The ml-service must run the same model (MODEL_ADAPTER / MODEL_DIR); otherwise every analysis is stored as a
+The ml-service must run the same model (MODEL_ADAPTER / MODEL_VERSION); otherwise every analysis is stored as a
 `model_error` referral, which is the safe outcome. Each change is written to the audit log.
 """
 import argparse
 import asyncio
 import json
+import os
 from pathlib import Path
 
 from sqlalchemy import select, update
@@ -18,6 +20,11 @@ from sqlalchemy import select, update
 from app.core.db import SessionLocal
 from app.models import ModelVersion
 from app.services.audit import write_audit
+
+
+# keep identical to MODEL_FILES in ml_service/app/adapters/__init__.py (a backend test checks)
+MODEL_FILES = ("segmentation.onnx", "segmentation.json", "classifier.onnx", "classifier.json", "classifier_ood.npz",
+               "classifier_cam.npz", "sequence.onnx", "sequence.json", "sequence_preprocess.npz")
 
 
 def read_artifacts(folder: Path) -> tuple[str, str, dict, str]:
@@ -65,6 +72,30 @@ async def activate(name: str, version: str) -> None:
     print(f"Active model: {name} {version}. Start the ml-service with the same model.")
 
 
+async def sync() -> None:
+    """Registers and activates the model the ml-service is configured to run. Does nothing when it is already active.
+    Without the trained files the ml-service runs the mock, so the mock becomes the active model here too."""
+    name, version, folder = "mock", "0.1.0", None
+    if (os.environ.get("MODEL_ADAPTER") or "mock") != "mock":
+        wanted = os.environ.get("MODEL_VERSION") or "v2"
+        wanted = "0.1.0" if wanted == "v0.1.0" else wanted  # the first version's folder and entry have no v
+        folder = Path(os.environ.get("MODEL_DIR") or
+                      Path(os.environ.get("MODELS_ROOT") or "/models") / "melanotrack-longitudinal" / wanted)
+        if missing := [f for f in MODEL_FILES if not (folder / f).is_file()]:
+            print(f"WARNING: MOCK MODEL - trained weights not found in {folder} (missing: {', '.join(missing)}). The mock is "
+                  "made the active model. Run scripts/dev/download_models.ps1 and restart to use the trained model.")
+        else:
+            name, version = folder.parent.name, folder.name
+    async with SessionLocal() as db:
+        mv = await db.scalar(select(ModelVersion).where(ModelVersion.name == name, ModelVersion.version == version))
+    if mv is not None and mv.is_active:
+        print(f"Active model: {name} {version}")
+        return
+    if mv is None and folder is not None:
+        await register(folder)
+    await activate(name, version)
+
+
 async def show() -> None:
     async with SessionLocal() as db:
         for mv in (await db.scalars(select(ModelVersion).order_by(ModelVersion.registered_at))).all():
@@ -79,8 +110,10 @@ def main() -> None:
     act.add_argument("name")
     act.add_argument("version")
     sub.add_parser("list")
+    sub.add_parser("sync")
     a = ap.parse_args()
-    asyncio.run(register(a.folder) if a.cmd == "register" else activate(a.name, a.version) if a.cmd == "activate" else show())
+    asyncio.run(register(a.folder) if a.cmd == "register" else activate(a.name, a.version) if a.cmd == "activate"
+                else sync() if a.cmd == "sync" else show())
 
 
 if __name__ == "__main__":

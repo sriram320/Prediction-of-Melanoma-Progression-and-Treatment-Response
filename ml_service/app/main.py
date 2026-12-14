@@ -7,6 +7,7 @@ with reason `model_error` (NFR-03), so this service never needs to guess a safe 
 import io
 import logging
 import time
+from contextlib import asynccontextmanager
 
 import numpy as np
 from fastapi import FastAPI, HTTPException, Request
@@ -22,7 +23,16 @@ log = logging.getLogger("ml-service")
 MAX_IMAGES = 64
 Image.MAX_IMAGE_PIXELS = 64_000_000
 
-app = FastAPI(title="MelanoTrack ml-service", version="0.1.0", docs_url=None, redoc_url=None)
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    """Loads the model at start, so a missing model shows in the log at once and not at the first analysis."""
+    health = (await run_in_threadpool(get_adapter)).health()
+    log.info("Model: %s %s", health["model_name"], health["model_version"])
+    yield
+
+
+app = FastAPI(title="MelanoTrack ml-service", version="0.1.0", docs_url=None, redoc_url=None, lifespan=lifespan)
 
 
 @app.get("/health")

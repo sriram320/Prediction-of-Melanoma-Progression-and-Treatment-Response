@@ -72,6 +72,7 @@ class PredictionOutput(BaseModel):
     model_name: str
     model_version: str
     is_mock: bool
+    mock_reason: Optional[Literal["weights_not_found"]] = None  # why a mock answered instead of the trained model
     risk_score: Optional[float] = Field(None, ge=0, le=1)
     risk_category: Optional[RiskCategory] = None
     change_score: Optional[float] = Field(None, ge=0, le=1)

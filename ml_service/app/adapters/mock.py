@@ -271,13 +271,17 @@ class MockAdapter:
     version = "0.1.0"
     is_mock = True
 
+    def __init__(self, mock_reason: str | None = None):
+        self.mock_reason = mock_reason  # set when the mock stands in for a trained model whose files are missing
+
     def load(self, artifact_dir: Path) -> None:
         # No weights. The version follows MODEL_DIR (/models/mock/<version>) so it matches the registry row.
         if artifact_dir.name and artifact_dir.name[0].isdigit():
             self.version = artifact_dir.name
 
     def health(self) -> dict:
-        return {"model_name": self.name, "model_version": self.version, "is_mock": True, "device": "cpu"}
+        return {"model_name": self.name, "model_version": self.version, "is_mock": True, "device": "cpu",
+                "mock_reason": self.mock_reason}
 
     def predict(self, seq: LesionSequenceInput, images: dict[str, np.ndarray]) -> PredictionOutput:
         if os.environ.get("MOCK_FORCE_ERROR", "0") == "1":
@@ -313,8 +317,8 @@ class MockAdapter:
         modality_mask = {m: any(i.modality == m for v in visits for i in v.images)
                          for m in ("dermoscopic", "clinical_photo", "3d_tbp")}
         modality_mask["metadata"] = bool(seq.clinical.age_band or seq.clinical.anatomical_site)
-        out = dict(model_name=self.name, model_version=self.version, is_mock=True, images=image_results,
-                   visits=visit_results, modality_mask=modality_mask, saliency_passed_check=True)
+        out = dict(model_name=self.name, model_version=self.version, is_mock=True, mock_reason=self.mock_reason,
+                   images=image_results, visits=visit_results, modality_mask=modality_mask, saliency_passed_check=True)
 
         last_id, last = rep[visits[-1].visit_id]
         sal = (1 - _lab(last.small)[..., 0] / 100) * last.mask

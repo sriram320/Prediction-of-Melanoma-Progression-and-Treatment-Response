@@ -1,4 +1,14 @@
-"""Adapter registry: MODEL_ADAPTER picks one by name (see model_integration.md §5)."""
+"""Adapter registry (see model_integration.md §5).
+
+MODEL_ADAPTER  `trained` (the research model; `longitudinal` is the same) or `mock`
+MODEL_VERSION  version of the trained model: `v2` (default) or `v0.1.0`; the mock ignores it
+MODELS_ROOT    folder that holds <model name>/<version>/ (default /models)
+MODEL_DIR      optional: the exact model folder, instead of the two settings above
+
+The trained weights are not in git. When one of MODEL_FILES is missing the service runs the mock instead, and every
+answer says so (`mock_reason`), so the result card and the clinician PDF can show it.
+"""
+import logging
 import os
 from functools import lru_cache
 from pathlib import Path
@@ -7,6 +17,12 @@ from typing import Callable
 from .base import ModelAdapter
 from .mock import MockAdapter
 
+log = logging.getLogger("ml-service")
+DEFAULT_TRAINED_VERSION = "v2"
+TRAINED_MODEL = "melanotrack-longitudinal"
+# keep identical to MODEL_FILES in backend/app/scripts/register_model.py (a backend test checks)
+MODEL_FILES = ("segmentation.onnx", "segmentation.json", "classifier.onnx", "classifier.json", "classifier_ood.npz",
+               "classifier_cam.npz", "sequence.onnx", "sequence.json", "sequence_preprocess.npz")
 
 
 def _longitudinal() -> ModelAdapter:
@@ -14,14 +30,33 @@ def _longitudinal() -> ModelAdapter:
     return LongitudinalAdapter()
 
 
-ADAPTERS: dict[str, Callable[[], ModelAdapter]] = {"mock": MockAdapter, "longitudinal": _longitudinal}
+ADAPTERS: dict[str, Callable[[], ModelAdapter]] = {"mock": MockAdapter, "longitudinal": _longitudinal, "trained": _longitudinal}
+
+
+def model_dir(name: str) -> Path:
+    if explicit := os.environ.get("MODEL_DIR"):
+        return Path(explicit)
+    root = Path(os.environ.get("MODELS_ROOT") or "/models")
+    if name == "mock":
+        return root / "mock" / "0.1.0"
+    version = os.environ.get("MODEL_VERSION") or DEFAULT_TRAINED_VERSION
+    folder = root / TRAINED_MODEL / version
+    # the first version's folder and registry entry are called 0.1.0, without the v
+    return folder if folder.exists() else folder.with_name(version.removeprefix("v")) if version == "v0.1.0" else folder
 
 
 @lru_cache(maxsize=1)
 def get_adapter() -> ModelAdapter:
-    name = os.environ.get("MODEL_ADAPTER", "mock")
+    name = os.environ.get("MODEL_ADAPTER") or "mock"
     if name not in ADAPTERS:
         raise RuntimeError(f"Unknown MODEL_ADAPTER '{name}'. Known: {sorted(ADAPTERS)}")
+    folder = model_dir(name)
+    missing = [f for f in MODEL_FILES if not (folder / f).is_file()] if name != "mock" else []
+    if missing:
+        log.warning("MOCK MODEL - trained weights not found in %s (missing: %s). Every result now comes from the mock and "
+                    "means nothing clinically. Run scripts/dev/download_models.ps1, then restart the ml-service and the "
+                    "backend.", folder, ", ".join(missing))
+        return MockAdapter(mock_reason="weights_not_found")
     adapter = ADAPTERS[name]()
-    adapter.load(Path(os.environ.get("MODEL_DIR", f"/models/{name}/0.1.0")))
+    adapter.load(folder)
     return adapter
