@@ -34,12 +34,22 @@ class Decision:
     reasons: list[str] = field(default_factory=list)
 
 
+def conformal_outcomes(risk: float, conformal: dict) -> list[str]:
+    """Every outcome that cannot be ruled out: those whose score, 1 - its probability, is at most the quantile.
+
+    `quantiles` holds one quantile per true outcome (class-conditional, model v2); without it, `q_hat` is used for both
+    outcomes (marginal, model 0.1.0). Anything but exactly one outcome ends in a referral.
+    """
+    q = conformal.get("quantiles") or dict.fromkeys(("stable", "progressed"), conformal["q_hat"])
+    return [name for name, p in (("stable", 1 - risk), ("progressed", risk)) if 1 - p <= q[name]]
+
+
 def gate(member_logits, change_logits, attention, meta: dict, reasons=()) -> Decision:
     """member_logits, change_logits: (members,); attention: (members, T); reasons: flags raised before the model."""
     p_j = _sigmoid(np.asarray(member_logits, np.float64) / meta["temperature"])
     risk = float(p_j.mean())
     mi = max(0.0, float(_entropy(risk) - _entropy(p_j).mean()))
-    conformal = [name for name, p in (("stable", 1 - risk), ("progressed", risk)) if 1 - p <= meta["conformal"]["q_hat"]]
+    conformal = conformal_outcomes(risk, meta["conformal"])
     reasons = list(reasons)
     if len(conformal) != 1:
         reasons.append("ambiguous_prediction")
