@@ -1,9 +1,8 @@
 import { Link } from "react-router-dom";
 import { useAuth } from "../../auth/AuthContext.jsx";
 import { HOME_BY_ROLE } from "../../auth/roles.js";
-import Icon from "../../components/Icon.jsx";
 import Logo from "../../components/Logo.jsx";
-import TimelineVisual from "../../components/TimelineVisual.jsx";
+import ModelFigure from "../../components/ModelFigure.jsx";
 
 const STEPS = [
   { title: "Capture every visit", text: "Technicians upload dermoscopic images of the same lesion at each follow-up, linked by date." },
@@ -13,11 +12,11 @@ const STEPS = [
 ];
 
 const PRINCIPLES = [
-  { icon: "alert", tone: "var(--referral)", bg: "var(--referral-soft)", title: "Unsure means refer",
+  { title: "Unsure means refer",
     text: "When the model is not confident, it gives no category and asks for a dermatologist's review instead." },
-  { icon: "user", tone: "var(--accent-strong)", bg: "var(--accent-soft)", title: "A clinician signs every report",
+  { title: "A clinician signs every report",
     text: "The AI supports the decision. The final assessment always belongs to the signing doctor." },
-  { icon: "lock", tone: "var(--routine)", bg: "var(--routine-soft)", title: "Private and accountable",
+  { title: "Private and accountable",
     text: "Files are encrypted at rest, every hospital sees only its own patients, and every action is audited." },
 ];
 
@@ -41,59 +40,41 @@ export default function Landing() {
         </div>
       </nav>
 
-      <section className="landing__hero">
-        <div className="rise">
-          <h1>See how a lesion <span>changes</span>, not just how it looks.</h1>
+      <main className="landing__body">
+        <div>
+          <h1>See how a lesion changes, not just how it looks.</h1>
           <p className="landing__lead">
             MelanoTrack compares dermoscopic images of the same lesion across visits to flag early signs of
             melanoma progression, with an explanation for every result and a dermatologist in the loop.
           </p>
-          <div className="landing__ctas">
-            <Link to="/hospital/login" className="btn btn--primary" id="landing-cta-hospital">
-              <Icon name="hospital" /> Hospital staff sign in
-            </Link>
-            <Link to="/patient/login" className="btn btn--secondary" id="landing-cta-patient">
-              <Icon name="user" /> Patient sign in
-            </Link>
+          <div className="landing__links">
+            <Link to="/hospital/login" className="btn btn--primary" id="landing-cta-hospital">Hospital staff sign in</Link>
+            <Link to="/patient/login" className="btn btn--secondary" id="landing-cta-patient">Patient sign in</Link>
           </div>
-          <p className="faint" style={{ marginTop: 16, fontSize: "0.85rem" }}>
+          <p className="faint" style={{ marginTop: 16 }}>
             Received an invite code from your hospital? <Link to="/patient/activate" id="landing-activate-link">Activate your account</Link>.
           </p>
         </div>
-        <div className="card hero-visual rise" aria-hidden="false">
-          <div className="row row--between" style={{ marginBottom: 8 }}>
-            <span className="faint" style={{ fontSize: "0.8rem" }}>Lesion L-03 · left shoulder</span>
-            <span className="badge badge--shortened badge--dot">Example only</span>
-          </div>
-          <TimelineVisual />
-        </div>
-      </section>
+        <ModelFigure id="landing-model-figure" />
+      </main>
 
       <section className="landing__section" aria-labelledby="how-heading">
         <h2 id="how-heading">How it works</h2>
-        <p className="muted">The "E" in the ABCDE rule is evolution, and that is something a single photograph cannot show.</p>
-        <div className="steps">
-          {STEPS.map((s, i) => (
-            <div className="card step" key={s.title}>
-              <div className="step__num">{i + 1}</div>
-              <h3>{s.title}</h3>
-              <p>{s.text}</p>
-            </div>
+        <p className="muted" style={{ marginBottom: 16 }}>The "E" in the ABCDE rule is evolution, and that is something a single photograph cannot show.</p>
+        <ol className="steps">
+          {STEPS.map((s) => (
+            <li key={s.title}><h3>{s.title}.</h3> <p>{s.text}</p></li>
           ))}
-        </div>
+        </ol>
       </section>
 
       <section className="landing__section" aria-labelledby="safety-heading">
         <h2 id="safety-heading">Built safety-first</h2>
-        <div className="principles">
+        <ul className="steps">
           {PRINCIPLES.map((p) => (
-            <div className="card" key={p.title}>
-              <div className="principle__icon" style={{ background: p.bg, color: p.tone }}><Icon name={p.icon} size={20} /></div>
-              <h3 style={{ marginBottom: 6 }}>{p.title}</h3>
-              <p className="muted" style={{ fontSize: "0.9rem" }}>{p.text}</p>
-            </div>
+            <li key={p.title}><h3>{p.title}.</h3> <p>{p.text}</p></li>
           ))}
-        </div>
+        </ul>
       </section>
 
       <footer className="landing__footer">
@@ -102,7 +83,7 @@ export default function Landing() {
             Research prototype: Longitudinal Multimodal AI for Early Prediction of Melanoma Progression.
             AI decision support only, not a diagnosis.
           </span>
-          <Link to="/admin/login" className="faint" id="landing-admin-link">Platform admin</Link>
+          <Link to="/admin/login" id="landing-admin-link">Platform admin</Link>
         </div>
       </footer>
     </div>

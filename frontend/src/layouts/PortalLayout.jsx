@@ -4,7 +4,7 @@ import { useAuth } from "../auth/AuthContext.jsx";
 import { ROLE_LABELS } from "../auth/roles.js";
 import Icon from "../components/Icon.jsx";
 import Logo from "../components/Logo.jsx";
-import MockBanner from "../components/MockBanner.jsx";
+import ModelStatusBanner from "../components/ModelStatusBanner.jsx";
 
 // Navigation per role.
 const NAV = {
@@ -90,7 +90,7 @@ export default function PortalLayout() {
         <div className="sidebar__user">
           <div className="sidebar__user-name">{user.full_name}</div>
           <div className="sidebar__user-meta">
-            {ROLE_LABELS[user.role]}{user.hospital ? ` · ${user.hospital.code}` : ""}
+            {ROLE_LABELS[user.role]}{user.hospital ? `, ${user.hospital.code}` : ""}
           </div>
           <button type="button" className="btn btn--ghost btn--sm btn--block" style={{ marginTop: 10 }}
             onClick={handleLogout} disabled={signingOut} id="sidebar-logout-btn">
@@ -107,8 +107,8 @@ export default function PortalLayout() {
             <Icon name={navOpen ? "close" : "menu"} />
           </button>
         </div>
-        <MockBanner />
-        <main className="main__content rise" key={location.pathname}>
+        <ModelStatusBanner />
+        <main className="main__content" key={location.pathname}>
           <Outlet />
         </main>
       </div>

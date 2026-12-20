@@ -1,5 +1,5 @@
 import Logo from "../components/Logo.jsx";
-import TimelineVisual from "../components/TimelineVisual.jsx";
+import ModelFigure from "../components/ModelFigure.jsx";
 
 const PITCH = {
   hospital: {
@@ -25,12 +25,12 @@ export default function AuthLayout({ variant = "hospital", children }) {
         <div className="auth__pitch">
           <h2>{pitch.title}</h2>
           <p>{pitch.text}</p>
-          <div className="auth__visual"><TimelineVisual /></div>
+          {variant === "hospital" && <div className="auth__visual"><ModelFigure withMaps={false} id="auth-model-figure" /></div>}
         </div>
         <p className="auth__foot">AI decision support only. The final assessment is always made by the signing clinician.</p>
       </aside>
       <main className="auth__main">
-        <div className="auth__card rise">{children}</div>
+        <div className="auth__card">{children}</div>
       </main>
     </div>
   );

@@ -118,7 +118,7 @@ export function RiskTrendChart({ history, id, thresholds = RISK_THRESHOLDS }) {
             tickFormatter={shortDate} {...axisProps()} />
           <YAxis domain={[0, 1]} ticks={[0, ...thresholds, 1]} tickFormatter={(v) => +v.toFixed(2)} {...axisProps()} axisLine={false} width={48} />
           {referrals.map((x) => (
-            <ReferenceLine key={x} x={x} stroke={token("referral")} strokeWidth={2}
+            <ReferenceLine key={x} x={x} stroke={token("text-faint")} strokeWidth={2} strokeDasharray="4 3"
               label={{ value: "Referred", position: "top", fill: token("text-muted"), fontSize: 11 }} />
           ))}
           <Tooltip isAnimationActive={false} cursor={{ stroke: token("border-strong"), strokeWidth: 1 }}
