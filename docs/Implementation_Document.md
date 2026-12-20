@@ -233,6 +233,14 @@ set and an out-of-distribution score, trained on simulated sequences until real 
 longitudinal dataset) is available; (4) the `longitudinal` adapter, test vectors and model card. The 430-image ISIC
 2017 test set of Weeks 5-9 is kept for final scores so results stay comparable with the weekly reports.
 
+### 7.6 Real follow-up and treatment response (P6b, research, 2026-12-20)
+- `training/temporal/`: a manifest format for real serial images (UQ converter included), an evaluation of the
+  installed model on real follow-up, and change-flag thresholds fitted on benign follow-ups.
+- `training/treatment/`: Week 14 M7 rebuilt, trained on a synthetic cohort only.
+- In the ml-service both are optional files in the model folder (`change_flags.json`, `treatment.json`). Without them
+  the output is unchanged: no flag sentences, and `treatment_response` stays `pending`. The UI keeps showing treatment
+  response as "Future work".
+
 ---
 
 ## 8. Core workflows

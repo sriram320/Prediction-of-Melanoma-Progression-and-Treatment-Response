@@ -9,6 +9,8 @@ the team's design documents (Week 5 to 9) and reuses the team's code.
 | `melanotrack_ml/splits/isic2017_splits.csv` | The ISIC 2017 split used everywhere: the 430 test images of Weeks 5-9 (81 melanomas), plus train/validation split by near-duplicate group. Built by `melanotrack_ml/scripts/make_splits.py`. |
 | `notebooks/` | Google Colab notebooks, one per training step. Edit the `.py` file, then rebuild the `.ipynb`. |
 | `sequence/` | Step 3, run on the laptop CPU (no GPU needed): `fetch_images.py` → `build_sequences.py` → `train_sequence.py`. Working files go to `data/sequence/` (git-ignored). |
+| `temporal/` | Real serial images: manifest format and UQ converter, evaluation of the installed model on real follow-up, change-flag thresholds fitted on benign follow-ups. See its README. |
+| `treatment/` | Treatment response (Week 14 M7), trained on a SYNTHETIC cohort for now; not installed by default. See its README. |
 | `tools/build_notebooks.py` | Builds `notebooks/*.ipynb` from `notebooks/*.py` and checks every cell compiles. |
 
 ## The steps (Week 6 design)
