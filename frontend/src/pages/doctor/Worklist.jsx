@@ -5,7 +5,7 @@ import { get, qs } from "../../api/client.js";
 import { useAuth } from "../../auth/AuthContext.jsx";
 import Icon from "../../components/Icon.jsx";
 import { Alert, Badge, EmptyState, PageHeader, Pagination, Spinner, StatCard } from "../../components/ui.jsx";
-import { REASON_CODES, RISK_CATEGORIES, siteLabel } from "../../utils/clinical.js";
+import { modelLabel, REASON_CODES, RISK_CATEGORIES, siteLabel } from "../../utils/clinical.js";
 import { errorMessage, formatDate, formatDateTime } from "../../utils/format.js";
 
 const PAGE_SIZE = 20;
@@ -14,14 +14,14 @@ function Priority({ item }) {
   if (item.referral_flag) {
     return (
       <span className="worklist__priority worklist__priority--referral" title={item.reason_codes.map((r) => REASON_CODES[r] || r).join(", ")}>
-        <Icon name="alert" size={15} /> Needs review: no AI category
+        <Icon name="alert" size={15} /><span className="mark mark--none" aria-hidden="true" /> Needs review: no AI category
       </span>
     );
   }
   const c = RISK_CATEGORIES[item.risk_category];
   return (
     <span className={`worklist__priority worklist__priority--${c.tone}`}>
-      <Icon name={c.icon} size={15} /> {c.label}
+      <Icon name={c.icon} size={15} /><span className={`mark mark--${c.tone}`} aria-hidden="true" /> {c.label}
     </span>
   );
 }
@@ -41,7 +41,7 @@ export default function Worklist() {
 
   return (
     <>
-      <PageHeader eyebrow={user.hospital?.name} title="Worklist"
+      <PageHeader title="Worklist"
         subtitle="Each lesion's latest AI result waiting for your review. Referred cases, where the model gave no category, come first." />
       <div className="stat-grid" style={{ marginBottom: 20 }}>
         <StatCard label="Awaiting your review" value={stats.data?.pending_reviews} tone={stats.data?.pending_reviews ? "warn" : undefined} />
@@ -100,7 +100,7 @@ export default function Worklist() {
                       {state === "pending"
                         ? <td className="num">{i.risk_score != null ? i.risk_score.toFixed(2) : "–"}</td>
                         : <td className="faint">{formatDateTime(i.reviewed_at)}<div className="table__secondary">{i.reviewer_name}</div></td>}
-                      <td className="faint">{formatDateTime(i.analysed_at)}{i.is_mock && <div className="table__secondary">mock model</div>}</td>
+                      <td className="faint">{formatDateTime(i.analysed_at)}{i.is_mock && <div className="table__secondary">{modelLabel({ is_mock: true, version: "0.1.0" })}</div>}</td>
                     </tr>
                   ))}
                 </tbody>

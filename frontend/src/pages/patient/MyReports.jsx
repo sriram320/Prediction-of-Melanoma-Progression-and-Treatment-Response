@@ -20,7 +20,7 @@ export default function MyReports() {
   if (isLoading) return <PageLoading />;
   return (
     <>
-      <PageHeader eyebrow="Your record" title="Reports"
+      <PageHeader title="Reports"
         subtitle="Reports your doctor has reviewed, signed and shared with you." />
       <div className="stack">
         <Alert kind="error" id="my-reports-error">{error}</Alert>
@@ -35,10 +35,10 @@ export default function MyReports() {
               <div className="card__header">
                 <div>
                   <h2 id={`my-report-${r.id}`} className="card__title">
-                    {r.lesion_label ? `${r.lesion_label} · ${siteLabel(r.anatomical_site)}` : "Skin check report"}
+                    {r.lesion_label ? `${r.lesion_label}, ${siteLabel(r.anatomical_site)}` : "Skin check report"}
                   </h2>
                   <div className="faint" style={{ fontSize: "0.82rem" }}>
-                    Report {r.report_number}{r.version > 1 ? " (updated)" : ""} · shared {formatDate(r.released_at)}
+                    Report {r.report_number}{r.version > 1 ? " (updated)" : ""}, shared {formatDate(r.released_at)}
                   </div>
                 </div>
               </div>

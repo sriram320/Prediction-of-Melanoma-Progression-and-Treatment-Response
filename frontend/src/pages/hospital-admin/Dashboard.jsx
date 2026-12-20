@@ -35,9 +35,9 @@ const RESULT_ROWS = [
   { key: "routine_monitoring", ...RISK_CATEGORIES.routine_monitoring },
   { key: "shortened_interval", ...RISK_CATEGORIES.shortened_interval },
   { key: "specialist_referral", ...RISK_CATEGORIES.specialist_referral },
-  { key: "referral", label: "Referred without a category", tone: "referral", icon: "alert" },
+  { key: "referral", label: "Referred without a category", tone: "none", icon: "alert" },
   { key: "baseline", label: "Baseline only (one visit)", tone: "baseline", icon: "info" },
-  { key: "not_analysed", label: "Not analysed yet", tone: "none", icon: "lesion" },
+  { key: "not_analysed", label: "Not analysed yet", tone: "pending", icon: "lesion" },
 ];
 
 /** Each lesion's newest AI result, by category. Category is carried by icon and label, not colour alone. */
@@ -108,7 +108,7 @@ function Activity({ months }) {
           {SERIES.map((s) => (
             <figure key={s.key} className="small-multiples__item">
               <figcaption className="small-multiples__title">
-                {s.title} <span className="faint">· {months.reduce((n, m) => n + m[s.key], 0)}</span>
+                {s.title} <span className="faint">({months.reduce((n, m) => n + m[s.key], 0)})</span>
               </figcaption>
               <MonthlyColumns data={months} dataKey={s.key} unit={s.unit} id={`activity-${s.key}`} />
             </figure>
@@ -138,7 +138,7 @@ export default function Dashboard() {
 
   return (
     <>
-      <PageHeader eyebrow={user.hospital?.code} title={user.hospital?.name || "Dashboard"}
+      <PageHeader title={user.hospital?.name || "Dashboard"} meta={[user.hospital?.code && `Hospital code ${user.hospital.code}`]}
         subtitle="An overview of your hospital's activity on MelanoTrack." />
       <div className="stack stack--lg">
         <HospitalStats idPrefix="hospital-dashboard" />

@@ -24,7 +24,7 @@ function ReadOnly({ r }) {
     <div className="stack">
       <div className="report-field">
         <div className="report-field__label">Category</div>
-        {cat ? <div><strong>{cat.label}</strong> <span className="faint">· patient sees: “{PATIENT_CATEGORY[r.final_category].label}”</span></div> : "–"}
+        {cat ? <div><strong>{cat.label}</strong> <span className="faint">(patient sees: “{PATIENT_CATEGORY[r.final_category].label}”)</span></div> : "–"}
       </div>
       <div className="report-field">
         <div className="report-field__label">Summary for the patient</div>
@@ -109,16 +109,14 @@ export default function ReportEditor() {
   return (
     <>
       {r.lesion_id && (
-        <Link to={`${base}/lesions/${r.lesion_id}`} className="row faint" id="report-back-link" style={{ marginBottom: 16, gap: 6 }}>
-          <Icon name="arrowLeft" size={16} /> {r.lesion_label}
-        </Link>
+        <Link to={`${base}/lesions/${r.lesion_id}`} className="back-link" id="report-back-link">Back to {r.lesion_label}</Link>
       )}
-      <PageHeader eyebrow={`Report ${r.report_number} · version ${r.version}`} title={r.patient_name}
-        subtitle={`MRN ${r.mrn}${r.lesion_label ? ` · ${r.lesion_label} · ${siteLabel(r.anatomical_site)}` : ""}`}
+      <PageHeader title={r.patient_name}
+        meta={[`Report ${r.report_number}`, `Version ${r.version}`, `MRN ${r.mrn}`, r.lesion_label, r.lesion_label && `Body site: ${siteLabel(r.anatomical_site)}`]}
         actions={<Badge kind={status.kind} dot>{status.label}</Badge>} />
 
       <div className="stack">
-        {r.model && <Alert kind="warning">Based on {r.model.is_mock ? "the MOCK model" : "a RESEARCH model that is not clinically validated"}. The PDFs carry a "not for clinical use" watermark.</Alert>}
+        {r.model && <Alert kind="warning">Based on {r.model.is_mock ? "the stand-in model, which is untrained" : "a research model that is not clinically validated"}. The PDFs carry a "not for clinical use" watermark.</Alert>}
         {r.supersedes_number && <Alert kind="info">This version replaces report {r.supersedes_number}. The patient keeps seeing the old version until this one is released.</Alert>}
         {r.superseded_by_id && (
           <Alert kind="warning">
@@ -134,7 +132,7 @@ export default function ReportEditor() {
                 <div className="report-field">
                   <div className="report-field__label">Category</div>
                   {r.final_category ? (
-                    <div><strong>{RISK_CATEGORIES[r.final_category].label}</strong> <span className="faint">· from your review of the AI result</span></div>
+                    <div><strong>{RISK_CATEGORIES[r.final_category].label}</strong> <span className="faint">(from your review of the AI result)</span></div>
                   ) : (
                     <Alert kind="warning">
                       Review the AI result first; its category is used here.{" "}
@@ -179,7 +177,7 @@ export default function ReportEditor() {
               <div>
                 <h2 className="card__title">Signed by {r.signed_by_name}</h2>
                 <div className="faint" style={{ fontSize: "0.85rem" }}>
-                  {formatDateTime(r.signed_at)}{r.released_at ? ` · released ${formatDateTime(r.released_at)}` : " · not yet visible to the patient"}
+                  {formatDateTime(r.signed_at)}{r.released_at ? `, released ${formatDateTime(r.released_at)}` : ", not yet visible to the patient"}
                 </div>
               </div>
               <div className="row" style={{ gap: 6 }}>

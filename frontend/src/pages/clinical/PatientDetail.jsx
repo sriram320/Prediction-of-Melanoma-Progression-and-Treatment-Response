@@ -80,7 +80,7 @@ function LesionsTab({ patientId, lesions, base }) {
                 <div className="faint" style={{ fontSize: "0.85rem" }}>{siteLabel(l.anatomical_site)}</div>
                 <div className="muted" style={{ fontSize: "0.85rem", marginTop: 8 }}>
                   {l.visit_count === 0 ? "No visits yet"
-                    : `${l.visit_count} visit${l.visit_count > 1 ? "s" : ""} · ${formatDate(l.first_visit_date)}`
+                    : `${l.visit_count} visit${l.visit_count > 1 ? "s" : ""}, ${formatDate(l.first_visit_date)}`
                       + (l.visit_count > 1 ? ` to ${formatDate(l.last_visit_date)}` : "")}
                 </div>
               </div>
@@ -110,7 +110,7 @@ function ProfileTab({ p }) {
     ["Phone", p.phone || "–"],
     ["Email", p.email || "–"],
     ["Address", p.address || "–"],
-    ["Medical history", history.length ? history.join(" · ") : "Not recorded"],
+    ["Medical history", history.length ? history.join("; ") : "Not recorded"],
     ["History notes", p.medical_history?.notes || "–"],
     ["Consent", p.consent_status ? `Given ${formatDateTime(p.consent_at)}` : "Not recorded"],
     ["Pseudonym (used for AI and exports)", p.pseudonym_id],
@@ -151,11 +151,9 @@ export default function PatientDetail() {
 
   return (
     <>
-      <Link to={`${base}/patients`} className="row faint" id="patient-back-link" style={{ marginBottom: 16, gap: 6 }}>
-        <Icon name="arrowLeft" size={16} /> All patients
-      </Link>
-      <PageHeader eyebrow={`MRN ${p.mrn} · ${p.pseudonym_id}`} title={p.full_name}
-        subtitle={`${p.age_band} · ${sexLabel(p.sex)} · ${fitzpatrickShort(p.fitzpatrick_type)}`}
+      <Link to={`${base}/patients`} className="back-link" id="patient-back-link">Back to all patients</Link>
+      <PageHeader title={p.full_name}
+        meta={[`MRN ${p.mrn}`, p.pseudonym_id, p.age_band, sexLabel(p.sex), fitzpatrickShort(p.fitzpatrick_type)]}
         actions={<Button variant="secondary" id="patient-edit-btn" onClick={() => setEditing(true)}>Edit details</Button>} />
 
       {location.state?.justRegistered && !p.has_account && !p.pending_invite && (

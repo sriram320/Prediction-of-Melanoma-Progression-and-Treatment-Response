@@ -63,7 +63,7 @@ export default function Hospitals() {
 
   return (
     <>
-      <PageHeader eyebrow="Platform" title="Hospitals"
+      <PageHeader title="Hospitals"
         subtitle="Each hospital is a separate tenant: its staff and patients are never visible to other hospitals."
         actions={<Button id="hospitals-new-btn" onClick={() => setCreating(true)}><Icon name="plus" /> New hospital</Button>} />
 

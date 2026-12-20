@@ -139,8 +139,9 @@ export default function DocumentsPanel({ patientId, lesions }) {
                   <tr key={d.id}>
                     <td>
                       <div className="table__primary">{d.title}</div>
-                      <div className="table__secondary">
-                        {d.original_filename} · {formatBytes(d.size_bytes)}{d.uploaded_by_name ? ` · by ${d.uploaded_by_name}` : ""}
+                      <div className="table__secondary meta">
+                        <span>{d.original_filename}</span><span>{formatBytes(d.size_bytes)}</span>
+                        {d.uploaded_by_name && <span>by {d.uploaded_by_name}</span>}
                       </div>
                     </td>
                     <td>{categoryLabel(d.category)}</td>

@@ -23,7 +23,7 @@ export default function MyDocuments() {
   if (isLoading) return <PageLoading />;
   return (
     <>
-      <PageHeader eyebrow="Your record" title="Documents"
+      <PageHeader title="Documents"
         subtitle="Documents your hospital has shared with you, such as lab results and letters." />
       <div className="stack">
         <Alert kind="error" id="my-documents-error">{error}</Alert>
@@ -40,7 +40,7 @@ export default function MyDocuments() {
                   <div className="doc-list__body">
                     <div className="table__primary">{d.title}</div>
                     <div className="table__secondary">
-                      {categoryLabel(d.category)} · {formatDate(d.document_date || d.created_at)} · {formatBytes(d.size_bytes)}
+                      {categoryLabel(d.category)}, {formatDate(d.document_date || d.created_at)}, {formatBytes(d.size_bytes)}
                     </div>
                   </div>
                   <div className="row" style={{ gap: 6 }}>
