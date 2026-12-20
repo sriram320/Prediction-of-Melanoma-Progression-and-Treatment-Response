@@ -6,6 +6,7 @@ Tools for moving the risk model from simulated to real follow-up. Nothing here c
 |---|---|
 | `real_sequences.py` | One manifest format for any serial dataset (columns in its docstring), plus `uq_to_manifest` for the University of Queensland longitudinal dataset. |
 | `evaluate_real.py` | Runs the installed ml-service model, with every safety check on, on each real lesion sequence. Writes per-lesion results, all 29 measurements per visit, and `results.json`. That file holds AUROC and AUPRC with a participant bootstrap, false alarms among benign lesions, the referral rate and categories by label. With `--prefixes`, it also gives the first visit at which each malignant lesion was flagged or referred. |
+| `isic_serial.py` | Real serial dermoscopy that needs no agreement: lesions imaged on 2+ days in the public ISIC archive, dropping any lesion with an image the models trained on. First run: `results/real_followup_isic_2026-12-20/`. |
 | `fit_change_flags.py` | Fits the thresholds of the named change flags (`ml_service/app/longitudinal/change_flags.py`) on benign follow-ups, split by participant. Checks false alarms on held-out participants and writes `change_flags.json`. |
 
 ## Steps with the UQ dataset

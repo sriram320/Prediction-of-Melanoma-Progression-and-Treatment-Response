@@ -165,6 +165,8 @@ docs/Implementation_Document.md      Week1/2/4 *.docx (repo root, original desig
   again. Add the confirmed mask to `ImageInput`?
 - Real serial dermoscopy: access to the UQ longitudinal dataset (Sci Data 2025) to be requested by the user/mentor.
   Once downloaded, correct `UQ_COLUMNS` in `training/temporal/real_sequences.py` (guessed names).
+- Real follow-up: registration fails for 91 % of real lesion pairs (skin SIFT built for simulated visits). Next
+  step is an aligner for real visits (lesion-interior or learned matching), then fine-tuning on the ISIC serial lesions.
 - Treatment response: which setting (systemic therapy for cutaneous/in-transit metastases, topical therapy for
   lentigo maligna, other)? Real treated-lesion images need a clinical partner. May the UI ever show the category
   (today: "Future work" only)?
