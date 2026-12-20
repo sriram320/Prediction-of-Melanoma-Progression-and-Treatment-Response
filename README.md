@@ -52,6 +52,10 @@ internet connection for the first start.
 | Patient (`/patient/login`) | `patient@demo.example` or `+919800000001` | `SEED_DEMO_PASSWORD` |
 | Patient activation (`/patient/activate`) | invite `DEMO-INVITE-2026`, date of birth `1988-11-02` | you choose |
 
+`SEED_DEMO_PASSWORD` is the line of that name in your `.env`. `.env.example` sets it to the default, which is the value of
+`seed_demo_password` in `backend/app/core/config.py` and applies when the line is absent. It is for a local demo only;
+change it for anything shared, and never leave it empty (an empty value means no password).
+
 The demo seed also gives `patient@demo.example` a lesion with three visits of **synthetic** scans (no real patient
 data) and two documents, one of them shared with the patient. To try uploading, generate sample scans with
 `backend\.venv\Scripts\python -m app.scripts.synthetic sample_scans` (run from `backend`).
@@ -125,7 +129,20 @@ files in a temporary folder, so your development data is never touched.
 
 ## Deploy with Docker
 
-`docker compose up -d --build`, then open http://localhost:8080. Compose runs its own PostgreSQL 16 container.
+1. **Environment.** Copy `.env.example` to `.env` and fill in `POSTGRES_PASSWORD`, `JWT_SECRET` and `STORAGE_MASTER_KEY` (the
+   comments explain how to generate each one). Compose does not start without a `.env`.
+2. **Model files.** They are git-ignored and are mounted into the containers from `./ml_service/models`, so they must be on
+   this computer before you start:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File scripts\dev\download_models.ps1
+   ```
+   Without them the stack still starts, but every analysis is referred and the banner shows "MOCK MODEL — trained weights
+   not found". If you download them later, run `docker compose restart backend ml-service`.
+3. **Start.**
+   ```powershell
+   docker compose up -d --build
+   ```
+   Then open http://localhost:8080. Compose runs its own PostgreSQL 16 container.
 
 ## Never commit
 
