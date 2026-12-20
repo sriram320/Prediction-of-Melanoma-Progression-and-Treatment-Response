@@ -10,7 +10,18 @@ import { animate } from "../../utils/motion.js";
 const ts = (isoDate) => new Date(`${isoDate}T00:00:00`).getTime();
 const PAD_L = 58;
 const PAD_R = 18;
-const PLOT_H = 64;
+const PLOT_H = 96;
+const LABEL_GAP = 13;
+
+/** Tick values in priority order, without those whose label would sit within LABEL_GAP px of one already kept. */
+function spacedTicks(values, yOf) {
+  const kept = [];
+  for (const v of values) {
+    if (kept.some((k) => Math.abs(yOf(k) - yOf(v)) < LABEL_GAP)) continue;
+    kept.push(v);
+  }
+  return new Set(kept);
+}
 const TITLE_H = 22;
 const GAP = 14;
 const TRACK_H = 58;
@@ -221,13 +232,16 @@ export default function VisitScrubber({ visits, prediction, lesionId, canViewAi 
             {plots.map((p) => (p.kind === "risk" ? (
               <g key="risk">
                 <text x={0} y={p.top - 8}>Risk score, analysed visits</text>
-                {[0, ...thresholds, 1].map((v) => (
-                  <g key={v}>
-                    <line x1={PAD_L} x2={width - PAD_R} y1={riskY(p.top, v)} y2={riskY(p.top, v)}
-                      stroke="var(--rule)" strokeDasharray={v > 0 && v < 1 ? "3 3" : undefined} />
-                    <text x={PAD_L - 8} y={riskY(p.top, v) + 4} textAnchor="end">{+v.toFixed(2)}</text>
-                  </g>
-                ))}
+                {(() => {
+                  const labelled = spacedTicks([...thresholds, 0, 1], (v) => riskY(p.top, v));
+                  return [0, ...thresholds, 1].map((v) => (
+                    <g key={v}>
+                      <line x1={PAD_L} x2={width - PAD_R} y1={riskY(p.top, v)} y2={riskY(p.top, v)}
+                        stroke="var(--rule)" strokeDasharray={v > 0 && v < 1 ? "3 3" : undefined} />
+                      {labelled.has(v) && <text x={PAD_L - 8} y={riskY(p.top, v) + 4} textAnchor="end">{+v.toFixed(2)}</text>}
+                    </g>
+                  ));
+                })()}
                 {scored.length >= 2 && (
                   <path ref={riskPathRef} d={riskPath(p.top)} fill="none" stroke="var(--moss)" strokeWidth="2"
                     strokeLinejoin="round" strokeLinecap="round" />
@@ -247,12 +261,15 @@ export default function VisitScrubber({ visits, prediction, lesionId, canViewAi 
             ) : (
               <g key="area">
                 <text x={0} y={p.top - 8}>Area vs first visit</text>
-                {[aMin, 1, aMax].map((v) => (
-                  <g key={v}>
-                    <line x1={PAD_L} x2={width - PAD_R} y1={areaY(p.top, v)} y2={areaY(p.top, v)} stroke="var(--rule)" />
-                    <text x={PAD_L - 8} y={areaY(p.top, v) + 4} textAnchor="end">{formatFeature("area_relative_to_baseline", v)}</text>
-                  </g>
-                ))}
+                {(() => {
+                  const labelled = spacedTicks([1, aMax, aMin], (v) => areaY(p.top, v));
+                  return [aMin, 1, aMax].map((v) => (
+                    <g key={v}>
+                      <line x1={PAD_L} x2={width - PAD_R} y1={areaY(p.top, v)} y2={areaY(p.top, v)} stroke="var(--rule)" />
+                      {labelled.has(v) && <text x={PAD_L - 8} y={areaY(p.top, v) + 4} textAnchor="end">{formatFeature("area_relative_to_baseline", v)}</text>}
+                    </g>
+                  ));
+                })()}
                 {areaPoints.length >= 2 && <path d={areaPath(p.top)} fill="none" stroke="var(--moss)" strokeWidth="2" strokeLinejoin="round" />}
                 {areaPoints.map((d) => (
                   <circle key={d.i} cx={xs[d.i]} cy={areaY(p.top, d.a)} r="4.5" fill="var(--moss)" stroke="var(--chalk)" strokeWidth="2">
