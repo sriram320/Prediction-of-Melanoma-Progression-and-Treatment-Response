@@ -1,0 +1,76 @@
+{
+ "manifest": "training/data/isic_serial/manifest.csv",
+ "model": "ml_service/models/melanotrack-longitudinal/v2",
+ "lesions": 634,
+ "scored": 625,
+ "malignant": 33,
+ "errors": 0,
+ "auroc": 0.8361742424242424,
+ "auroc_ci": [
+  0.7465389071372189,
+  0.895257086390636
+ ],
+ "auprc": 0.22481161723890153,
+ "benign_false_alarm": 0.013333333333333334,
+ "benign_referred": 0.9266666666666666,
+ "referral_rate": 0.9242902208201893,
+ "auroc_single_image_last_visit": 0.8990837428337428,
+ "reason_share": {
+  "ambiguous_prediction": 0.06624605678233439,
+  "low_image_quality": 0.1498422712933754,
+  "model_disagreement": 0.12618296529968454,
+  "out_of_distribution": 0.00473186119873817,
+  "registration_uncertain": 0.9132492113564669,
+  "segmentation_low_confidence": 0.014195583596214511
+ },
+ "categories": {
+  "0": {
+   "referred": 556,
+   "routine_monitoring": 36,
+   "shortened_interval": 2,
+   "specialist_referral": 6
+  },
+  "1": {
+   "referred": 30,
+   "routine_monitoring": 0,
+   "shortened_interval": 0,
+   "specialist_referral": 4
+  }
+ },
+ "malignant_first_flagged_or_referred_visit": {
+  "IL_0635397": 2,
+  "IL_1095207": 2,
+  "IL_1459933": 2,
+  "IL_1943618": 2,
+  "IL_1962864": 2,
+  "IL_3114210": 2,
+  "IL_3146033": 2,
+  "IL_3125861": 2,
+  "IL_3872027": 2,
+  "IL_4190683": 2,
+  "IL_4569781": 2,
+  "IL_4657752": 2,
+  "IL_4668218": 2,
+  "IL_4868765": 2,
+  "IL_4917389": 2,
+  "IL_4995235": 2,
+  "IL_5057707": 2,
+  "IL_5077654": 2,
+  "IL_5267990": 2,
+  "IL_5585541": 2,
+  "IL_5692948": 2,
+  "IL_5769890": 2,
+  "IL_5795371": 2,
+  "IL_5873521": 2,
+  "IL_6595944": 2,
+  "IL_7215485": 2,
+  "IL_8061364": 2,
+  "IL_8320296": 2,
+  "IL_8589014": 2,
+  "IL_8631870": 2,
+  "IL_9016565": 2,
+  "IL_9058479": 2,
+  "IL_9330370": 2,
+  "IL_9454559": 2
+ }
+}
