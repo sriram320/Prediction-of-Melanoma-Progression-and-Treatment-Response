@@ -57,7 +57,7 @@ export default function ReviewBox({ prediction: p, lesionId, onReviewed }) {
           </Badge>
           <div className="review-box__category">{RISK_CATEGORIES[review.final_category].label}</div>
           {review.reason && <p className="muted">“{review.reason}”</p>}
-          <div className="faint" style={{ fontSize: "0.82rem" }}>{review.reviewer_name} · {formatDateTime(review.created_at)}</div>
+          <div className="faint" style={{ fontSize: "0.82rem" }}>{review.reviewer_name}, {formatDateTime(review.created_at)}</div>
         </div>
       )}
       {!review && !can.review && <p className="muted">Waiting for a doctor's review.</p>}

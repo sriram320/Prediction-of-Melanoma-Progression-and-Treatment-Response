@@ -18,6 +18,7 @@ import {
 import { errorMessage, formatDate, formatDateTime, todayISO } from "../../utils/format.js";
 import AnalysisPanel from "./AnalysisPanel.jsx";
 import { useCan, usePortalBase } from "./portal.js";
+import VisitScrubber from "./VisitScrubber.jsx";
 
 const DEVICES = ["DermLite DL4", "DermLite DL5", "Heine Delta 30", "FotoFinder Medicam 1000", "Canfield VEOS HD2",
   "Smartphone + dermoscope attachment"];
@@ -167,7 +168,7 @@ function VisitCard({ visit, number, onOpen, onChanged }) {
   const [excluding, setExcluding] = useState(false);
   const [outline, setOutline] = useState(null);
   const meta = [visit.device_model, visit.polarised == null ? null : visit.polarised ? "Polarised" : "Non-polarised",
-    visit.illumination].filter(Boolean).join(" · ");
+    visit.illumination].filter(Boolean);
 
   return (
     <li className={`visit ${visit.excluded ? "visit--excluded" : ""}`}>
@@ -177,7 +178,7 @@ function VisitCard({ visit, number, onOpen, onChanged }) {
           <div>
             <div className="faint visit__number">Visit {number}</div>
             <h2 id={`visit-${visit.id}-title`} className="visit__date">{formatDate(visit.visit_date)}</h2>
-            {meta && <div className="faint" style={{ fontSize: "0.85rem" }}>{meta}</div>}
+            {meta.length > 0 && <div className="faint meta">{meta.map((m) => <span key={m}>{m}</span>)}</div>}
           </div>
           <div className="row">
             {visit.excluded && <Badge kind="danger" dot>Excluded from analysis</Badge>}
@@ -229,7 +230,7 @@ function VisitCard({ visit, number, onOpen, onChanged }) {
       {excluding && <ExcludeDialog visit={visit} onClose={() => setExcluding(false)}
         onDone={() => { setExcluding(false); onChanged(); }} />}
       {outline && (
-        <MaskEditor image={outline} caption={`${formatDate(visit.visit_date)} · ${modalityLabel(outline.modality)}`}
+        <MaskEditor image={outline} caption={`${formatDate(visit.visit_date)}, ${modalityLabel(outline.modality)}`}
           canEdit={can.review} onClose={() => setOutline(null)}
           onSubmit={async (fd) => {
             await api(`/images/${outline.id}/mask`, { method: "PUT", body: fd });
@@ -333,14 +334,14 @@ function Treatments({ lesionId, events, onChanged }) {
           {events.map((t) => (
             <li key={t.id}>
               <strong>{treatmentLabel(t.treatment_type)}</strong>
-              <span className="faint"> · {formatDate(t.treatment_date)}</span>
+              {" "}<span className="faint">{formatDate(t.treatment_date)}</span>
               {t.notes && <div className="muted" style={{ fontSize: "0.88rem" }}>{t.notes}</div>}
               <HistopathologyResult key={`${t.id}-${t.histopathology}`} event={t} onChanged={onChanged} />
             </li>
           ))}
         </ul>
       )}
-      <p className="faint" id="treatment-response-note" style={{ fontSize: "0.82rem", marginTop: 12 }}>
+      <p className="treatment-note" id="treatment-response-note">
         Treatment response assessment: Future work. The AI model does not assess it.
       </p>
       {adding && <TreatmentModal lesionId={lesionId} onClose={() => setAdding(false)}
@@ -369,11 +370,13 @@ function AnalysisControl({ lesionId, job, analysable, onQueued }) {
               <strong>{active ? (job.status === "queued" ? "Analysis queued" : "Analysis running")
                 : job?.status === "succeeded" ? "Last analysis complete" : job?.status === "failed" ? "Last analysis failed"
                   : "Not analysed yet"}</strong>
-              <div className="faint" style={{ fontSize: "0.82rem" }}>
-                {active ? "This usually takes a few seconds. The page updates by itself."
-                  : job ? `Requested ${formatDateTime(job.created_at)}`
-                    : analysable === 0 ? "Upload scans first." : "Compares every non-excluded visit up to the latest one."}
-                {!active && job?.status === "succeeded" && !can.viewAiResults && " · Waiting for doctor review."}
+              <div className="faint meta">
+                <span>
+                  {active ? "This usually takes a few seconds. The page updates by itself."
+                    : job ? `Requested ${formatDateTime(job.created_at)}`
+                      : analysable === 0 ? "Upload scans first." : "Compares every non-excluded visit up to the latest one."}
+                </span>
+                {!active && job?.status === "succeeded" && !can.viewAiResults && <span>Waiting for doctor review.</span>}
               </div>
             </div>
           </div>
@@ -397,23 +400,45 @@ function bestImage(visit) {
   return visit.images.find((i) => i.modality === "dermoscopic") || visit.images[0];
 }
 
-function CompareModal({ visits, onClose }) {
+function CompareModal({ visits, prediction, canViewAi, onClose }) {
   const usable = visits.filter((v) => v.images.length);
   const [a, setA] = useState(usable[0]?.id);
   const [b, setB] = useState(usable[usable.length - 1]?.id);
+  const [outlines, setOutlines] = useState(true);
+  const { data: exp } = useQuery({
+    queryKey: ["prediction", prediction?.id, "explanation"],
+    queryFn: () => get(`/predictions/${prediction.id}/explanation`),
+    enabled: Boolean(prediction && canViewAi),
+  });
   const pick = (id) => usable.find((v) => v.id === id);
   const items = [pick(a), pick(b)].filter(Boolean).map((v) => ({
-    fileId: bestImage(v).file_id, caption: `${formatDate(v.visit_date)} · ${modalityLabel(bestImage(v).modality)}`,
+    fileId: bestImage(v).file_id, maskFileId: canViewAi ? bestImage(v).mask_file_id : null,
+    caption: `${formatDate(v.visit_date)}, ${modalityLabel(bestImage(v).modality)}`,
   }));
   const options = usable.map((v) => ({
-    value: v.id, label: `Visit ${visits.indexOf(v) + 1} · ${formatDate(v.visit_date)}${v.excluded ? " (excluded)" : ""}`,
+    value: v.id, label: `Visit ${visits.indexOf(v) + 1}, ${formatDate(v.visit_date)}${v.excluded ? " (excluded)" : ""}`,
   }));
+  const diffCaption = "Difference map: colour change, first vs latest visit";
+  const aside = exp?.difference_map_file_id ? (
+    <figure className="viewer__figure">
+      <figcaption className="viewer__caption">{diffCaption}</figcaption>
+      <SecureImage fileId={exp.difference_map_file_id} full alt={diffCaption} className="viewer__aside-img" />
+    </figure>
+  ) : null;
   return (
-    <ImageViewer id="compare-viewer" title="Compare visits" items={items} onClose={onClose}
+    <ImageViewer id="compare-viewer" title="Compare visits" items={items} onClose={onClose} aside={aside} showOutlines={outlines}
       controls={(
-        <div className="compare-picker" role="group" aria-label="Choose visits to compare">
-          <Select id="compare-visit-a" label="Left" value={a} onChange={(e) => setA(e.target.value)} options={options} />
-          <Select id="compare-visit-b" label="Right" value={b} onChange={(e) => setB(e.target.value)} options={options} />
+        <div className="stack stack--sm" style={{ marginBottom: 14 }}>
+          <div className="compare-picker" role="group" aria-label="Choose visits to compare" style={{ marginBottom: 0 }}>
+            <Select id="compare-visit-a" label="Left" value={a} onChange={(e) => setA(e.target.value)} options={options} />
+            <Select id="compare-visit-b" label="Right" value={b} onChange={(e) => setB(e.target.value)} options={options} />
+          </div>
+          {items.some((i) => i.maskFileId) && (
+            <label className="checkbox" htmlFor="compare-outline-toggle">
+              <input type="checkbox" id="compare-outline-toggle" checked={outlines} onChange={(e) => setOutlines(e.target.checked)} />
+              Show the model's lesion outline
+            </label>
+          )}
         </div>
       )} />
   );
@@ -423,6 +448,7 @@ export default function LesionTimeline() {
   const { lesionId } = useParams();
   const base = usePortalBase();
   const queryClient = useQueryClient();
+  const can = useCan();
   const [adding, setAdding] = useState(false);
   const [viewing, setViewing] = useState(null);
   const [comparing, setComparing] = useState(false);
@@ -445,11 +471,9 @@ export default function LesionTimeline() {
 
   return (
     <>
-      <Link to={`${base}/patients/${patient.id}`} className="row faint" id="lesion-back-link" style={{ marginBottom: 16, gap: 6 }}>
-        <Icon name="arrowLeft" size={16} /> {patient.full_name}
-      </Link>
-      <PageHeader eyebrow={`Lesion · ${siteLabel(lesion.anatomical_site)}`} title={lesion.label}
-        subtitle={`${patient.full_name} · MRN ${patient.mrn} · ${patient.pseudonym_id}`}
+      <Link to={`${base}/patients/${patient.id}`} className="back-link" id="lesion-back-link">Back to {patient.full_name}</Link>
+      <PageHeader title={lesion.label}
+        meta={[patient.full_name, `MRN ${patient.mrn}`, patient.pseudonym_id, `Body site: ${siteLabel(lesion.anatomical_site)}`]}
         actions={<>
           <Button variant="secondary" id="lesion-compare-btn" disabled={withImages.length < 2} onClick={() => setComparing(true)}
             title={withImages.length < 2 ? "Needs images from at least two visits" : undefined}>
@@ -459,6 +483,9 @@ export default function LesionTimeline() {
         </>} />
 
       <AnalysisControl lesionId={lesion.id} job={data.latest_job} analysable={analysable} onQueued={refresh} />
+      {withImages.length > 0 && (
+        <VisitScrubber visits={visits} prediction={data.latest_prediction} lesionId={lesion.id} canViewAi={can.viewAiResults} />
+      )}
       {data.latest_prediction && <div style={{ marginBottom: 20 }}><AnalysisPanel prediction={data.latest_prediction} lesionId={lesion.id} onReviewed={refresh} /></div>}
 
       <Treatments lesionId={lesion.id} events={data.treatment_events} onChanged={refresh} />
@@ -479,7 +506,7 @@ export default function LesionTimeline() {
         <ol className="timeline" aria-label="Visits, oldest first">
           {visits.map((v, i) => (
             <VisitCard key={v.id} visit={v} number={i + 1} onChanged={refresh}
-              onOpen={(img) => setViewing({ fileId: img.file_id, caption: `${formatDate(v.visit_date)} · ${modalityLabel(img.modality)}` })} />
+              onOpen={(img) => setViewing({ fileId: img.file_id, caption: `${formatDate(v.visit_date)}, ${modalityLabel(img.modality)}` })} />
           ))}
         </ol>
       )}
@@ -487,7 +514,8 @@ export default function LesionTimeline() {
       {adding && <AddVisitModal lesionId={lesion.id} onClose={() => setAdding(false)}
         onCreated={() => { setAdding(false); refresh(); }} />}
       {viewing && <ImageViewer id="image-viewer" title={lesion.label} items={[viewing]} onClose={() => setViewing(null)} />}
-      {comparing && <CompareModal visits={visits} onClose={() => setComparing(false)} />}
+      {comparing && <CompareModal visits={visits} prediction={data.latest_prediction} canViewAi={can.viewAiResults}
+        onClose={() => setComparing(false)} />}
     </>
   );
 }
