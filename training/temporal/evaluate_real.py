@@ -16,6 +16,7 @@ lesions (UQ: 30 melanomas in total) report them as counts; the interval says how
 import argparse
 import json
 import sys
+from multiprocessing import Pool
 from pathlib import Path
 
 import numpy as np
@@ -56,6 +57,16 @@ def boot(y, s, groups, fn, n=2000, seed=0):
     return [float(np.nanquantile(v, 0.025)), float(np.nanquantile(v, 0.975))]
 
 
+DRAFT = 0  # set by --draft: decode JPEGs at about this size (fast DCT scaling); the model resizes anyway
+
+
+def load_image(path: str) -> np.ndarray:
+    im = Image.open(path)
+    if DRAFT and im.format == "JPEG":
+        im.draft("RGB", (DRAFT, DRAFT))
+    return np.asarray(im.convert("RGB"))
+
+
 def request(rows: pd.DataFrame):
     """Manifest rows of one lesion -> (LesionSequenceInput, images)."""
     from app.contract import LesionSequenceInput
@@ -66,7 +77,7 @@ def request(rows: pd.DataFrame):
         imgs = []
         for j, r in enumerate(g.itertuples()):
             iid = f"v{k}i{j}"
-            images[iid] = np.asarray(Image.open(r.image_path).convert("RGB"))
+            images[iid] = load_image(r.image_path)
             imgs.append({"image_id": iid, "modality": r.modality, "sha256": iid})
         visits.append({"visit_id": f"v{k}", "visit_date": str(d), "days_since_baseline": (d - first).days, "images": imgs})
     return LesionSequenceInput(lesion_ref=str(rows.lesion_id.iloc[0]), visits=visits, clinical={}), images
@@ -87,6 +98,48 @@ def full_features(model, seq, images) -> list[dict | None]:
     return out
 
 
+_MODEL, _PREFIXES = None, False
+
+
+def _init(model_dir, prefixes, draft, threads):
+    global _MODEL, _PREFIXES, DRAFT
+    import os
+    if threads:
+        os.environ["MODEL_THREADS"] = str(threads)
+        import cv2
+        cv2.setNumThreads(threads)
+    from app.adapters.longitudinal import LongitudinalAdapter
+    _MODEL, _PREFIXES, DRAFT = LongitudinalAdapter(), prefixes, draft
+    _MODEL.load(Path(model_dir))
+
+
+def _score(job):
+    """One lesion: a result per scored prefix (or only the full sequence), and per-visit measurements."""
+    lid, rows = job
+    model, lesions, visit_rows = _MODEL, [], []
+    dates = sorted(rows.visit_date.unique())
+    for m in (range(2, len(dates) + 1) if _PREFIXES else [len(dates)]):
+        try:
+            seq, images = request(rows[rows.visit_date <= dates[m - 1]])
+            out = model.predict(seq, images)
+        except Exception as e:  # noqa: BLE001 - one bad lesion must not stop the run
+            lesions.append(dict(lesion_id=lid, n_visits=m, error=repr(e)))
+            continue
+        p_mel = [v.melanoma_probability for v in out.visits]
+        rec = dict(lesion_id=lid, participant_id=rows.participant_id.iloc[0], label=rows.label.iloc[0],
+                   diagnosis=rows.get("diagnosis", pd.Series([""])).iloc[0], n_visits=m,
+                   months=seq.visits[-1].days_since_baseline / 30.44, risk=out.risk_score, category=out.risk_category,
+                   referral=out.referral_flag, reasons=";".join(out.reason_codes),
+                   p_mel_last=p_mel[-1] if p_mel else None, change_summary=" | ".join(out.change_summary))
+        lesions.append(rec)
+        if m == len(dates):
+            for v, vr, f in zip(seq.visits, out.visits, full_features(model, seq, images)):
+                visit_rows.append(dict(lesion_id=lid, participant_id=rec["participant_id"], label=rec["label"],
+                                       visit_date=v.visit_date, days=v.days_since_baseline,
+                                       melanoma_probability=vr.melanoma_probability, measured=f is not None, **(f or {})))
+    return lesions, visit_rows
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--manifest", type=Path, required=True)
@@ -95,42 +148,33 @@ def main():
     ap.add_argument("--out", type=Path, default=REPO / "training" / "data" / "real_eval")
     ap.add_argument("--prefixes", action="store_true", help="also score each lesion on its first 2, 3, ... visits")
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--procs", type=int, default=1, help="worker processes (each loads the model, one thread each)")
+    ap.add_argument("--draft", type=int, default=0, help="decode JPEGs at about this size, e.g. 1500, to save time")
     a = ap.parse_args()
-
-    from app.adapters.longitudinal import LongitudinalAdapter
 
     df = load_manifest(a.manifest, a.root)
     df = df[df.modality.isin(["dermoscopic", "clinical_photo", "3d_tbp"])]
     print(summary(df), flush=True)
-    model = LongitudinalAdapter()
-    model.load(a.model)
     a.out.mkdir(parents=True, exist_ok=True)
-
+    jobs = [(lid, rows) for n, (lid, rows) in enumerate(sequences(df)) if not a.limit or n < a.limit]
     lesions, visit_rows = [], []
-    for n, (lid, rows) in enumerate(sequences(df)):
-        if a.limit and n >= a.limit:
-            break
-        dates = sorted(rows.visit_date.unique())
-        cuts = range(2, len(dates) + 1) if a.prefixes else [len(dates)]
-        for m in cuts:
-            seq, images = request(rows[rows.visit_date <= dates[m - 1]])
-            try:
-                out = model.predict(seq, images)
-            except Exception as e:  # noqa: BLE001 - one bad lesion must not stop the run
-                lesions.append(dict(lesion_id=lid, n_visits=m, error=repr(e)))
-                continue
-            rec = dict(lesion_id=lid, participant_id=rows.participant_id.iloc[0], label=rows.label.iloc[0],
-                       diagnosis=rows.get("diagnosis", pd.Series([""])).iloc[0], n_visits=m,
-                       months=seq.visits[-1].days_since_baseline / 30.44, risk=out.risk_score, category=out.risk_category,
-                       referral=out.referral_flag, reasons=";".join(out.reason_codes))
-            lesions.append(rec)
-            if m == len(dates):
-                for v, vr, f in zip(seq.visits, out.visits, full_features(model, seq, images)):
-                    visit_rows.append(dict(lesion_id=lid, participant_id=rec["participant_id"], label=rec["label"],
-                                           visit_date=v.visit_date, days=v.days_since_baseline,
-                                           melanoma_probability=vr.melanoma_probability, measured=f is not None, **(f or {})))
-        if n % 50 == 0:
-            print(f"{n} lesions", flush=True)
+    init = (str(a.model), a.prefixes, a.draft, 1 if a.procs > 1 else None)
+    if a.procs > 1:
+        with Pool(a.procs, initializer=_init, initargs=init) as pool:
+            done = pool.imap_unordered(_score, jobs, chunksize=1)
+            for n, (les_rows, vis_rows) in enumerate(done):
+                lesions += les_rows
+                visit_rows += vis_rows
+                if n % 25 == 0:
+                    print(f"{n}/{len(jobs)} lesions", flush=True)
+    else:
+        _init(*init)
+        for n, job in enumerate(jobs):
+            les_rows, vis_rows = _score(job)
+            lesions += les_rows
+            visit_rows += vis_rows
+            if n % 25 == 0:
+                print(f"{n}/{len(jobs)} lesions", flush=True)
     les = pd.DataFrame(lesions)
     les.to_csv(a.out / "lesions.csv", index=False)
     pd.DataFrame(visit_rows).to_csv(a.out / "visits.csv", index=False)
@@ -145,6 +189,9 @@ def main():
                benign_false_alarm=float(benign.category.isin(FLAGGED).mean()) if len(benign) else None,
                benign_referred=float(benign.referral.mean()) if len(benign) else None,
                referral_rate=float(last.referral.mean()) if len(last) else None,
+               auroc_single_image_last_visit=auroc(y, scored.p_mel_last.to_numpy(float)) if len(scored) else None,
+               reason_share={r: float(last.reasons.fillna("").str.contains(r).mean())
+                             for r in sorted({c for x in last.reasons.dropna() for c in x.split(";") if c})},
                categories=json.loads(last.assign(category=last.category.fillna("referred"))
                                      .groupby("label").category.value_counts().unstack(fill_value=0).to_json(orient="index"))
                if len(last) else {})
