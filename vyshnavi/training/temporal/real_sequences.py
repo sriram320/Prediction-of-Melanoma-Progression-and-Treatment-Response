@@ -40,7 +40,7 @@ def uq_to_manifest(meta_csv: Path, columns: dict = UQ_COLUMNS, malignant=MALIGNA
     missing = [v for v in columns.values() if v not in meta.columns]
     if missing:
         raise SystemExit(f"Columns {missing} not in {meta_csv}. Its columns are: {list(meta.columns)}. "
-                         "Edit UQ_COLUMNS in training/temporal/real_sequences.py.")
+                         "Edit UQ_COLUMNS in vyshnavi/training/temporal/real_sequences.py.")
     df = meta.rename(columns={v: k for k, v in columns.items()})[list(columns)]
     df["modality"] = df.modality.astype(str).str.lower().map(lambda m: next((v for k, v in UQ_MODALITY.items() if k in m), m))
     dx = df.diagnosis.fillna("").astype(str).str.lower()

@@ -1,7 +1,7 @@
 """Runs the installed production model (ml-service LongitudinalAdapter, every safety check on) on REAL serial images and
 measures the gap to the simulated-follow-up results. Nothing is trained here.
 
-  python training/temporal/evaluate_real.py --manifest uq_manifest.csv --root /data/uq \
+  python vyshnavi/training/temporal/evaluate_real.py --manifest uq_manifest.csv --root /data/uq \
       --model ml_service/models/melanotrack-longitudinal/<version> --out training/data/real_eval
 
 Writes
@@ -24,8 +24,9 @@ import pandas as pd
 from PIL import Image
 
 HERE = Path(__file__).resolve().parent
-REPO = HERE.parent.parent
+REPO = HERE.parents[2]
 sys.path.insert(0, str(REPO / "ml_service"))
+sys.path.insert(0, str(REPO / "vyshnavi"))
 sys.path.insert(0, str(HERE))
 from real_sequences import load_manifest, sequences, summary  # noqa: E402
 
