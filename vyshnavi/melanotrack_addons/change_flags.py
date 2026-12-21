@@ -6,7 +6,7 @@ growth, a more irregular border, a new colour, blue-grey or dark areas appearing
 
 Thresholds are NOT set by hand: `fit_thresholds` puts each one at a fixed quantile (default 95 %) of the same change
 in benign lesions that did not progress, so each flag fires in about 5 % of benign follow-ups. Train them with
-training/temporal/fit_change_flags.py on real serial data when it is available; the values fitted on simulated
+vyshnavi/training/temporal/fit_change_flags.py on real serial data when it is available; the values fitted on simulated
 follow-up only describe the simulator.
 
 The flags explain a result; they never lower a risk category and never replace the safety checks.

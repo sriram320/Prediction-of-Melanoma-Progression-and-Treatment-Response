@@ -75,7 +75,7 @@ def simulate(n_scale: float = 1.0, seed: int = 0) -> pd.DataFrame:
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", type=Path, default=Path(__file__).resolve().parents[1] / "data" / "treatment" / "cohort.csv")
+    ap.add_argument("--out", type=Path, default=Path(__file__).resolve().parents[3] / "training" / "data" / "treatment" / "cohort.csv")
     ap.add_argument("--seed", type=int, default=0)
     a = ap.parse_args()
     a.out.parent.mkdir(parents=True, exist_ok=True)

@@ -105,12 +105,6 @@ A lesion can be counted in more than one row. Of the 21 lesions with another cat
 On the website 5 of 17 melanomas without visible change are therefore marked routine, against 4 of 17 in the paper
 evaluation. No changing melanoma is marked routine in either.
 
-## First check on real follow-up (2026-12-20)
-
-On 625 real serial lesions from the public ISIC archive (33 melanomas, none seen in training), AUROC is 0.836
-(0.747-0.895) against 0.899 for the single-image score. 92 % of lesions get no category, mainly because the visits
-cannot be aligned (91 %). No melanoma was marked routine. See `results/real_followup_isic_2026-12-20/results.md`.
-
 ## Known limits
 
 - **Simulated follow-up.** The results show how well the model recognises the changes our simulator draws. They do not

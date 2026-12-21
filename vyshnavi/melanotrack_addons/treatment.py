@@ -12,8 +12,8 @@ Output, in the contract's terms (fail-safe: anything uncertain stays "pending"):
   favourable   P(response) >= t_favourable
   persistent   P(response) <= t_persistent
 
-RESEARCH ONLY: the model shipped with the repo is trained on a SYNTHETIC cohort (training/treatment/). It is not
-installed in the model folder by default, so the service keeps returning "pending".
+RESEARCH ONLY: the model shipped with the repo is trained on a SYNTHETIC cohort (vyshnavi/training/treatment/). It is not
+wired into the ml-service, which keeps returning "pending".
 """
 import json
 from dataclasses import dataclass

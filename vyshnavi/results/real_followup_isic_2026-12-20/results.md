@@ -14,7 +14,7 @@ instead of simulated ones. Research only.
   lesions from 208 patients and 2,470 images, with 2-11 visits (median 3) over a median of 12 months.
 - **Scored:** 625 lesions (33 melanomas from 23 patients). The other 9 had no risk score, either because no outline
   was found or because the label was unknown.
-- **Code:** `training/temporal/isic_serial.py`, then
+- **Code:** `vyshnavi/training/temporal/isic_serial.py`, then
   `evaluate_real.py --prefixes --procs 4 --draft 1500`. Draft decoding reads the JPEG at about 1,500 px. On 19 sequences
   checked against full-size decoding, the risk changed by 0.005 on average (largest change 0.07), and one reason code
   changed (network disagreement became an ambiguous conformal set).

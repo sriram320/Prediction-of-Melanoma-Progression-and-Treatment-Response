@@ -38,9 +38,7 @@ class LongitudinalAdapter:
     is_mock = False
 
     def load(self, artifact_dir: Path) -> None:
-        from ..longitudinal.change_flags import ChangeFlags
         from ..longitudinal.decision import SequenceModel
-        from ..longitudinal.treatment import TreatmentModel
         from ..longitudinal.vision import Vision
 
         artifact_dir = Path(artifact_dir)
@@ -51,9 +49,6 @@ class LongitudinalAdapter:
         self.version = artifact_dir.name
         self.vision, self.sequence = Vision(artifact_dir), SequenceModel(artifact_dir)
         self.checks = self.sequence.meta["image_checks"]
-        # optional research add-ons; without their files the output is unchanged (no flags, response "pending")
-        self.flags = ChangeFlags.load(artifact_dir / "change_flags.json")
-        self.treatment = TreatmentModel.load(artifact_dir / "treatment.json")
         self._cache, self._lock = OrderedDict(), Lock()
 
     def health(self) -> dict:
@@ -130,7 +125,7 @@ class LongitudinalAdapter:
         used = select_visits(len(visits))
         reasons = [r for k in used for r in self._image_reasons(main[k], chosen[k].modality)]
         out = dict(model_name=self.name, model_version=self.version, is_mock=False, images=results, visits=visit_results,
-                   modality_mask=modality, treatment_response=self._treatment_response(seq, visits, named))
+                   modality_mask=modality, treatment_response="pending" if seq.treatments else None)
 
         if len(visits) < 2:
             reasons = list(dict.fromkeys(reasons))
@@ -161,7 +156,6 @@ class LongitudinalAdapter:
         out["saliency_png_b64"], out["saliency_passed_check"] = self._saliency(saliency_map, main[focus], images[chosen[focus].image_id])
         span = f"{visits[0].visit_date:%d %b %Y} and {visits[-1].visit_date:%d %b %Y}"
         summary = change_summary(named[0], named[-1], span)
-        summary += self.flags.evaluate(named, [v.days_since_baseline for v in visits]).sentences
         if failed:
             summary.append("The visits could not be aligned reliably; compare the images directly.")
         out["difference_map_png_b64"] = _png_b64(difference_map(base, main[-1], aligned[chosen[-1].image_id][0]))
@@ -170,25 +164,6 @@ class LongitudinalAdapter:
             **out, risk_score=round(decision.risk, 4), risk_category=None if codes else decision.category,
             change_score=round(decision.change, 4), uncertainty_score=round(decision.uncertainty, 4), referral_flag=bool(codes),
             reason_codes=codes, attention_weights=weights, registration_warning=bool(failed), change_summary=summary)
-
-    def _treatment_response(self, seq: LesionSequenceInput, visits, named):
-        """Latest treatment that can respond (not an excision or biopsy) against the measured visits."""
-        from ..longitudinal.treatment import RESPONSE_TYPES, visits_for_treatment
-
-        if not seq.treatments:
-            return None
-        if getattr(self, "treatment", None) is None:
-            return "pending"
-        started = [t for t in seq.treatments if t.treatment_type in RESPONSE_TYPES]
-        if not started:
-            return "pending"
-        t = max(started, key=lambda t: t.treatment_date)
-        try:
-            est = self.treatment.estimate(visits_for_treatment([v.visit_date for v in visits], named, t.treatment_date),
-                                          t.treatment_type)
-        except Exception:  # fail-safe: never let the add-on break the risk result
-            return "pending"
-        return est.response
 
     def _saliency(self, saliency_map, analysis, rgb):
         picture, passed = saliency_map(self.vision, analysis, rgb)

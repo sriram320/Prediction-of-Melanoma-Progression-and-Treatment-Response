@@ -11,8 +11,8 @@ downloaded from the same bucket.
 
 Label: 1 = melanoma (in situ, invasive or NOS) in diagnosis_3; 0 = diagnosis_1 'Benign'; else unknown (not scored).
 
-  python training/temporal/isic_serial.py --work /data/isic_serial --benign 600
-  python training/temporal/evaluate_real.py --manifest /data/isic_serial/manifest.csv --model <model dir> --prefixes
+  python vyshnavi/training/temporal/isic_serial.py --work /data/isic_serial --benign 600
+  python vyshnavi/training/temporal/evaluate_real.py --manifest /data/isic_serial/manifest.csv --model <model dir> --prefixes
 """
 import argparse
 import io
@@ -23,7 +23,7 @@ from pathlib import Path
 import pandas as pd
 
 BUCKET = "https://isic-archive.s3.amazonaws.com"
-REPO = Path(__file__).resolve().parents[2]
+REPO = Path(__file__).resolve().parents[3]
 SEEN = {"isic2019": "challenges/2019/ISIC_2019_Training_GroundTruth.csv",
         "isic2020": "challenges/2020/ISIC_2020_Training_GroundTruth_v2.csv"}
 

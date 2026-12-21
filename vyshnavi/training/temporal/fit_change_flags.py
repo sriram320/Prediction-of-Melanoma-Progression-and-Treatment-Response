@@ -1,4 +1,4 @@
-"""Fits the change-flag thresholds (app/longitudinal/change_flags.py) on benign follow-ups and checks them.
+"""Fits the change-flag thresholds (vyshnavi/melanotrack_addons/change_flags.py) on benign follow-ups and checks them.
 
 Sources:
   --real visits.csv   from evaluate_real.py (label 0 = benign follow-up, 1 = malignant). Preferred.
@@ -18,9 +18,10 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-REPO = Path(__file__).resolve().parents[2]
+REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO / "ml_service"))
-from app.longitudinal.change_flags import FLAGS, ChangeFlags, change_vector, fit_thresholds  # noqa: E402
+sys.path.insert(0, str(REPO / "vyshnavi"))
+from melanotrack_addons.change_flags import FLAGS, ChangeFlags, change_vector, fit_thresholds  # noqa: E402
 from app.longitudinal.tokens import FEATURES  # noqa: E402
 
 DAYS_PER_MONTH = 30.44

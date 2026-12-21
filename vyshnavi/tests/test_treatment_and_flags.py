@@ -1,14 +1,13 @@
 """Treatment-response estimate and change flags (research add-ons). No weights needed."""
 import sys
-from datetime import date, timedelta
+from datetime import date
 from pathlib import Path
 
 import numpy as np
 import pytest
 
-from app.contract import LesionSequenceInput
-from app.longitudinal.change_flags import ChangeFlags, change_vector, fit_thresholds
-from app.longitudinal.treatment import (FEATURES, TreatmentModel, fit_logistic, fit_ridge, treatment_features,
+from melanotrack_addons.change_flags import ChangeFlags, change_vector, fit_thresholds
+from melanotrack_addons.treatment import (FEATURES, TreatmentModel, fit_logistic, fit_ridge, treatment_features,
                                         visits_for_treatment)
 
 REPO = Path(__file__).resolve().parents[2]
@@ -79,28 +78,9 @@ def test_visits_for_treatment_skips_unmeasured():
     assert len(out) == 1 and out[0]["weeks"] == 0 and out[0]["redness"] == 3.0
 
 
-def test_adapter_treatment_response_defaults():
-    pytest.importorskip("cv2")
-    from app.adapters.longitudinal import LongitudinalAdapter
-
-    start = date(2026, 1, 1)
-    feats = [dict(max_diameter=100 * s, da_skin=5.0, dark_frac=0.3, blue_gray_frac=0.05) for s in (1, 0.8, 0.5)]
-    seq = LesionSequenceInput(lesion_ref="x", clinical={}, visits=[
-        {"visit_id": f"v{k}", "visit_date": str(start + timedelta(weeks=3 * k)), "days_since_baseline": 21 * k,
-         "images": [{"image_id": f"i{k}", "modality": "dermoscopic", "sha256": "x"}]} for k in range(3)],
-        treatments=[{"treatment_type": "immunotherapy", "treatment_date": str(start)}])
-    a = LongitudinalAdapter()
-    assert a._treatment_response(seq.model_copy(update={"treatments": []}), seq.visits, feats) is None
-    assert a._treatment_response(seq, seq.visits, feats) == "pending"  # no model loaded
-    a.treatment = model(3.0)
-    assert a._treatment_response(seq, seq.visits, feats) == "favourable"
-    excised = LesionSequenceInput(**{**seq.model_dump(), "treatments": [{"treatment_type": "excision", "treatment_date": start}]})
-    assert a._treatment_response(excised, seq.visits, feats) == "pending"
-
-
 def test_synthetic_cohort_trains():
     pytest.importorskip("pandas")
-    sys.path.insert(0, str(REPO / "training" / "treatment"))
+    sys.path.insert(0, str(REPO / "vyshnavi" / "training" / "treatment"))
     from simulate_cohort import simulate
     from train_treatment import fit, predict, samples
 

@@ -7,14 +7,14 @@ SYNTHETIC cohort; with real treated lesions the same script runs on their measur
 Design:
   * One model for every visit: each patient gives one sample per assessment week W (3, 6, 9, 12, 16, 20) from the
     visits up to W, so the estimate can be re-made at every visit (Week 14's next step for acquired resistance).
-  * Features: app/longitudinal/treatment.py (the same code the ml-service runs). L2 logistic regression, C = 0.5, for
+  * Features: vyshnavi/melanotrack_addons/treatment.py (the same code the ml-service runs). L2 logistic regression, C = 0.5, for
     P(response); ridge regression for the week-24 % change.
   * Evaluation: 5-fold cross-validation by patient, stratified by response, repeated 5 times; all scores out of fold.
     AUROC per assessment week with a patient bootstrap interval, against a size-only rule and a therapy-only model.
   * Thresholds for 'favourable' / 'persistent': smallest / largest out-of-fold probability with precision >= 0.90.
   * Hard cases: what each course (pseudo-progressor, acquired resistance) is called at each week.
 
-Usage:  python training/treatment/train_treatment.py [--cohort CSV] [--out DIR]
+Usage:  python vyshnavi/training/treatment/train_treatment.py [--cohort CSV] [--out DIR]
 """
 import argparse
 import json
@@ -26,10 +26,11 @@ import numpy as np
 import pandas as pd
 
 HERE = Path(__file__).resolve().parent
-REPO = HERE.parent.parent
+REPO = HERE.parents[2]
 sys.path.insert(0, str(REPO / "ml_service"))
+sys.path.insert(0, str(REPO / "vyshnavi"))
 sys.path.insert(0, str(HERE))
-from app.longitudinal.treatment import (FEATURES, TreatmentModel, fit_logistic, fit_ridge,  # noqa: E402
+from melanotrack_addons.treatment import (FEATURES, TreatmentModel, fit_logistic, fit_ridge,  # noqa: E402
                                         treatment_features)
 
 ASSESS = (3, 6, 9, 12, 16, 20)
