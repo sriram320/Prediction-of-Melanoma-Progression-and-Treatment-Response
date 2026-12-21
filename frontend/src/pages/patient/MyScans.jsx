@@ -20,14 +20,14 @@ function LesionCard({ lesion, onView }) {
         <div>
           <h2 id={`my-lesion-${lesion.id}`} className="card__title">{lesion.label}</h2>
           <div className="faint" style={{ fontSize: "0.85rem" }}>
-            {siteLabel(lesion.anatomical_site)} · {lesion.visits.length} visit{lesion.visits.length === 1 ? "" : "s"}
+            {siteLabel(lesion.anatomical_site)}, {lesion.visits.length} visit{lesion.visits.length === 1 ? "" : "s"}
           </div>
         </div>
         {withPhotos.length > 1 && (
           <Button variant="secondary" size="sm" id={`my-lesion-${lesion.id}-compare`}
             onClick={() => onView(lesion.label, [
-              { fileId: firstImage(first).file_id, caption: `First photo · ${formatDate(first.visit_date)}` },
-              { fileId: firstImage(last).file_id, caption: `Latest photo · ${formatDate(last.visit_date)}` },
+              { fileId: firstImage(first).file_id, caption: `First photo, ${formatDate(first.visit_date)}` },
+              { fileId: firstImage(last).file_id, caption: `Latest photo, ${formatDate(last.visit_date)}` },
             ])}>
             Compare first and latest
           </Button>
@@ -64,7 +64,7 @@ export default function MyScans() {
   if (isLoading) return <PageLoading />;
   return (
     <>
-      <PageHeader eyebrow="Your record" title="My scans"
+      <PageHeader title="My scans"
         subtitle="Photos of each spot your hospital is keeping an eye on, by visit date. Your doctor reviews how they change over time." />
       {isError ? <Alert kind="error">{errorMessage(error)}</Alert> : data.length === 0 ? (
         <div className="card"><EmptyState icon="lesion" title="No scans yet">

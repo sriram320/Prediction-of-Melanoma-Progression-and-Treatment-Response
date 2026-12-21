@@ -68,12 +68,14 @@ export function Badge({ kind, dot, children }) {
   return <span className={["badge", kind && `badge--${kind}`, dot && "badge--dot"].filter(Boolean).join(" ")}>{children}</span>;
 }
 
-export function PageHeader({ eyebrow, title, subtitle, actions }) {
+/** `meta`: short facts shown under the title, side by side (no separator characters). */
+export function PageHeader({ title, subtitle, meta, actions }) {
+  const facts = (meta || []).filter(Boolean);
   return (
     <header className="page-header">
       <div>
-        {eyebrow && <div className="page-header__eyebrow">{eyebrow}</div>}
         <h1>{title}</h1>
+        {facts.length > 0 && <p className="page-header__meta meta">{facts.map((m) => <span key={m}>{m}</span>)}</p>}
         {subtitle && <p className="page-header__sub">{subtitle}</p>}
       </div>
       {actions && <div className="row">{actions}</div>}
@@ -87,7 +89,7 @@ export function Spinner({ label = "Loading" }) {
 
 export function StatCard({ label, value, note, tone }) {
   return (
-    <div className={["card", "stat", tone && `stat--${tone}`].filter(Boolean).join(" ")}>
+    <div className={["stat", tone && `stat--${tone}`].filter(Boolean).join(" ")}>
       <div className="stat__label">{label}</div>
       <div className="stat__value">{value ?? "–"}</div>
       {note && <div className="stat__note">{note}</div>}
@@ -95,17 +97,15 @@ export function StatCard({ label, value, note, tone }) {
   );
 }
 
-export function EmptyState({ icon = "info", title, children }) {
+export function EmptyState({ title, children }) {
   return (
     <div className="empty">
-      <div className="empty__icon"><Icon name={icon} size={24} /></div>
       <h3 className="empty__title">{title}</h3>
       {children}
     </div>
   );
 }
 
-/** Placeholder for features scheduled in a later roadmap phase. */
 export function Modal({ id, title, onClose, children, footer, dismissible = true, wide = false }) {
   const titleId = useId();
   const ref = useRef(null);
@@ -194,7 +194,7 @@ export function Pagination({ id, page, pageSize, total, onPage }) {
   if (total <= pageSize) return null;
   return (
     <div className="row row--between" style={{ padding: "12px 16px" }}>
-      <span className="faint">Page {page} of {pages} · {total} total</span>
+      <span className="faint">Page {page} of {pages}, {total} in total</span>
       <div className="row">
         <Button variant="secondary" size="sm" id={`${id}-prev`} disabled={page <= 1} onClick={() => onPage(page - 1)}>
           Previous

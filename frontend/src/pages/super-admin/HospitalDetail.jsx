@@ -88,10 +88,8 @@ export default function HospitalDetail() {
 
   return (
     <>
-      <Link to="/admin" className="row faint" id="hospital-back-link" style={{ marginBottom: 16, gap: 6 }}>
-        <Icon name="arrowLeft" size={16} /> All hospitals
-      </Link>
-      <PageHeader eyebrow={`Hospital · ${h.code}`} title={h.name}
+      <Link to="/admin" className="back-link" id="hospital-back-link">Back to all hospitals</Link>
+      <PageHeader title={h.name} meta={[`Hospital code ${h.code}`]}
         subtitle={`Registered ${formatDate(h.created_at)}`}
         actions={<>
           {h.is_active ? <Badge kind="success" dot>Active</Badge> : <Badge kind="danger" dot>Inactive</Badge>}

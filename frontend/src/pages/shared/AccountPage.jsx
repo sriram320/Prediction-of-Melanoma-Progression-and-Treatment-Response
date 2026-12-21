@@ -14,7 +14,7 @@ export default function AccountPage() {
   ];
   return (
     <>
-      <PageHeader eyebrow="Account" title="My account" subtitle="Your sign-in details and password." />
+      <PageHeader title="My account" subtitle="Your sign-in details and password." />
       <div className="form-grid" style={{ alignItems: "start" }}>
         <section className="card" aria-labelledby="account-details-heading">
           <h2 id="account-details-heading" className="card__title" style={{ marginBottom: 16 }}>Details</h2>

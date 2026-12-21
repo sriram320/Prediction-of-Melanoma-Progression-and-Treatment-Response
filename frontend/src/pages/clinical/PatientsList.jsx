@@ -29,7 +29,7 @@ export default function PatientsList() {
 
   return (
     <>
-      <PageHeader eyebrow={user.hospital?.code} title="Patients"
+      <PageHeader title="Patients"
         subtitle="Search the register, or register a new patient before recording their first visit."
         actions={<Button id="patients-new-btn" onClick={() => setCreating(true)}><Icon name="plus" /> Register patient</Button>} />
 
@@ -56,7 +56,7 @@ export default function PatientsList() {
             <div className="table-wrap">
               <table className="table">
                 <thead>
-                  <tr><th>Patient</th><th>Age · sex</th><th>Skin type</th><th>Lesions</th><th>Last visit</th><th>Portal</th></tr>
+                  <tr><th>Patient</th><th>Age and sex</th><th>Skin type</th><th>Lesions</th><th>Last visit</th><th>Portal</th></tr>
                 </thead>
                 <tbody>
                   {data.items.map((p) => (
@@ -64,9 +64,9 @@ export default function PatientsList() {
                       <td>
                         <Link to={`${base}/patients/${p.id}`} className="table__primary" id={`patient-link-${p.id}`}
                           onClick={(e) => e.stopPropagation()}>{p.full_name}</Link>
-                        <div className="table__secondary mono">{p.mrn} · {p.pseudonym_id}</div>
+                        <div className="table__secondary mono meta"><span>{p.mrn}</span><span>{p.pseudonym_id}</span></div>
                       </td>
-                      <td>{p.age_band || "–"} · {sexLabel(p.sex)}</td>
+                      <td>{p.age_band || "–"}, {sexLabel(p.sex)}</td>
                       <td className="faint">{fitzpatrickShort(p.fitzpatrick_type)}</td>
                       <td>{p.lesion_count}</td>
                       <td className="faint">{formatDate(p.last_visit_date)}</td>

@@ -1,0 +1,2 @@
+# Real outputs of the trained model for the demo lesions, made by scripts/export-model-outputs.mjs. Never commit them.
+public/model-outputs/

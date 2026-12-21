@@ -87,15 +87,29 @@ export const REASON_CODES = {
   ambiguous_prediction: "Result sits on a category boundary",
 };
 
-export const RISK_THRESHOLDS = [0.35, 0.65]; // the mock model's; a trained model sends its own
+export const RISK_THRESHOLDS = [0.35, 0.65]; // the stand-in model's; a trained model sends its own
 
 /** Risk scores at which this model changes category. */
 export const riskThresholds = (model) => (model?.thresholds?.length === 2 ? model.thresholds : RISK_THRESHOLDS);
 
-/** Every model here is either the mock or an unvalidated research model, so a notice is always shown. Fail-safe: unknown = mock. */
-export const modelNotice = (model) => (model?.is_mock !== false && model?.mock_reason === "weights_not_found"
-  ? "MOCK MODEL — trained weights not found — NOT FOR CLINICAL USE"
-  : `${model?.is_mock === false ? "RESEARCH" : "MOCK"} MODEL — NOT FOR CLINICAL USE`);
+/** The model notice on the banner and on every result. Every model here is an untrained stand-in or an unvalidated
+ *  research model, so a notice is always shown; when the model cannot be told, the status is shown as unknown. */
+export const MODEL_STATUS = {
+  checking: "Checking model status...",
+  research: "RESEARCH MODEL — NOT FOR CLINICAL USE",
+  filesMissing: "Trained model files not found. Every analysis is referred to a clinician. NOT FOR CLINICAL USE",
+  standIn: "Stand-in model, untrained. NOT FOR CLINICAL USE",
+  unknown: "Model status unknown. NOT FOR CLINICAL USE",
+};
+
+export function modelNotice(model) {
+  if (!model?.name || typeof model.is_mock !== "boolean") return MODEL_STATUS.unknown;
+  if (!model.is_mock) return MODEL_STATUS.research;
+  return model.mock_reason === "weights_not_found" ? MODEL_STATUS.filesMissing : MODEL_STATUS.standIn;
+}
+
+/** How a model is named in the interface: the trained model by name and version, the stand-in by what it is. */
+export const modelLabel = (model) => (model?.is_mock ? `Stand-in model ${model.version} (untrained)` : `${model?.name} ${model?.version}`);
 
 /** Shown with every result of a trained model: what its risk score does and does not mean. */
 export const RISK_MEANING = "Risk = simulated progression, not a diagnosis";

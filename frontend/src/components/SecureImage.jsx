@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { getBlob } from "../api/client.js";
 import { thumbnailUrl } from "../utils/files.js";
-import Icon from "./Icon.jsx";
 
 /** Shows a protected image: a cached thumbnail by default, or the full file when `full` is set. */
 export default function SecureImage({ fileId, size = 256, full = false, alt, className, style }) {
@@ -28,9 +27,7 @@ export default function SecureImage({ fileId, size = 256, full = false, alt, cla
 
   if (state.failed) {
     return (
-      <div className={`image-fallback ${className || ""}`} style={style} role="img" aria-label={`${alt} (could not load)`}>
-        <Icon name="alert" size={20} />
-      </div>
+      <div className={`image-fallback ${className || ""}`} style={style}>Image could not be loaded</div>
     );
   }
   if (!state.url) return <div className={`skeleton ${className || ""}`} style={style} aria-busy="true" aria-label={alt} />;
