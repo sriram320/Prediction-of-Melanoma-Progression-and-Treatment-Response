@@ -117,3 +117,34 @@ def test_fit_thresholds_quantile():
     thr = fit_thresholds(benign, 0.95)
     assert thr["enlargement"] == pytest.approx(0.05 * 1.645, abs=0.01)
     assert thr["new_colour"] == 0.5  # never below one new colour
+
+
+# ------------------------------------------------------------------ lesion-centred alignment (real follow-up)
+def _blob_image(angle=0.0, mirror=False, zoom=1.0, seed=0):
+    cv2 = pytest.importorskip("cv2")
+    rng = np.random.default_rng(seed)
+    img = np.full((400, 400, 3), (200, 160, 140), np.uint8)
+    mask = np.zeros((400, 400), np.uint8)
+    cv2.ellipse(mask, (200, 200), (90, 45), 0, 0, 360, 1, -1)
+    img[mask > 0] = (120, 80, 60)
+    for _ in range(25):  # internal structure the aligner can lock on to
+        x, y = rng.integers(130, 270), rng.integers(170, 230)
+        if mask[y, x]:
+            cv2.circle(img, (int(x), int(y)), 5, (60, 35, 25), -1)
+    m = cv2.getRotationMatrix2D((200, 200), angle, zoom)
+    img = cv2.warpAffine(img, m, (400, 400), borderValue=(200, 160, 140))
+    mask = cv2.warpAffine(mask, m, (400, 400), flags=cv2.INTER_NEAREST)
+    if mirror:
+        img, mask = img[:, ::-1].copy(), mask[:, ::-1].copy()
+    return img, mask
+
+
+@pytest.mark.parametrize("angle,mirror,zoom", [(0, False, 1.0), (35, False, 1.3), (120, True, 0.8)])
+def test_lesion_alignment_recovers_rotation_mirror_and_zoom(angle, mirror, zoom):
+    from real_followup.align import align, crop_lesion, structure_change
+
+    base = crop_lesion(*_blob_image())
+    follow = crop_lesion(*_blob_image(angle, mirror, zoom))
+    a = align(base, follow)
+    assert a.ok and a.ncc > 0.8
+    assert structure_change(base, follow, a)["outline_iou"] > 0.8
