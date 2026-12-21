@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { getBlob } from "../api/client.js";
 import { Alert, Button, Modal, Spinner } from "./ui.jsx";
 
-const PAINT = "rgb(23, 195, 217)";
+const PAINT = "rgb(248, 248, 245)"; // display only; the saved mask uses transparency, not colour
 
 function loadImage(blob) {
   return new Promise((resolve, reject) => {
@@ -43,7 +43,7 @@ export default function MaskEditor({ image, caption, canEdit, onSubmit, onClose 
     const out = ctx.createImageData(c.width, c.height);
     for (let i = 0; i < src.data.length; i += 4) {
       if (src.data[i] > 127) {
-        out.data[i] = 23; out.data[i + 1] = 195; out.data[i + 2] = 217; out.data[i + 3] = 255;
+        out.data[i] = 248; out.data[i + 1] = 248; out.data[i + 2] = 245; out.data[i + 3] = 255;
       }
     }
     ctx.putImageData(out, 0, 0);
@@ -161,8 +161,8 @@ export default function MaskEditor({ image, caption, canEdit, onSubmit, onClose 
         <div className="row row--between">
           <span className="faint" style={{ fontSize: "0.85rem" }}>
             {caption}
-            {image.mask_confirmed ? " · confirmed by a doctor"
-              : image.mask_confidence != null ? ` · AI outline confidence ${Math.round(image.mask_confidence * 100)}%` : " · no outline yet"}
+            {image.mask_confirmed ? ", confirmed by a doctor"
+              : image.mask_confidence != null ? `, AI outline confidence ${Math.round(image.mask_confidence * 100)}%` : ", no outline yet"}
           </span>
           <div className="row" style={{ gap: 8 }}>
             <label className="checkbox" htmlFor="mask-editor-show">

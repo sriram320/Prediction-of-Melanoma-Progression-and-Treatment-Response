@@ -54,7 +54,7 @@ export default function Staff() {
 
   return (
     <>
-      <PageHeader eyebrow={user.hospital?.code} title="Staff"
+      <PageHeader title="Staff"
         subtitle="Accounts for your hospital's doctors, technicians and administrators."
         actions={<Button id="staff-new-btn" onClick={() => setCreating(true)}><Icon name="plus" /> Add staff member</Button>} />
 
@@ -98,7 +98,7 @@ export default function Staff() {
                       <tr key={m.id}>
                         <td>
                           <div className="table__primary">{m.full_name}{isSelf && <span className="faint"> (you)</span>}</div>
-                          <div className="table__secondary">{m.email}{m.registration_no ? ` · Reg. ${m.registration_no}` : ""}</div>
+                          <div className="table__secondary">{m.email}{m.registration_no ? `, Reg. ${m.registration_no}` : ""}</div>
                         </td>
                         <td>{ROLE_LABELS[m.role]}</td>
                         <td><StaffStatus user={m} /></td>

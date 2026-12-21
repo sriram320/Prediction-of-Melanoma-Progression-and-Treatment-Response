@@ -32,7 +32,7 @@ export default function JobsPage() {
 
   return (
     <>
-      <PageHeader eyebrow={user.hospital?.code} title="Analysis jobs"
+      <PageHeader title="Analysis jobs"
         subtitle="AI analyses requested in your hospital. Start a new one from a lesion's page with Run analysis." />
       <div className="card card--flush">
         <div className="row" style={{ padding: 16, borderBottom: "1px solid var(--border)" }}>

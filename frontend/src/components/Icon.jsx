@@ -27,8 +27,6 @@ const PATHS = {
   eye: "M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
   timeline: "M3 12h18M7 8v8M12 6v12M17 9v6",
   menu: "M3 6h18M3 12h18M3 18h18",
-  arrowLeft: "M19 12H5M12 19l-7-7 7-7",
-  arrowRight: "M5 12h14M12 5l7 7-7 7",
   activity: "M22 12h-4l-3 9L9 3l-3 9H2",
   clock: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 6v6l4 2",
   play: "M6 4l14 8-14 8z",

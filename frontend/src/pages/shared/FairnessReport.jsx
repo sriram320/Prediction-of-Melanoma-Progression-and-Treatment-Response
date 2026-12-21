@@ -5,7 +5,7 @@ import { useAuth } from "../../auth/AuthContext.jsx";
 import Icon from "../../components/Icon.jsx";
 import PageLoading from "../../components/PageLoading.jsx";
 import { Alert, Badge, Button, PageHeader, Select, StatCard, TextInput } from "../../components/ui.jsx";
-import { fitzpatrickShort, siteLabel } from "../../utils/clinical.js";
+import { fitzpatrickShort, modelLabel, siteLabel } from "../../utils/clinical.js";
 import { errorMessage, formatDateTime, todayISO } from "../../utils/format.js";
 
 const DIMENSIONS = [
@@ -209,7 +209,7 @@ export default function FairnessReport() {
 
   return (
     <>
-      <PageHeader eyebrow={scope} title="Fairness report"
+      <PageHeader title="Fairness report" meta={[scope]}
         subtitle="How the AI's results and doctors' changes compare across skin types, body sites, devices and lighting."
         actions={data && (
           <Button variant="secondary" id="fairness-export-btn"
@@ -245,7 +245,7 @@ export default function FairnessReport() {
           <>
             {data.any_mock && (
               <Alert kind="warning">
-                These results come from the <strong>mock model</strong>. The page works end to end, but the numbers say
+                These results come from the <strong>stand-in model</strong>, which is untrained. The page works end to end, but the numbers say
                 nothing about how a real model treats different groups.
               </Alert>
             )}
@@ -310,8 +310,8 @@ export default function FairnessReport() {
                 <li>Skin type is the Fitzpatrick type recorded on the patient; device and illumination come from the
                   analysed visit. Figures never include names or record numbers.</li>
               </ul>
-              <p className="faint">Generated {formatDateTime(data.generated_at)}
-                {data.models.length > 0 && ` · ${data.models.map((m) => `${m.name} ${m.version}`).join(", ")}`}</p>
+              <p className="faint meta"><span>Generated {formatDateTime(data.generated_at)}</span>
+                {data.models.length > 0 && <span>{data.models.map((m) => modelLabel(m)).join(", ")}</span>}</p>
             </details>
           </>
         )}

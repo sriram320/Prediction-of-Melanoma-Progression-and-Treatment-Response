@@ -76,7 +76,7 @@ export function ReportsTable({ patientId, status = "", page = 1, onPage, pageSiz
                   <td>{r.lesion_label || "–"}</td>
                   <td>{r.final_category ? RISK_CATEGORIES[r.final_category].label : <span className="faint">Not set</span>}</td>
                   <td><Badge kind={st.kind} dot>{st.label}</Badge></td>
-                  <td className="faint">{r.signed_at ? `${formatDate(r.signed_at)} · ${r.signed_by_name}` : "–"}</td>
+                  <td className="faint">{r.signed_at ? `${formatDate(r.signed_at)}, ${r.signed_by_name}` : "–"}</td>
                   {!can.viewAiResults && (
                     <td className="table__actions">
                       <Button variant="ghost" size="sm" id={`report-download-${r.id}`} onClick={() => download(r)}>Download</Button>
@@ -99,7 +99,7 @@ export default function ReportsList() {
   const [page, setPage] = useState(1);
   return (
     <>
-      <PageHeader eyebrow={user.hospital?.code} title="Reports"
+      <PageHeader title="Reports"
         subtitle="Draft, signed and released reports. Patients see a report only after it is released." />
       <div className="card card--flush">
         <div className="row" style={{ padding: 16, borderBottom: "1px solid var(--border)" }}>

@@ -1,4 +1,5 @@
 import { Fragment, useState } from "react";
+import { modelLabel } from "../../utils/clinical.js";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { get, post, qs } from "../../api/client.js";
 import { useAuth } from "../../auth/AuthContext.jsx";
@@ -16,6 +17,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 const EMPTY = { action: "", user_id: "", entity_id: "", from: "", to: "", hospital_id: "" };
 
 function detailValue(v) {
+  if (typeof v === "string" && /^mock \S+$/.test(v)) return modelLabel({ is_mock: true, version: v.slice(5) });
   if (Array.isArray(v)) return v.join(", ");
   if (typeof v === "boolean") return v ? "yes" : "no";
   if (v && typeof v === "object") return JSON.stringify(v);
@@ -128,7 +130,7 @@ export default function AuditLog() {
 
   return (
     <>
-      <PageHeader eyebrow={platform ? "All hospitals" : user.hospital?.name} title="Audit log"
+      <PageHeader title="Audit log" meta={[platform ? "All hospitals" : user.hospital?.name]}
         subtitle="Every sign-in, file access, AI result, review, signature and release, newest first. Entries cannot be changed or deleted." />
       <div className="stack stack--lg">
         {platform && <div className="card"><VerifyChain /></div>}

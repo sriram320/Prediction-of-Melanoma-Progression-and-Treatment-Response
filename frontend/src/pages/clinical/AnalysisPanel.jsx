@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { get } from "../../api/client.js";
 import { ROLE_LABELS } from "../../auth/roles.js";
@@ -8,8 +8,9 @@ import ImageViewer from "../../components/ImageViewer.jsx";
 import SecureImage from "../../components/SecureImage.jsx";
 import { Alert } from "../../components/ui.jsx";
 import {
-  featureLabel, formatFeature, REASON_CODES, modelNotice, RISK_CATEGORIES, RISK_MEANING, riskThresholds,
+  featureLabel, formatFeature, REASON_CODES, modelLabel, modelNotice, RISK_CATEGORIES, RISK_MEANING, riskThresholds,
 } from "../../utils/clinical.js";
+import { useAppear } from "../../utils/motion.js";
 import { actionLabel } from "../../utils/audit.js";
 import { formatDate, formatDateTime } from "../../utils/format.js";
 import ReviewBox from "./ReviewBox.jsx";
@@ -35,9 +36,11 @@ function RiskMeter({ score, tone, thresholds }) {
 }
 
 function Verdict({ p }) {
+  const ref = useRef(null);
+  useAppear(ref, p.id);
   if (p.reason_codes.includes("model_files_missing")) {
     return (
-      <div className="verdict verdict--referral" role="status">
+      <div className="verdict verdict--none" role="status" ref={ref}>
         <Icon name="alert" size={22} />
         <div>
           <div className="verdict__title">Referred to clinician: trained model files not found</div>
@@ -48,7 +51,7 @@ function Verdict({ p }) {
   }
   if (p.referral_flag) {
     return (
-      <div className="verdict verdict--referral" role="status">
+      <div className="verdict verdict--none" role="status" ref={ref}>
         <Icon name="alert" size={22} />
         <div>
           <div className="verdict__title">Needs dermatologist review</div>
@@ -62,7 +65,7 @@ function Verdict({ p }) {
   }
   if (p.is_baseline) {
     return (
-      <div className="verdict verdict--baseline" role="status">
+      <div className="verdict verdict--baseline" role="status" ref={ref}>
         <Icon name="info" size={22} />
         <div>
           <div className="verdict__title">Baseline recorded</div>
@@ -73,7 +76,7 @@ function Verdict({ p }) {
   }
   const cat = RISK_CATEGORIES[p.risk_category];
   return (
-    <div className={`verdict verdict--${cat.tone}`} role="status">
+    <div className={`verdict verdict--${cat.tone}`} role="status" ref={ref}>
       <Icon name={cat.icon} size={22} />
       <div style={{ flex: 1 }}>
         <div className="verdict__title">{cat.label}</div>
@@ -203,13 +206,15 @@ export default function AnalysisPanel({ prediction: p, lesionId, onReviewed }) {
 
   return (
     <section className="card analysis-panel" aria-labelledby="analysis-title">
-      <div className="analysis-panel__mock">{modelNotice({ ...p.model, mock_reason: p.mock_reason })}</div>
+      <div className="analysis-panel__notice">{modelNotice({ ...p.model, mock_reason: p.mock_reason })}</div>
       <div className="card__header">
         <div>
           <h2 id="analysis-title" className="card__title">AI analysis</h2>
-          <div className="faint" style={{ fontSize: "0.82rem" }}>
-            Up to the visit of {formatDate(p.visit_date)} · {p.model.name} {p.model.version} · {formatDateTime(p.created_at)}
-            {p.inference_ms != null && ` · ${(p.inference_ms / 1000).toFixed(1)} s`}
+          <div className="faint meta" style={{ marginTop: 4 }}>
+            <span>Up to the visit of {formatDate(p.visit_date)}</span>
+            <span>{modelLabel(p.model)}</span>
+            <span>{formatDateTime(p.created_at)}</span>
+            {p.inference_ms != null && <span>{(p.inference_ms / 1000).toFixed(1)} s</span>}
           </div>
         </div>
         <span className="badge">{p.reviewed ? "Reviewed" : "Awaiting doctor review"}</span>

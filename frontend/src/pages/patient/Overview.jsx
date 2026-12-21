@@ -14,7 +14,7 @@ export default function PatientOverview() {
 
   return (
     <>
-      <PageHeader eyebrow={user.hospital?.name} title={`Hello, ${firstName}`}
+      <PageHeader title={`Hello, ${firstName}`} meta={[user.hospital?.name]}
         subtitle="This is your personal space for skin checks at your hospital." />
       <div className="stack stack--lg">
         {isError && <Alert kind="error">{errorMessage(error)}</Alert>}
@@ -23,9 +23,9 @@ export default function PatientOverview() {
             id="overview-latest-report">
             <Icon name={PATIENT_CATEGORY[data.latest_report.final_category].icon} size={22} />
             <div>
-              <div className="faint" style={{ fontSize: "0.8rem" }}>Latest report · shared {formatDate(data.latest_report.released_at)}</div>
+              <div className="faint" style={{ fontSize: "0.8rem" }}>Latest report, shared {formatDate(data.latest_report.released_at)}</div>
               <div className="verdict__title">{PATIENT_CATEGORY[data.latest_report.final_category].label}</div>
-              <span className="latest-report__link">Read the report <Icon name="arrowRight" size={14} /></span>
+              <span className="latest-report__link">Read the report</span>
             </div>
           </Link>
         )}

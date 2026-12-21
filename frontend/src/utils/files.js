@@ -14,9 +14,22 @@ export function thumbnailUrl(fileId, size = 256) {
   return thumbCache.get(key);
 }
 
+const fullCache = new Map(); // fileId -> Promise<objectURL> of the full file, for masks and outlines
+
+export function fileUrl(fileId) {
+  if (!fullCache.has(fileId)) {
+    const promise = getBlob(`/files/${fileId}/content`).then((blob) => URL.createObjectURL(blob));
+    promise.catch(() => fullCache.delete(fileId));
+    fullCache.set(fileId, promise);
+  }
+  return fullCache.get(fileId);
+}
+
 export function clearFileCache() {
-  for (const promise of thumbCache.values()) promise.then((url) => URL.revokeObjectURL(url), () => {});
-  thumbCache.clear();
+  for (const cache of [thumbCache, fullCache]) {
+    for (const promise of cache.values()) promise.then((url) => URL.revokeObjectURL(url), () => {});
+    cache.clear();
+  }
 }
 
 /** Opens a protected file in a new tab. The tab is opened synchronously so pop-up blockers allow it. */
