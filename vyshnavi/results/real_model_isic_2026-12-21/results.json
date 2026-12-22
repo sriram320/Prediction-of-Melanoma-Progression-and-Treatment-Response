@@ -1,0 +1,78 @@
+{
+ "train_lesions": 1543,
+ "train_melanomas": 48,
+ "train_patients": 533,
+ "test_lesions": 633,
+ "test_melanomas": 34,
+ "test_unscored": 1,
+ "cv": {
+  "single image / logistic": 0.9812430323299889,
+  "change only / logistic": 0.8871098104793756,
+  "change only / boosting": 0.9022993311036789,
+  "image + change / logistic": 0.9663322185061316,
+  "image + change / boosting": 0.9735367892976589
+ },
+ "test": {
+  "single image": {
+   "model": "logistic",
+   "cv_auroc": 0.9812430323299889,
+   "auroc": 0.8929097515466955,
+   "auroc_ci": [
+    0.7994816409257502,
+    0.9542377641809194
+   ],
+   "auprc": 0.44679512654584175
+  },
+  "change only": {
+   "model": "boosting",
+   "cv_auroc": 0.9022993311036789,
+   "auroc": 0.8871157812039674,
+   "auroc_ci": [
+    0.8020728855222393,
+    0.9438488704913106
+   ],
+   "auprc": 0.4942424043528475
+  },
+  "image + change": {
+   "model": "boosting",
+   "cv_auroc": 0.9735367892976589,
+   "auroc": 0.9151036040459589,
+   "auroc_ci": [
+    0.8320504675094945,
+    0.97098555684082
+   ],
+   "auprc": 0.6758204320438308
+  },
+  "image + change minus single image": [
+   0.02322342625101948,
+   -0.006201084579315696,
+   0.056820451559918196
+  ],
+  "production v2 (same lesions with a risk)": {
+   "lesions": 625,
+   "auroc": 0.8361742424242424,
+   "new_model_same_lesions": 0.9179463554463555
+  }
+ },
+ "categories": {
+  "benign": {
+   "routine_monitoring": 404,
+   "shortened_interval": 94,
+   "specialist_referral": 101
+  },
+  "melanoma": {
+   "routine_monitoring": 2,
+   "shortened_interval": 4,
+   "specialist_referral": 28
+  }
+ },
+ "thresholds": {
+  "specialist_referral": 0.010558814867957896,
+  "shortened_interval": 0.0024468336434657137,
+  "rule": "cut-offs catching 90% / 98% of training melanomas in CV"
+ },
+ "unscored_test_lesions_are_referred": 1,
+ "benign_not_routine": 0.32554257095158595,
+ "melanoma_routine": 2,
+ "align_ok_share_test": 0.8904761904761904
+}
