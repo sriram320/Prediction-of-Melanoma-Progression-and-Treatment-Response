@@ -1,9 +1,12 @@
-# Model v3: evaluation protocol (DRAFT, not approved)
+# Model v3: evaluation protocol (approved 22 Dec 2026)
 
-Status: **approved with changes on 22 Dec 2026, except one open rule.**
-- **Approved:** split T3; one view for features in training and serving; the disagreement check with patient-level
-  resampling; all 6,642 benign lesions of pool C; v2 run on every test lesion.
-- **Open:** the rule for features that use the image classifier's output, in (b2). It must be fixed before training.
+Status: **approved on 22 Dec 2026**, with:
+- split T3;
+- one view for features in training and serving;
+- the disagreement check with patient-level resampling;
+- all 6,642 benign lesions of pool C;
+- v2 run on every test lesion;
+- rule **R2** for the five classifier features, with the additions in (b2).
 
 Nothing has been trained and no image has been downloaded. The choices are fixed in a committed
 `training/v3/frozen.json` **before** any test lesion is scored. Test lesions are scored once. Every result is
@@ -100,7 +103,7 @@ cut-offs, taken from training cross-validation, came out at 0.0106. Fitting the 
 on clean patients corrects the calibration, but not any over-reliance. The comparison with the "change only" model
 on the clean test set shows how large that is.
 
-### (b2) Features that use the image classifier's output: rule NOT YET FIXED
+### (b2) Features that use the image classifier's output: rule R2 (approved)
 
 **Five of the 39 features come from the image classifier.** Pool C patients have at least one image the classifier
 trained on, so on pool C these five values are in-sample:
@@ -122,7 +125,7 @@ They come from the outline model (U-Net) masks, the aligner and the pixels (`ml_
 Vyshnavi's "change only" model includes `logit_change_per_year` and `emb_distance`, so it is not free of the
 classifier.
 
-**Proposed rule (to be approved, then fixed in `frozen.json` before training; no test lesion is used to choose it):**
+**Rule (approved 22 Dec 2026; fixed before training; no test lesion was used to choose it):**
 - **R2, two stages.**
   - **Stage 1:** a model on the 34 classifier-free features, trained and chosen on pool C exactly as in (d). No
     in-sample classifier value enters it.
@@ -130,15 +133,30 @@ classifier.
     logit score.
     - It is fitted only on clean patients, the calibration set. Its strength is fixed in advance at `C = 1.0` on
       standardised inputs, because tuning on 22 melanomas would fit noise.
+    - **Scaling and imputation are fitted inside each fold only.** In the cross-fitting, the standardisation of
+      stage 2's inputs is fitted on the 4 training folds, never on the held-out fold. In the final refit, it is
+      fitted on all calibration patients.
     - Cut-offs, conformal quantiles and the disagreement limit are fitted on **out-of-fold** stage-2 scores: 5
       patient-grouped folds inside the calibration set, melanoma patients spread evenly, seed 0.
     - The final stage 2 is refitted on all calibration patients.
-  - **Bootstrap copies:** each of the 5 stage-1 members goes through stage 2, giving 5 risks for the disagreement
-    check.
+  - **Bootstrap copies:** the 5 patient-bootstrap copies of stage 1 each go through the same fixed stage 2. The
+    disagreement check is measured on these 5 **final** scores, not on the stage-1 scores.
   - **Weakness:** stage 2 has 22 melanomas for 3 coefficients, and calibration is used twice (stage 2 and cut-offs),
     which the cross-fitting handles but at a cost in precision.
 
-**Alternatives:**
+**Reported beside the primary result, always and whatever the results:**
+- **Primary v3 result:** stage 2.
+- **Comparators, on the same test lesions:**
+  - stage 1 alone (no classifier input);
+  - `p_last` alone (single image);
+  - v2;
+  - Vyshnavi's model, on the 463 of her lesions in test.
+- **Main comparison:** the paired AUROC difference, stage 2 minus `p_last`, with a 95 % patient-bootstrap interval.
+  **If the interval includes zero, the report says that follow-up was not shown to add anything over the latest
+  image.**
+- **The primary model is not changed after the test results are seen.**
+
+**Alternatives that were considered:**
 - **R0: keep all 39 on pool C as they are.** Calibration on clean patients corrects the cut-offs but not a model
   that has learnt to trust an almost perfect in-sample probability. This is Vyshnavi's setup, and it gave her a
   0.0106 cut-off.
@@ -236,12 +254,19 @@ serving):
 - ECC refinement, rigid then affine.
 - Accepted at NCC ≥ 0.5.
 
+**Which image is a visit:** one image per lesion and acquisition day. When a day has several images, the one with
+the smallest ISIC ID is used. (v2's comparison run passes every image, as Vyshnavi's `evaluate_real.py` does.)
+
+**Decoding:** PIL's JPEG draft mode at (1500, 1500), as in her `extract.py`. The v3 adapter decodes the same way.
+
 **Per visit:**
 - **Image analysis:** the v2 image models (`app.longitudinal.vision.Vision`) with **one view**, as in her
   extraction, on the image downscaled to at most 1,500 px on its longest side.
 - **The website does the same for v3 features,** so training and serving match. v2's website-against-paper gap
   (94.9 % agreement) came from different view counts.
-- **The 8-view outline** is used only for the outline-confidence safety check, in (f).
+- **The 8-view analysis** is used only for the safety checks in (f): outline confidence, and the
+  unfamiliar-image distance (v2 measures that on the 8-view embedding). It runs on calibration and test visits and
+  in the website, never as a model input.
 
 **The 39 lesion features**, from her `lesion_features()` (`vyshnavi/real_followup/train.py`):
 
@@ -256,6 +281,8 @@ serving):
 Clinical data (age, sex, body site) is left out here and is WP2.
 
 ## (d) Model candidates and choice
+
+Under R2, everything in this section is **stage 1**, on the 34 classifier-free features. Stage 2 is fixed in (b2).
 
 All candidates are fitted with scikit-learn **1.5.2** (pinned; `D:\ml-venv`), with balanced class weights.
 
