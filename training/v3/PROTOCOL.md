@@ -1,8 +1,13 @@
 # Model v3: evaluation protocol (DRAFT, not approved)
 
-Status: **draft for approval, 22 Dec 2026.** Nothing has been trained. No image has been downloaded. Once approved,
-the open choices below are fixed in a committed `training/v3/frozen.json` **before** any test lesion is scored. Test
-lesions are scored once. Every result is reported, good or bad, with 95 % patient-bootstrap intervals.
+Status: **approved with changes on 22 Dec 2026, except one open rule.**
+- **Approved:** split T3; one view for features in training and serving; the disagreement check with patient-level
+  resampling; all 6,642 benign lesions of pool C; v2 run on every test lesion.
+- **Open:** the rule for features that use the image classifier's output, in (b2). It must be fixed before training.
+
+Nothing has been trained and no image has been downloaded. The choices are fixed in a committed
+`training/v3/frozen.json` **before** any test lesion is scored. Test lesions are scored once. Every result is
+reported, good or bad, with 95 % patient-bootstrap intervals.
 
 v3 is added beside v2 (`MODEL_VERSION=v3`). v2, its files, the `models-v2` release, `results/paper_v2_2026-12-13/`
 and `vyshnavi/` do not change.
@@ -95,6 +100,77 @@ cut-offs, taken from training cross-validation, came out at 0.0106. Fitting the 
 on clean patients corrects the calibration, but not any over-reliance. The comparison with the "change only" model
 on the clean test set shows how large that is.
 
+### (b2) Features that use the image classifier's output: rule NOT YET FIXED
+
+**Five of the 39 features come from the image classifier.** Pool C patients have at least one image the classifier
+trained on, so on pool C these five values are in-sample:
+
+| Feature | How it uses the classifier |
+|---|---|
+| `p_last`, `p_max`, `p_first` | The classifier's melanoma probability (directly) |
+| `logit_change_per_year` | Derived: logit of `p_last` minus logit of `p_first`, per year |
+| `emb_distance` | Derived: cosine distance between the classifier's embeddings at the first and last visit |
+
+**The other 34 features do not use the classifier:**
+- `months` and `n_visits`;
+- `log_area_frac_change`, `chg_pattern_max_step` and the six `chg_` alignment features;
+- the 12 `d_` and 12 `last_` measurements.
+
+They come from the outline model (U-Net) masks, the aligner and the pixels (`ml_service/app/longitudinal/features.py`,
+`describe`). The U-Net never saw a serial image.
+
+Vyshnavi's "change only" model includes `logit_change_per_year` and `emb_distance`, so it is not free of the
+classifier.
+
+**Proposed rule (to be approved, then fixed in `frozen.json` before training; no test lesion is used to choose it):**
+- **R2, two stages.**
+  - **Stage 1:** a model on the 34 classifier-free features, trained and chosen on pool C exactly as in (d). No
+    in-sample classifier value enters it.
+  - **Stage 2:** an L2 logistic regression with a fixed input set: `logit(p_last)`, `logit(p_max)` and the stage-1
+    logit score.
+    - It is fitted only on clean patients, the calibration set. Its strength is fixed in advance at `C = 1.0` on
+      standardised inputs, because tuning on 22 melanomas would fit noise.
+    - Cut-offs, conformal quantiles and the disagreement limit are fitted on **out-of-fold** stage-2 scores: 5
+      patient-grouped folds inside the calibration set, melanoma patients spread evenly, seed 0.
+    - The final stage 2 is refitted on all calibration patients.
+  - **Bootstrap copies:** each of the 5 stage-1 members goes through stage 2, giving 5 risks for the disagreement
+    check.
+  - **Weakness:** stage 2 has 22 melanomas for 3 coefficients, and calibration is used twice (stage 2 and cut-offs),
+    which the cross-fitting handles but at a cost in precision.
+
+**Alternatives:**
+- **R0: keep all 39 on pool C as they are.** Calibration on clean patients corrects the cut-offs but not a model
+  that has learnt to trust an almost perfect in-sample probability. This is Vyshnavi's setup, and it gave her a
+  0.0106 cut-off.
+- **R1: drop the five features.** There is no leakage at all, but the single image, the strongest signal on clean
+  data (AUROC 0.893 in her test), is lost from v3. It is still reported as a comparator.
+- **R3: retrain the classifier without the serial patients.** This is clean, but it means many hours on a GPU
+  (Colab) and changes an image model that v2 shares. It is out of scope here.
+
+**Feature sets reported in (g) under R2:**
+
+| Set | Features |
+|---|---|
+| "single image" | `p_last` |
+| "classifier-free" | stage 1 alone, 34 features |
+| "change only" | the 22 change features without the classifier: the 24 of (c) minus `logit_change_per_year` and `emb_distance` |
+| "image + change" | stage 2, the v3 model |
+
+### (b3) Overlap with v2's sequence model
+
+**Pool A:** none of its images was in v2's sequence-model data (`training/sequence/paper_v2/split_grouped.csv`), so
+the v2 comparison on test is clean.
+
+**Pool B:** 127 images were in that data. They are 127 lesions, including 4 melanomas, from 31 patients:
+- 69 in its training split
+- 39 in its validation split
+- 19 in its calibration split
+
+**Pool C:** 7 images, none of them a melanoma.
+
+v3 does not use the sequence model, so this does not affect v3. These are ISIC 2020 images that the classifier had
+only in its validation or internal test fold. Count: `training/v3/count_pools.py`.
+
 ## (a) Split by patient
 
 **A cleaner test set than Vyshnavi's cannot be built from ISIC.** Her guard kept every clean serial melanoma, so all
@@ -144,6 +220,13 @@ would always include melanoma, and almost every lesion would end with no categor
 | Calibration (cut-offs, conformal sets, disagreement limit) | B + one third of A | 397 | 3,117 | 22 |
 | Test (scored once) | two thirds of A | 138 | 1,883 | 20 |
 
+**What the test set is made of:**
+- **All 20 test melanomas are among Vyshnavi's 634 and were scored before,** by her model and by v2. They come from
+  16 patients.
+- **The 1,420 new test lesions are all benign.** They add only to specificity, never to sensitivity.
+- **Reporting:** results are reported on all 1,883 test lesions. Specificity, the category table and the share given
+  a category are also reported separately on the 1,420 new lesions and on the 463 seen before.
+
 ## (c) Inputs
 
 **Vyshnavi's lesion-centred aligner, unchanged** (`vyshnavi/real_followup/align.py`, copied into the ml-service for
@@ -168,10 +251,7 @@ serving):
 | Change (24) | `logit_change_per_year`; `emb_distance` (cosine distance of the classifier embedding, first to last); `months`; `n_visits`; `log_area_frac_change` (zoom-confounded, kept so the model can learn to ignore it); `chg_pattern_max_step` (largest pattern change between consecutive visits); first to last after alignment: `chg_pattern_change`, `chg_outline_iou`, `chg_new_area_frac`, `chg_lost_area_frac`, `chg_align_ncc`, `chg_align_ok`; last minus first: `d_asymmetry`, `d_compactness`, `d_radial_cv`, `d_solidity`, `d_colour_heterogeneity`, `d_n_colours`, `d_dark_frac`, `d_blue_gray_frac`, `d_dE_skin`, `d_L_std`, `d_glcm_contrast`, `d_lbp_entropy` |
 | Last visit (12) | `last_` + the same 12 measurements |
 
-**Feature sets compared:**
-- "single image": `p_last` alone, used directly as the score.
-- "change only": the 24 change features.
-- "image + change": all 39, the v3 candidate.
+**Feature sets compared:** they depend on the rule for the five classifier features, which is open; see (b2).
 
 Clinical data (age, sex, body site) is left out here and is WP2.
 
@@ -197,8 +277,13 @@ All candidates are fitted with scikit-learn **1.5.2** (pinned; `D:\ml-venv`), wi
   accepts `alpha`: 1.5.2 here raises `TypeError`, and the newest, 1.9.1, takes `C` (and `l1_ratio`) only.
 - Her README and comments call the model "L2 logistic regression" and never define `alpha`. Her only other `alpha` is
   the ridge penalty in `vyshnavi/melanotrack_addons/treatment.py` (`fit_ridge`, which adds `alpha · I` to `XᵀX`).
-- So she most likely meant an L2 penalty strength. But the committed line cannot have produced her logistic results
-  (`cv: "image + change / logistic": 0.966`), so the code that ran is not the code in the repository.
+- So she most likely meant an L2 penalty strength.
+- **Her committed `train.py` cannot run as written**: building the logistic model raises `TypeError`. Her logistic
+  results (`cv: "single image / logistic": 0.981`, `"change only / logistic": 0.887`,
+  `"image + change / logistic": 0.966` in `vyshnavi/results/real_model_isic_2026-12-21/results.json`) therefore
+  **cannot be reproduced from the repository**. The code that produced them is not the committed code.
+- Her gradient boosting results are not affected by this line. The script fails before reaching them, though, unless
+  the logistic entry is changed.
 - v3 does not reuse her value. `C` is chosen from the grid above by cross-validation. Her file stays as it is.
 
 ## (e) Referral rule
@@ -244,8 +329,10 @@ advance:
     the reason is `registration_uncertain`.
   - The 0.5 is her fixed constant (`MIN_NCC`). It is not tuned here.
   - `chg_align_ncc` stays a model input.
-- **Model disagreement:** the mutual information between the 5 members, computed as in v2 (`decision.gate`). The
-  limit is the 95th percentile on calibration lesions.
+- **Model disagreement:** the mutual information between the 5 members, computed as in v2 (`decision.gate`).
+  - The members are refitted on 5 resamples of pool C **by patient**: whole patients are drawn with replacement.
+  - The limit is the 95th percentile on calibration lesions.
+  - The number of test lesions this check stops is reported, alone and together with the other checks.
 - **Ambiguous conformal set:** as in (e).
 - **One visit:** baseline only, as now.
 
@@ -270,10 +357,10 @@ since she applied none.
 - by visit count (2, 3, 4, 5+).
 
 **Comparisons on the same lesions:**
-- **v2:** its stored results from `vyshnavi/results/real_followup_isic_2026-12-20/lesions.csv` for the 463 of
-  Vyshnavi's lesions in test (not re-run).
-- **Vyshnavi's model:** `vyshnavi/results/real_model_isic_2026-12-21/test_scores.csv` for the same 463.
-- **Running v2 on the other 1,420 test lesions** is optional, about 2 h extra.
+- **v2: run on all 1,883 test lesions** (approved), through the same code as Vyshnavi's `evaluate_real.py` (the
+  installed v2, every check on). Her stored v2 results for the 463 are used to check that the run reproduces them.
+- **Vyshnavi's model:** `vyshnavi/results/real_model_isic_2026-12-21/test_scores.csv` for the 463 of her lesions in
+  test.
 
 **Subgroups:** each result is repeated for Vyshnavi's 463 and for the 1,420 new lesions, and also by source (UQ,
 ViDIR, MSK, MEL-SELF) as counts.
@@ -302,12 +389,10 @@ ViDIR, MSK, MEL-SELF) as counts.
 | 8-view outline check, calibration and test only (3.6 s per visit measured) | about 17,500 visits | about 3.8 h |
 | Cross-validation grids and the 5 final members | — | under 30 min |
 | Calibration, freeze, test scoring once, bootstrap | — | minutes |
-| Optional: v2 on the 1,420 new test lesions | — | about 2 h |
+| v2 on all 1,883 test lesions (approved) | — | about 2.5 h |
 
-**Total:** about 7-9 h of computing plus the download, so overnight.
-
-**Optional saving:** sample 3,000 of pool C's 6,642 benign lesions (seed 0). That would save about 15 GB and
-1 h.
+**Total:** about 9-11 h of computing plus the download, so overnight. All 6,642 benign lesions of pool C are used
+(approved).
 
 ## Order of work after approval
 

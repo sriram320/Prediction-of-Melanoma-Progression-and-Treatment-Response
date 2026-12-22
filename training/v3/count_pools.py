@@ -30,3 +30,18 @@ a = L[L.pool.str.startswith("A")]
 for k, name in ((0, "A, one third (calibration)"), (1, "A, two thirds (test)")):
     x = a[a.half == k]; xt = x[x.her_test]
     print(name, "all lesions:", summ(x).to_dict(), "| of which her 634:", summ(xt).to_dict())
+
+# (c) images used by v2's (and v0.1.0's) sequence model, against pools A and B
+sg = pd.read_csv("training/sequence/paper_v2/split_grouped.csv")
+print("v2 sequence split file: rows", len(sg), "sources", sg.source.value_counts().to_dict(), "| with a split_v2:", int(sg.split_v2.notna().sum()))
+seq_ids = set(sg[sg.split_v2.notna()].image_id)
+img_pool = d[["isic_id", "lesion_id"]].assign(pool=d.lesion_id.map(L.pool))
+for p in sorted(img_pool.pool.unique()):
+    x = img_pool[img_pool.pool == p]
+    print(f"  {p}: images in v2's sequence data {int(x.isic_id.isin(seq_ids).sum())}; any split-file row {int(x.isic_id.isin(set(sg.image_id)).sum())}")
+seqsplit = dict(zip(sg.image_id, sg.split_v2))
+for p in sorted(img_pool.pool.unique()):
+    x = img_pool[(img_pool.pool == p) & img_pool.isic_id.isin(seq_ids)]
+    if len(x):
+        les = L.loc[x.lesion_id.unique()]
+        print(f"  {p}: by v2 sequence split {x.isic_id.map(seqsplit).value_counts().to_dict()}; lesions {len(les)}, melanomas {int((les.lab == 1).sum())}, patients {les.patient.nunique()}")
