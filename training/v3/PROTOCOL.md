@@ -1,6 +1,6 @@
 # Model v3: evaluation protocol (approved 22 Dec 2026)
 
-Status: **approved on 22 Dec 2026**, with:
+Status: **approved on 22 Dec 2026**, amended on 23 Dec 2026 (section f, disagreement measure), with:
 - split T3;
 - one view for features in training and serving;
 - the disagreement check with patient-level resampling;
@@ -365,6 +365,34 @@ advance:
 
 **Reporting without the checks:** results are also reported with the checks off, to compare with Vyshnavi's numbers,
 since she applied none.
+
+### Amendment of 23 Dec 2026: disagreement measure
+
+**When:** after a dry run on training and calibration lesions, in which calibration labels were seen, and **before any
+test lesion was read**. The dry run used one setting per model family and was not frozen.
+
+**Problem:** with the measure above (mutual information between the 5 final scores, limit at the 95th percentile of
+calibration lesions passing the image, outline and alignment checks), the limit fell below almost every melanoma. In
+the dry run it stopped 110 of the 2,186 lesions reaching it, but 15 of the 16 melanomas among them. Benign lesions sit
+near a risk of 0, where the members cannot disagree much in absolute terms. Fitting the conformal sets and cut-offs
+on lesions passing every check would have left 1 melanoma, too few for a melanoma quantile (at least 9 needed).
+
+**Amended rule, fixed before training:**
+- **Relative measure:** mutual information divided by the entropy of the mean of the 5 final scores, the share of
+  the total uncertainty that comes from the members disagreeing. Limit: 95th percentile on the same lesions. No
+  other variant is tried.
+- **Decision, made automatically in the full run:**
+  - If the relative measure stops **8 or fewer** of the calibration melanomas reaching the check (16 in the dry run),
+    it is used. The conformal sets and cut-offs are fitted on lesions that also pass it, as in (e).
+  - Otherwise the original measure is kept, and the conformal sets and cut-offs are fitted on lesions passing the
+    image, outline and alignment checks, before the disagreement check ("option 1").
+- **Reported in the test results:** how many test lesions, and how many test melanomas, the original measure would
+  have stopped, beside the counts for the measure used.
+- Code: `training/v3/train.py` (step 4) and `ml_service/app/longitudinal/tabular.py` (`relative_disagreement`).
+
+**Correction to the dry-run report:** the first table counted the 237 benign lesions stopped by disagreement over all
+3,079 benign calibration lesions, including 142 that had already failed an earlier check. Among the 2,186 lesions
+reaching the check, the original measure stopped 110: 15 melanomas and 95 benign.
 
 ## (g) Metrics, all on the test set, scored once
 
