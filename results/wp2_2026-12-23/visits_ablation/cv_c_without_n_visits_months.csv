@@ -1,0 +1,44 @@
+family,setting,cv_auroc
+logistic,"{""C"": 0.001}",0.7689807808716708
+logistic,"{""C"": 0.003}",0.7852842514124294
+logistic,"{""C"": 0.01}",0.7886173325262309
+logistic,"{""C"": 0.03}",0.7837028349475382
+logistic,"{""C"": 0.1}",0.7727602905569008
+logistic,"{""C"": 0.3}",0.7599185330912025
+logistic,"{""C"": 1}",0.7407738095238093
+boosting,"{""max_depth"": 2, ""learning_rate"": 0.03, ""max_iter"": 100, ""l2_regularization"": 0}",0.8059813861985473
+boosting,"{""max_depth"": 2, ""learning_rate"": 0.03, ""max_iter"": 100, ""l2_regularization"": 1}",0.8064996973365618
+boosting,"{""max_depth"": 2, ""learning_rate"": 0.03, ""max_iter"": 300, ""l2_regularization"": 0}",0.7895448698547215
+boosting,"{""max_depth"": 2, ""learning_rate"": 0.03, ""max_iter"": 300, ""l2_regularization"": 1}",0.7921912832929783
+boosting,"{""max_depth"": 2, ""learning_rate"": 0.1, ""max_iter"": 100, ""l2_regularization"": 0}",0.7934006759483455
+boosting,"{""max_depth"": 2, ""learning_rate"": 0.1, ""max_iter"": 100, ""l2_regularization"": 1}",0.792647800645682
+boosting,"{""max_depth"": 2, ""learning_rate"": 0.1, ""max_iter"": 300, ""l2_regularization"": 0}",0.7744867332526231
+boosting,"{""max_depth"": 2, ""learning_rate"": 0.1, ""max_iter"": 300, ""l2_regularization"": 1}",0.7952645782889428
+boosting,"{""max_depth"": 3, ""learning_rate"": 0.03, ""max_iter"": 100, ""l2_regularization"": 0}",0.7985604570217917
+boosting,"{""max_depth"": 3, ""learning_rate"": 0.03, ""max_iter"": 100, ""l2_regularization"": 1}",0.8023166364003228
+boosting,"{""max_depth"": 3, ""learning_rate"": 0.03, ""max_iter"": 300, ""l2_regularization"": 0}",0.7837129237288135
+boosting,"{""max_depth"": 3, ""learning_rate"": 0.03, ""max_iter"": 300, ""l2_regularization"": 1}",0.7913349979822436
+boosting,"{""max_depth"": 3, ""learning_rate"": 0.1, ""max_iter"": 100, ""l2_regularization"": 0}",0.7876387207425344
+boosting,"{""max_depth"": 3, ""learning_rate"": 0.1, ""max_iter"": 100, ""l2_regularization"": 1}",0.7916414447134786
+boosting,"{""max_depth"": 3, ""learning_rate"": 0.1, ""max_iter"": 300, ""l2_regularization"": 0}",0.7774162631154157
+boosting,"{""max_depth"": 3, ""learning_rate"": 0.1, ""max_iter"": 300, ""l2_regularization"": 1}",0.7950262308313157
+boosting,"{""max_depth"": 4, ""learning_rate"": 0.03, ""max_iter"": 100, ""l2_regularization"": 0}",0.7762024566182406
+boosting,"{""max_depth"": 4, ""learning_rate"": 0.03, ""max_iter"": 100, ""l2_regularization"": 1}",0.7766854570217919
+boosting,"{""max_depth"": 4, ""learning_rate"": 0.03, ""max_iter"": 300, ""l2_regularization"": 0}",0.7779951069410815
+boosting,"{""max_depth"": 4, ""learning_rate"": 0.03, ""max_iter"": 300, ""l2_regularization"": 1}",0.7810217413236481
+boosting,"{""max_depth"": 4, ""learning_rate"": 0.1, ""max_iter"": 100, ""l2_regularization"": 0}",0.7766217715899919
+boosting,"{""max_depth"": 4, ""learning_rate"": 0.1, ""max_iter"": 100, ""l2_regularization"": 1}",0.7711259079903149
+boosting,"{""max_depth"": 4, ""learning_rate"": 0.1, ""max_iter"": 300, ""l2_regularization"": 0}",0.7752459140435836
+boosting,"{""max_depth"": 4, ""learning_rate"": 0.1, ""max_iter"": 300, ""l2_regularization"": 1}",0.7689795197740112
+forest,"{""max_depth"": 4, ""min_samples_leaf"": 5, ""max_features"": ""sqrt""}",0.8109816384180791
+forest,"{""max_depth"": 4, ""min_samples_leaf"": 5, ""max_features"": 0.3}",0.8113864507667473
+forest,"{""max_depth"": 4, ""min_samples_leaf"": 20, ""max_features"": ""sqrt""}",0.8119665556900726
+forest,"{""max_depth"": 4, ""min_samples_leaf"": 20, ""max_features"": 0.3}",0.8114053672316385
+forest,"{""max_depth"": 6, ""min_samples_leaf"": 5, ""max_features"": ""sqrt""}",0.8209190879741727
+forest,"{""max_depth"": 6, ""min_samples_leaf"": 5, ""max_features"": 0.3}",0.8079890536723164
+forest,"{""max_depth"": 6, ""min_samples_leaf"": 20, ""max_features"": ""sqrt""}",0.8207274011299436
+forest,"{""max_depth"": 6, ""min_samples_leaf"": 20, ""max_features"": 0.3}",0.8076977401129942
+forest,"{""max_depth"": null, ""min_samples_leaf"": 5, ""max_features"": ""sqrt""}",0.8147334039548023
+forest,"{""max_depth"": null, ""min_samples_leaf"": 5, ""max_features"": 0.3}",0.7865289548022599
+forest,"{""max_depth"": null, ""min_samples_leaf"": 20, ""max_features"": ""sqrt""}",0.8159137913640032
+forest,"{""max_depth"": null, ""min_samples_leaf"": 20, ""max_features"": 0.3}",0.802717665456013

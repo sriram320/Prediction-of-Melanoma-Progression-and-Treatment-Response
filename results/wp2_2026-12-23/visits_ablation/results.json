@@ -1,0 +1,138 @@
+{
+ "protocol": "training/wp2/PROTOCOL_visits.md",
+ "sets": {
+  "a_as_is": {
+   "features": 34,
+   "chosen": {
+    "family": "forest",
+    "setting": {
+     "max_depth": 6,
+     "min_samples_leaf": 20,
+     "max_features": 0.3
+    }
+   },
+   "chosen_pooled_auroc": 0.8802991323648103,
+   "chosen_auroc_MSK": 0.759406713505074,
+   "chosen_auroc_ViDIR": 0.657035755478662,
+   "fixed_pooled_auroc": 0.8802991323648103,
+   "fixed_auroc_MSK": 0.759406713505074,
+   "fixed_auroc_ViDIR": 0.657035755478662
+  },
+  "b_without_n_visits": {
+   "features": 33,
+   "chosen": {
+    "family": "forest",
+    "setting": {
+     "max_depth": null,
+     "min_samples_leaf": 20,
+     "max_features": "sqrt"
+    }
+   },
+   "chosen_pooled_auroc": 0.8276558716707022,
+   "chosen_auroc_MSK": 0.731824095758522,
+   "chosen_auroc_ViDIR": 0.6236735870818916,
+   "fixed_pooled_auroc": 0.8184612086359967,
+   "fixed_auroc_MSK": 0.7416341399947957,
+   "fixed_auroc_ViDIR": 0.6244232987312572,
+   "chosen_minus_a_pooled": {
+    "difference": -0.05264326069410815,
+    "ci": [
+     -0.0803140377032272,
+     -0.027176690844359513
+    ],
+    "above_zero": false
+   },
+   "chosen_minus_a_MSK": {
+    "difference": -0.027582617746552168,
+    "ci": [
+     -0.06325159263423956,
+     0.009685151028604448
+    ],
+    "above_zero": false
+   },
+   "fixed_minus_a_pooled": {
+    "difference": -0.06183792372881358,
+    "ci": [
+     -0.08498058577131454,
+     -0.04167771111965744
+    ],
+    "above_zero": false
+   },
+   "fixed_minus_a_MSK": {
+    "difference": -0.017772573510278427,
+    "ci": [
+     -0.04018066188682301,
+     0.003274679189857782
+    ],
+    "above_zero": false
+   }
+  },
+  "c_without_n_visits_months": {
+   "features": 32,
+   "chosen": {
+    "family": "forest",
+    "setting": {
+     "max_depth": 6,
+     "min_samples_leaf": 5,
+     "max_features": "sqrt"
+    }
+   },
+   "chosen_pooled_auroc": 0.8209190879741727,
+   "chosen_auroc_MSK": 0.7454072339318242,
+   "chosen_auroc_ViDIR": 0.660928489042676,
+   "fixed_pooled_auroc": 0.8076977401129944,
+   "fixed_auroc_MSK": 0.736351808482956,
+   "fixed_auroc_ViDIR": 0.6132929642445214,
+   "chosen_minus_a_pooled": {
+    "difference": -0.05938004439063763,
+    "ci": [
+     -0.08312671445036701,
+     -0.0369127214534122
+    ],
+    "above_zero": false
+   },
+   "chosen_minus_a_MSK": {
+    "difference": -0.013999479573250059,
+    "ci": [
+     -0.03648039107749128,
+     0.006796334010522212
+    ],
+    "above_zero": false
+   },
+   "fixed_minus_a_pooled": {
+    "difference": -0.07260139225181601,
+    "ci": [
+     -0.09972352401010323,
+     -0.046852651411672164
+    ],
+    "above_zero": false
+   },
+   "fixed_minus_a_MSK": {
+    "difference": -0.023054905022118155,
+    "ci": [
+     -0.04841147424581893,
+     -0.000866098175381227
+    ],
+    "above_zero": false
+   }
+  }
+ },
+ "reproduction_of_v3_cv": {
+  "settings": 43,
+  "max_abs_difference": 0.0
+ },
+ "counts": {
+  "MSK": {
+   "lesions": 457,
+   "melanomas": 30
+  },
+  "UQ": {
+   "lesions": 4738,
+   "melanomas": 2
+  },
+  "ViDIR": {
+   "lesions": 1453,
+   "melanomas": 8
+  }
+ }
+}
