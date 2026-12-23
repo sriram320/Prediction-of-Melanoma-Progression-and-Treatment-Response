@@ -92,9 +92,17 @@ source. Checks, all on pool C with the same folds:
    - UQ has 2 melanomas, so it gets counts only, and its AUROC is not interpreted.
 6. **Site by source table:** the table above, in full.
 
-**Reading rule, fixed now.** Suppose clinical data "helps" by the rule in section 3, but the within-MSK Δ has an
-interval including zero, or the clinical-alone AUROC is close to the source-alone AUROC. Then the report says the gain
-may come from source rather than from the patient. It does not withdraw the decision.
+**Reading rule, fixed now.**
+
+- **"Seen within MSK" (amendment of 23 Dec 2026, made before any WP2 model was fitted):** the paired AUROC
+  difference within MSK is above zero. It is computed as in section 3, restricted to MSK lesions: the mean over the 3
+  repeats of (`FEAT41` − `FEAT34`) AUROC on the MSK lesions' out-of-fold scores. Its 95 % interval comes from 2,000
+  resamples of the 196 MSK patients (seed 0) and is always reported next to it.
+- **"Close" (fixed now, so the rule has no judgement left in it):** the clinical-alone CV AUROC (logistic) is at least
+  the source-alone CV AUROC minus 0.05.
+- **The rule:** suppose clinical data "helps" by the rule in section 3, but it is not seen within MSK, or the
+  clinical-alone AUROC is close to the source-alone AUROC. Then the report says the gain may come from source rather
+  than from the patient. It does not withdraw the decision.
 
 ## 5. SHAP for the chosen stage 1 model
 
@@ -103,6 +111,11 @@ may come from source rather than from the patient. It does not withdraw the deci
     read-only. The explanation is the mean of the 5 members' SHAP values, which is the SHAP of the mean.
   - If it helps: the chosen `FEAT41` model refitted as 5 patient-bootstrap members on pool C, seeds 0-4, exactly as
     v3. This is for explanation only; it is not frozen into v3.
+- **Node weights:** path-dependent TreeSHAP needs each node's training weight, which the frozen JSON files do not
+  store. The 5 members are refitted in memory with the v3 recipe (same rows, same patient-bootstrap seeds 0-4, same
+  setting and fit seeds). The refit is used only if its JSON export is **identical** to the frozen file; otherwise the
+  run stops. Node weights are scikit-learn's `weighted_n_node_samples`, as the shap library uses. Nothing is written
+  over the frozen files.
 - **Method:** exact path-dependent TreeSHAP (Lundberg et al., 2018, "Consistent individualized feature attribution
   for tree ensembles") on the exported JSON trees.
   - It is written in numpy in `training/wp2/treeshap.py`, so **no new package is installed**.
