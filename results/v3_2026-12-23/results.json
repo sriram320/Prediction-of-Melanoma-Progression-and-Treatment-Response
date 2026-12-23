@@ -1,0 +1,406 @@
+{
+ "model": "v3 (frozen 2026-12-23T19:02:13, protocol commit 8544777)",
+ "scored_at": "2026-12-23 19:35:01",
+ "parity_test_rows": 4.551914400963142e-15,
+ "change_only_comparator": {
+  "family": "boosting",
+  "setting": {
+   "max_depth": 2,
+   "learning_rate": 0.03,
+   "max_iter": 100,
+   "l2_regularization": 1
+  },
+  "cv_auroc": 0.8664913740920097
+ },
+ "bootstrap": "2000 patient resamples, seed 0, 2.5 and 97.5 percentiles",
+ "test_set": {
+  "lesions": 1883,
+  "melanomas": 20,
+  "patients": 138,
+  "scored": 1880,
+  "scored_melanomas": 20,
+  "not_scored_referred": 3,
+  "vyshnavi_lesions": 463,
+  "new_lesions": 1420,
+  "new_lesions_melanomas": 0
+ },
+ "ranking": {
+  "v3 (stage 2)": {
+   "lesions": 1880,
+   "melanomas": 20,
+   "prevalence": 0.010638297872340425,
+   "auroc": 0.8975,
+   "auroc_ci": [
+    0.7811215560072268,
+    0.9773226227909604
+   ],
+   "auprc": 0.3541854941818715,
+   "auprc_ci": [
+    0.06519560739716589,
+    0.6049081044202632
+   ]
+  },
+  "stage 1 alone (no classifier input)": {
+   "lesions": 1880,
+   "melanomas": 20,
+   "prevalence": 0.010638297872340425,
+   "auroc": 0.8699731182795699,
+   "auroc_ci": [
+    0.7550818357936275,
+    0.9412931457979746
+   ],
+   "auprc": 0.2085720913537193,
+   "auprc_ci": [
+    0.04344065867242577,
+    0.4091146467933676
+   ]
+  },
+  "single image (p_last)": {
+   "lesions": 1880,
+   "melanomas": 20,
+   "prevalence": 0.010638297872340425,
+   "auroc": 0.8720967741935484,
+   "auroc_ci": [
+    0.7279193554096552,
+    0.9635073473851156
+   ],
+   "auprc": 0.1979489685575561,
+   "auprc_ci": [
+    0.047091253964742334,
+    0.39536673502079456
+   ]
+  },
+  "change only": {
+   "lesions": 1880,
+   "melanomas": 20,
+   "prevalence": 0.010638297872340425,
+   "auroc": 0.8546236559139785,
+   "auroc_ci": [
+    0.7472809423074668,
+    0.923031155774816
+   ],
+   "auprc": 0.09240896441896947,
+   "auprc_ci": [
+    0.024041582288400844,
+    0.24836501118919982
+   ]
+  }
+ },
+ "v3_minus_single_image": {
+  "difference": 0.0254032258064516,
+  "ci": [
+   -0.01096175957146785,
+   0.06636673951418097
+  ],
+  "includes_zero": true,
+  "statement": "Follow-up was not shown to add anything over the latest image."
+ },
+ "v3_minus_change_only": {
+  "difference": 0.04287634408602148,
+  "ci": [
+   -0.06099707762843612,
+   0.1599719400096758
+  ],
+  "includes_zero": true
+ },
+ "v3_minus_stage1": {
+  "difference": 0.027526881720430052,
+  "ci": [
+   -0.05983259094833797,
+   0.1087438013355923
+  ],
+  "includes_zero": true
+ },
+ "outcomes_all_checks": {
+  "all_lesions": {
+   "melanoma": {
+    "specialist": 9,
+    "shortened": 0,
+    "routine": 3,
+    "no category": 8
+   },
+   "benign": {
+    "specialist": 31,
+    "shortened": 2,
+    "routine": 1128,
+    "no category": 702
+   }
+  },
+  "share_given_category": 0.6229421136484333,
+  "melanomas_given_category": 12
+ },
+ "reasons": {
+  "ambiguous_prediction": {
+   "lesions": 103,
+   "melanomas": 2,
+   "only_reason": 39
+  },
+  "low_image_quality": {
+   "lesions": 175,
+   "melanomas": 3,
+   "only_reason": 45
+  },
+  "model_disagreement": {
+   "lesions": 91,
+   "melanomas": 3,
+   "only_reason": 68
+  },
+  "no_lesion_found": {
+   "lesions": 34,
+   "melanomas": 1,
+   "only_reason": 0
+  },
+  "out_of_distribution": {
+   "lesions": 10,
+   "melanomas": 0,
+   "only_reason": 4
+  },
+  "outline_low_confidence": {
+   "lesions": 485,
+   "melanomas": 1,
+   "only_reason": 227
+  },
+  "registration_uncertain": {
+   "lesions": 216,
+   "melanomas": 2,
+   "only_reason": 27
+  }
+ },
+ "at_cutoffs_lesions_given_a_category": {
+  "t1": {
+   "cutoff": 0.010047599022116155,
+   "sensitivity": 0.75,
+   "melanomas_at_or_above": 9,
+   "melanomas": 12,
+   "specificity": 0.9715762273901809,
+   "benign_below": 1128,
+   "benign": 1161
+  },
+  "t2": {
+   "cutoff": 0.010673530653802828,
+   "sensitivity": 0.75,
+   "melanomas_at_or_above": 9,
+   "melanomas": 12,
+   "specificity": 0.9732988802756245,
+   "benign_below": 1130,
+   "benign": 1161
+  }
+ },
+ "disagreement": {
+  "measure_used": "relative",
+  "reaching_check": 1280,
+  "melanomas_reaching": 16,
+  "used_measure": {
+   "stopped": 68,
+   "melanomas": 3
+  },
+  "original_measure_would_stop": {
+   "stopped": 36,
+   "melanomas": 11
+  },
+  "stopped_alone": 68
+ },
+ "outcomes_checks_off": {
+  "scored_lesions": {
+   "melanoma": {
+    "specialist": 15,
+    "shortened": 0,
+    "routine": 5,
+    "no category": 0
+   },
+   "benign": {
+    "specialist": 156,
+    "shortened": 7,
+    "routine": 1697,
+    "no category": 0
+   }
+  },
+  "t1": {
+   "cutoff": 0.010047599022116155,
+   "sensitivity": 0.75,
+   "melanomas_at_or_above": 15,
+   "melanomas": 20,
+   "specificity": 0.9123655913978495,
+   "benign_below": 1697,
+   "benign": 1860
+  },
+  "t2": {
+   "cutoff": 0.010673530653802828,
+   "sensitivity": 0.75,
+   "melanomas_at_or_above": 15,
+   "melanomas": 20,
+   "specificity": 0.9161290322580645,
+   "benign_below": 1704,
+   "benign": 1860
+  }
+ },
+ "conformal_coverage": {
+  "target": 0.9,
+  "lesions": 1212,
+  "marginal": 0.9381188118811881,
+  "per_outcome": {
+   "benign": {
+    "n": 1199,
+    "coverage": 0.9407839866555463
+   },
+   "melanoma": {
+    "n": 13,
+    "coverage": 0.6923076923076923
+   }
+  },
+  "by_visits": {
+   "2": {
+    "n": 410,
+    "coverage": 0.8853658536585366
+   },
+   "3": {
+    "n": 294,
+    "coverage": 0.9183673469387755
+   },
+   "4": {
+    "n": 232,
+    "coverage": 0.9956896551724138
+   },
+   "5+": {
+    "n": 276,
+    "coverage": 0.9891304347826086
+   }
+  },
+  "single_outcome_share": 0.9678217821782178
+ },
+ "subgroups": {
+  "Vyshnavi's 463 (scored before)": {
+   "lesions": 463,
+   "melanomas": 20,
+   "outcomes": {
+    "melanoma": {
+     "specialist": 9,
+     "shortened": 0,
+     "routine": 3,
+     "no category": 8
+    },
+    "benign": {
+     "specialist": 4,
+     "shortened": 0,
+     "routine": 261,
+     "no category": 178
+    }
+   },
+   "share_given_category": 0.5982721382289417,
+   "specificity_t1_given_category": 0.9849056603773585,
+   "specificity_t1_checks_off": 0.8871331828442438,
+   "ranking_v3": {
+    "lesions": 463,
+    "melanomas": 20,
+    "prevalence": 0.04319654427645788,
+    "auroc": 0.8860045146726863,
+    "auroc_ci": [
+     0.7622081056466302,
+     0.9695481358062702
+    ],
+    "auprc": 0.5490810306502272,
+    "auprc_ci": [
+     0.20386022820714164,
+     0.7821717996170907
+    ]
+   }
+  },
+  "new 1,420 (all benign)": {
+   "lesions": 1420,
+   "melanomas": 0,
+   "outcomes": {
+    "melanoma": {
+     "specialist": 0,
+     "shortened": 0,
+     "routine": 0,
+     "no category": 0
+    },
+    "benign": {
+     "specialist": 27,
+     "shortened": 2,
+     "routine": 867,
+     "no category": 524
+    }
+   },
+   "share_given_category": 0.6309859154929578,
+   "specificity_t1_given_category": 0.9676339285714286,
+   "specificity_t1_checks_off": 0.9202540578687368
+  }
+ },
+ "by_source": {
+  "MEL-SELF": {
+   "lesions": 181,
+   "melanomas": 3,
+   "specialist": 1,
+   "shortened": 0,
+   "routine": 0,
+   "no category": 180
+  },
+  "MSK": {
+   "lesions": 41,
+   "melanomas": 11,
+   "specialist": 13,
+   "shortened": 0,
+   "routine": 18,
+   "no category": 10
+  },
+  "UQ": {
+   "lesions": 1415,
+   "melanomas": 3,
+   "specialist": 3,
+   "shortened": 0,
+   "routine": 946,
+   "no category": 466
+  },
+  "ViDIR": {
+   "lesions": 246,
+   "melanomas": 3,
+   "specialist": 23,
+   "shortened": 2,
+   "routine": 167,
+   "no category": 54
+  }
+ },
+ "vyshnavi_model_same_lesions": {
+  "lesions": 463,
+  "melanomas": 20,
+  "vyshnavi": {
+   "lesions": 463,
+   "melanomas": 20,
+   "prevalence": 0.04319654427645788,
+   "auroc": 0.8760722347629797,
+   "auroc_ci": [
+    0.745795703824897,
+    0.9603998065677781
+   ],
+   "auprc": 0.5519428610793,
+   "auprc_ci": [
+    0.2429117547020003,
+    0.7733339638229779
+   ]
+  },
+  "v3": {
+   "lesions": 463,
+   "melanomas": 20,
+   "prevalence": 0.04319654427645788,
+   "auroc": 0.8860045146726863,
+   "auroc_ci": [
+    0.7622081056466302,
+    0.9695481358062702
+   ],
+   "auprc": 0.5490810306502272,
+   "auprc_ci": [
+    0.20386022820714164,
+    0.7821717996170907
+   ]
+  },
+  "v3_minus_vyshnavi": {
+   "difference": 0.009932279909706576,
+   "ci": [
+    -0.06264604350593121,
+    0.07279851750454347
+   ],
+   "includes_zero": true
+  }
+ }
+}
