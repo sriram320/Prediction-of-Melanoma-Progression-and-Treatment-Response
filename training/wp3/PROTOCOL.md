@@ -11,6 +11,10 @@ or the website changes.
   - `https://isic-archive.s3.amazonaws.com/challenges/2024/ISIC_2024_Training_Input.zip` (1.24 GB);
   - `ISIC_2024_Training_GroundTruth.csv`;
   - `ISIC_2024_Training_Supplement.csv` (metadata).
+- **Amendment, 23 Dec 2026, before any model was fitted:** the supplement holds only the diagnosis columns. The
+  3D-TBP measurements, patient ID, age, sex and body site are in `metadata.csv` inside the image zip, which also holds
+  `LICENSE.txt` and `ATTRIBUTION.txt`. The run reads `metadata.csv` from the zip, adds the supplement's columns by
+  `isic_id`, and copies both text files into the results.
 - **Storage:** `training/data/wp3/`, git-ignored. The images are read from the zip and not extracted.
 - **Licence and attribution:** recorded per image from the metadata (`attribution`, `copyright_license`, as CC-BY-NC
   or CC-BY), and summarised in the results. Citation: International Skin Imaging Collaboration, *SLICE-3D 2024

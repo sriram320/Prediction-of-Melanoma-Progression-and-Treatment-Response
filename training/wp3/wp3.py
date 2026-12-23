@@ -84,7 +84,14 @@ def load(log):
     for f in FILES:
         fetch(f"{BASE}/{f}", DATA / f, log)
     gt = pd.read_csv(DATA / FILES[0])
-    meta = pd.read_csv(DATA / FILES[1], low_memory=False)
+    sup = pd.read_csv(DATA / FILES[1], low_memory=False)
+    with zipfile.ZipFile(DATA / FILES[2]) as z:
+        inner = {Path(n).name: n for n in z.namelist()}
+        meta = pd.read_csv(z.open(inner["metadata.csv"]), low_memory=False)
+        texts = {k: z.read(inner[k]).decode("utf-8", errors="replace") for k in ("LICENSE.txt", "ATTRIBUTION.txt") if k in inner}
+    (OUT / "slice3d_LICENSE.txt").write_text(texts.get("LICENSE.txt", ""), encoding="utf-8")
+    (OUT / "slice3d_ATTRIBUTION.txt").write_text(texts.get("ATTRIBUTION.txt", ""), encoding="utf-8")
+    meta = meta.merge(sup[["isic_id"] + [c for c in sup.columns if c not in meta.columns]], on="isic_id", how="left", validate="one_to_one")
     tcol = next(c for c in ("malignant", "target") if c in gt.columns)
     d = meta.merge(gt[["isic_id", tcol]].rename(columns={tcol: "y"}), on="isic_id", how="inner", validate="one_to_one")
     d["y"] = d.y.astype(int)
@@ -190,7 +197,9 @@ def main():
     (OUT / "figures").mkdir(exist_ok=True)
     res = dict(protocol="training/wp3/PROTOCOL.md")
     log.header("WP3 STEP 1: DOWNLOAD (official ISIC archive) AND SPLIT BY PATIENT")
+    OUT.mkdir(parents=True, exist_ok=True)
     d = split(load(log))
+    log(f"metadata columns: {', '.join(d.columns)}")
     res["data"] = dict(lesions=len(d), patients=int(d.patient_id.nunique()), malignant=int(d.y.sum()), melanoma=int(d.melanoma.sum()),
                        held_out=dict(patients=int(d[d.held_out].patient_id.nunique()), lesions=int(d.held_out.sum()), malignant=int(d[d.held_out].y.sum())),
                        training=dict(patients=int(d[~d.held_out].patient_id.nunique()), lesions=int((~d.held_out).sum()), malignant=int(d[~d.held_out].y.sum()),
