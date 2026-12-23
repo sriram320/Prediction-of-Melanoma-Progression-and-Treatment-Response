@@ -1,0 +1,481 @@
+{
+ "protocol": "training/wp2/PROTOCOL.md",
+ "features34": [
+  "months",
+  "n_visits",
+  "log_area_frac_change",
+  "chg_pattern_max_step",
+  "chg_pattern_change",
+  "chg_outline_iou",
+  "chg_new_area_frac",
+  "chg_lost_area_frac",
+  "chg_align_ncc",
+  "chg_align_ok",
+  "d_asymmetry",
+  "d_compactness",
+  "d_radial_cv",
+  "d_solidity",
+  "d_colour_heterogeneity",
+  "d_n_colours",
+  "d_dark_frac",
+  "d_blue_gray_frac",
+  "d_dE_skin",
+  "d_L_std",
+  "d_glcm_contrast",
+  "d_lbp_entropy",
+  "last_asymmetry",
+  "last_compactness",
+  "last_radial_cv",
+  "last_solidity",
+  "last_colour_heterogeneity",
+  "last_n_colours",
+  "last_dark_frac",
+  "last_blue_gray_frac",
+  "last_dE_skin",
+  "last_L_std",
+  "last_glcm_contrast",
+  "last_lbp_entropy"
+ ],
+ "clinical7": [
+  "age",
+  "sex_male",
+  "site_head_neck",
+  "site_upper_extremity",
+  "site_lower_extremity",
+  "site_trunk",
+  "site_missing"
+ ],
+ "data": {
+  "lesions": 6682,
+  "scored": 6648,
+  "melanomas": 40,
+  "patients": 599,
+  "melanoma_patients": 34,
+  "missing": {
+   "age": 0.00315884476534296,
+   "sex_male": 0.00315884476534296,
+   "site": 0.151323706377858
+  }
+ },
+ "reproduction_of_v3_cv": {
+  "settings": 43,
+  "max_abs_difference": 0.0
+ },
+ "chosen_FEAT34": {
+  "family": "forest",
+  "setting": {
+   "max_depth": 6,
+   "min_samples_leaf": 20,
+   "max_features": 0.3
+  },
+  "cv_auroc": 0.8802991323648103,
+  "best_per_family": {
+   "logistic": {
+    "setting": {
+     "C": 0.01
+    },
+    "cv_auroc": 0.8424939467312349
+   },
+   "boosting": {
+    "setting": {
+     "max_depth": 2,
+     "learning_rate": 0.03,
+     "max_iter": 100,
+     "l2_regularization": 1
+    },
+    "cv_auroc": 0.8740768765133172
+   },
+   "forest": {
+    "setting": {
+     "max_depth": 6,
+     "min_samples_leaf": 20,
+     "max_features": 0.3
+    },
+    "cv_auroc": 0.8802991323648103
+   }
+  }
+ },
+ "chosen_FEAT41": {
+  "family": "forest",
+  "setting": {
+   "max_depth": 6,
+   "min_samples_leaf": 5,
+   "max_features": 0.3
+  },
+  "cv_auroc": 0.8812998133575464,
+  "best_per_family": {
+   "logistic": {
+    "setting": {
+     "C": 0.01
+    },
+    "cv_auroc": 0.8688206214689265
+   },
+   "boosting": {
+    "setting": {
+     "max_depth": 2,
+     "learning_rate": 0.03,
+     "max_iter": 100,
+     "l2_regularization": 0
+    },
+    "cv_auroc": 0.8689700615415658
+   },
+   "forest": {
+    "setting": {
+     "max_depth": 6,
+     "min_samples_leaf": 5,
+     "max_features": 0.3
+    },
+    "cv_auroc": 0.8812998133575464
+   }
+  }
+ },
+ "primary": {
+  "difference": 0.0010006809927360545,
+  "ci": [
+   -0.014944349876349667,
+   0.014724337106585042
+  ],
+  "above_zero": false,
+  "rule": "clinical data helps only if the lower end of the 95 % interval is above zero",
+  "decision": "clinical data was not shown to improve stage 1"
+ },
+ "sensitivity_fixed_v3_setting": {
+  "difference": -0.001372074253430185,
+  "ci": [
+   -0.01777795005081175,
+   0.013114092424829131
+  ],
+  "above_zero": false,
+  "setting": {
+   "max_depth": 6,
+   "min_samples_leaf": 20,
+   "max_features": 0.3
+  }
+ },
+ "shortcuts": {
+  "source_alone": {
+   "auroc": 0.887981108757062,
+   "ci": [
+    0.8236506736972514,
+    0.9404891925906026
+   ]
+  },
+  "clinical_alone_logistic": {
+   "auroc": 0.6841896186440678,
+   "ci": [
+    0.5722362629005688,
+    0.7889255502433874
+   ]
+  },
+  "clinical_alone_forest_v3_setting": {
+   "auroc": 0.6530102401129944,
+   "ci": [
+    0.5493614124129604,
+    0.7612280043003631
+   ]
+  },
+  "clinical_to_source": {
+   "accuracy": 0.8169374247894104,
+   "majority_baseline": 0.7126955475330926,
+   "one_vs_rest_auroc": {
+    "MSK": 0.6195856647511074,
+    "UQ": 0.7937468552868383,
+    "ViDIR": 0.8917039320591892
+   }
+  },
+  "change_features_to_source": {
+   "accuracy": 0.9150621740874448,
+   "majority_baseline": 0.7126955475330926,
+   "one_vs_rest_auroc": {
+    "MSK": 0.9151422248785647,
+    "UQ": 0.9768100840038985,
+    "ViDIR": 0.9867356178547985
+   }
+  },
+  "by_source": {
+   "MSK": {
+    "lesions": 457,
+    "melanomas": 30,
+    "melanoma_patients": 26,
+    "patients": 195,
+    "auroc_FEAT34": 0.759406713505074,
+    "auroc_FEAT41": 0.7886156648451731,
+    "paired_difference": {
+     "difference": 0.029208951340098894,
+     "ci": [
+      -0.00111231863191971,
+      0.05903542058819604
+     ],
+     "above_zero": false
+    }
+   },
+   "UQ": {
+    "lesions": 4738,
+    "melanomas": 2,
+    "melanoma_patients": 2,
+    "patients": 214
+   },
+   "ViDIR": {
+    "lesions": 1453,
+    "melanomas": 8,
+    "melanoma_patients": 6,
+    "patients": 190,
+    "auroc_FEAT34": 0.657035755478662,
+    "auroc_FEAT41": 0.6875720876585928
+   }
+  },
+  "site_by_source": {
+   "MSK": {
+    "Head and neck": 49,
+    "Lower extremity": 97,
+    "Trunk": 241,
+    "Upper extremity": 51,
+    "missing": 19
+   },
+   "UQ": {
+    "Head and neck": 371,
+    "Lower extremity": 1115,
+    "Trunk": 2260,
+    "Upper extremity": 841,
+    "missing": 151
+   },
+   "ViDIR": {
+    "Head and neck": 22,
+    "Lower extremity": 417,
+    "Trunk": 0,
+    "Upper extremity": 178,
+    "missing": 836
+   }
+  },
+  "reading_rule": {
+   "seen_within_msk": true,
+   "clinical_alone_close_to_source_alone": false,
+   "gain_may_come_from_source": false
+  }
+ },
+ "shap": {
+  "model": "frozen v3 stage 1 (5 members, read-only)",
+  "family": "forest",
+  "setting": {
+   "max_depth": 6,
+   "min_samples_leaf": 20,
+   "max_features": 0.3
+  },
+  "scale": "probability",
+  "lesions": 3101,
+  "melanomas": 22,
+  "base_value": 0.4967609418691047,
+  "local_accuracy_max_error": 4.440892098500626e-16,
+  "brute_force_max_error": 1.1102230246251565e-16,
+  "mean_abs_shap": {
+   "n_visits": 0.094617,
+   "chg_pattern_change": 0.050004,
+   "chg_align_ncc": 0.045661,
+   "d_L_std": 0.03999,
+   "last_asymmetry": 0.034751,
+   "last_lbp_entropy": 0.030825,
+   "d_lbp_entropy": 0.029696,
+   "chg_pattern_max_step": 0.020057,
+   "last_dark_frac": 0.019961,
+   "d_dark_frac": 0.016584,
+   "last_glcm_contrast": 0.0147,
+   "last_solidity": 0.013512,
+   "chg_outline_iou": 0.012999,
+   "last_L_std": 0.01237,
+   "last_dE_skin": 0.009292,
+   "chg_lost_area_frac": 0.009025,
+   "d_glcm_contrast": 0.007472,
+   "d_asymmetry": 0.006954,
+   "d_colour_heterogeneity": 0.006539,
+   "last_colour_heterogeneity": 0.006294,
+   "last_radial_cv": 0.006104,
+   "d_radial_cv": 0.006,
+   "months": 0.005682,
+   "chg_new_area_frac": 0.005126,
+   "d_solidity": 0.004963,
+   "d_dE_skin": 0.004949,
+   "log_area_frac_change": 0.004379,
+   "d_n_colours": 0.004285,
+   "last_compactness": 0.004099,
+   "d_compactness": 0.004082,
+   "last_n_colours": 0.000543,
+   "chg_align_ok": 4.6e-05,
+   "d_blue_gray_frac": 0.0,
+   "last_blue_gray_frac": 0.0
+  },
+  "examples": {
+   "highest_scored_melanoma": {
+    "lesion_id": "IL_7149631",
+    "label": 1,
+    "stage1_score": 0.7128713889887349,
+    "top10": [
+     {
+      "feature": "n_visits",
+      "value": 2.0,
+      "shap": 0.0640093306547961
+     },
+     {
+      "feature": "chg_pattern_change",
+      "value": 17.734140396118164,
+      "shap": 0.06310876360254161
+     },
+     {
+      "feature": "last_lbp_entropy",
+      "value": 3.2763098633694447,
+      "shap": 0.05063232693839289
+     },
+     {
+      "feature": "d_L_std",
+      "value": 2.7267242295304994,
+      "shap": 0.04927232649563653
+     },
+     {
+      "feature": "last_asymmetry",
+      "value": 0.11241454319453077,
+      "shap": 0.031379953682973916
+     },
+     {
+      "feature": "chg_pattern_max_step",
+      "value": 17.734140396118164,
+      "shap": 0.028922064243903544
+     },
+     {
+      "feature": "last_dE_skin",
+      "value": 24.613987647107383,
+      "shap": -0.02749379032464814
+     },
+     {
+      "feature": "d_dark_frac",
+      "value": 0.0,
+      "shap": -0.025525282022185493
+     },
+     {
+      "feature": "chg_align_ncc",
+      "value": 0.7106558680534363,
+      "shap": 0.024910510164196563
+     },
+     {
+      "feature": "last_dark_frac",
+      "value": 0.0,
+      "shap": -0.02302289086489306
+     }
+    ]
+   },
+   "lowest_scored_melanoma": {
+    "lesion_id": "IL_0116707",
+    "label": 1,
+    "stage1_score": 0.02949598443142303,
+    "top10": [
+     {
+      "feature": "n_visits",
+      "value": 5.0,
+      "shap": -0.24756621234204873
+     },
+     {
+      "feature": "d_lbp_entropy",
+      "value": -0.04122642637547225,
+      "shap": -0.06698471694898576
+     },
+     {
+      "feature": "last_lbp_entropy",
+      "value": 3.212994368532869,
+      "shap": -0.05368544758748439
+     },
+     {
+      "feature": "d_colour_heterogeneity",
+      "value": 4.056423394043099,
+      "shap": -0.025400540724110642
+     },
+     {
+      "feature": "d_dark_frac",
+      "value": 0.026921926623070982,
+      "shap": -0.022088068749621794
+     },
+     {
+      "feature": "chg_pattern_change",
+      "value": 16.958858489990234,
+      "shap": 0.020013563413386715
+     },
+     {
+      "feature": "d_L_std",
+      "value": 2.606163799543518,
+      "shap": 0.018254419189424078
+     },
+     {
+      "feature": "last_dE_skin",
+      "value": 23.676494957859514,
+      "shap": -0.015153175321841541
+     },
+     {
+      "feature": "last_colour_heterogeneity",
+      "value": 14.339823314638489,
+      "shap": -0.012798785310460655
+     },
+     {
+      "feature": "d_radial_cv",
+      "value": -0.03903574966960549,
+      "shap": -0.011301919746078
+     }
+    ]
+   },
+   "highest_scored_benign": {
+    "lesion_id": "IL_6363122",
+    "label": 0,
+    "stage1_score": 0.6929249135614132,
+    "top10": [
+     {
+      "feature": "chg_pattern_change",
+      "value": 17.955175399780273,
+      "shap": 0.06537751234700653
+     },
+     {
+      "feature": "n_visits",
+      "value": 2.0,
+      "shap": 0.06255533031191052
+     },
+     {
+      "feature": "last_lbp_entropy",
+      "value": 3.275226490018852,
+      "shap": 0.04408819328917365
+     },
+     {
+      "feature": "chg_pattern_max_step",
+      "value": 17.955175399780273,
+      "shap": 0.029070971097375158
+     },
+     {
+      "feature": "last_asymmetry",
+      "value": 0.10232558139534884,
+      "shap": 0.028580557245075945
+     },
+     {
+      "feature": "d_L_std",
+      "value": 0.2710988934108922,
+      "shap": -0.022916010491867204
+     },
+     {
+      "feature": "d_dark_frac",
+      "value": 0.001535736304158244,
+      "shap": -0.022124163771326266
+     },
+     {
+      "feature": "d_lbp_entropy",
+      "value": 0.011254951569031668,
+      "shap": 0.02028926019002781
+     },
+     {
+      "feature": "chg_align_ncc",
+      "value": 0.3158623278141022,
+      "shap": 0.01782789300068338
+     },
+     {
+      "feature": "log_area_frac_change",
+      "value": -0.3428947802725821,
+      "shap": -0.009681694422542894
+     }
+    ]
+   }
+  }
+ },
+ "run_seconds": 540
+}
