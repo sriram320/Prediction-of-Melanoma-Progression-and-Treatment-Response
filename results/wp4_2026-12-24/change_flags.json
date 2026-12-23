@@ -1,0 +1,14 @@
+{
+ "thresholds": {
+  "enlargement": 0.241388849905948,
+  "asymmetric_growth": 0.04260715822729646,
+  "border_irregularity": 0.07453998505979852,
+  "new_colour": 1.0,
+  "blue_grey_area": 0.0,
+  "darkening": 0.03561625740365245
+ },
+ "quantile": 0.95,
+ "source": "v3 pool C benign lesions, lesion-centred measurements (training/wp4/PROTOCOL.md)",
+ "fitted": "2026-12-23T19:21:35+00:00",
+ "note": "Not installed in any model folder. Enlargement = diameter relative to the picture, confounded by zoom."
+}
