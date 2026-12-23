@@ -1,0 +1,234 @@
+{
+ "protocol": "training/wp3/PROTOCOL.md",
+ "data": {
+  "lesions": 401059,
+  "patients": 1042,
+  "malignant": 393,
+  "melanoma": 157,
+  "held_out": {
+   "patients": 207,
+   "lesions": 88516,
+   "malignant": 79
+  },
+  "training": {
+   "patients": 835,
+   "lesions": 312543,
+   "malignant": 314,
+   "melanoma": 133
+  },
+  "licences": {
+   "CC-BY": 188812,
+   "CC-BY-NC": 183582,
+   "CC-0": 28665
+  },
+  "attributions": {
+   "Memorial Sloan Kettering Cancer Center": 129068,
+   "Department of Dermatology, Hospital Cl\u00ednic de Barcelona": 105724,
+   "University Hospital of Basel": 65218,
+   "Frazer Institute, The University of Queensland, Dermatology Research Centre": 51768,
+   "ACEMID MIA": 28665,
+   "ViDIR Group, Department of Dermatology, Medical University of Vienna": 12640,
+   "Department of Dermatology, University of Athens, Andreas Syggros Hospital of Skin and Venereal Diseases, Alexander Stratigos, Konstantinos Liopyris": 7976
+  }
+ },
+ "model_A_columns": [
+  "tbp_lv_A",
+  "tbp_lv_Aext",
+  "tbp_lv_B",
+  "tbp_lv_Bext",
+  "tbp_lv_C",
+  "tbp_lv_Cext",
+  "tbp_lv_H",
+  "tbp_lv_Hext",
+  "tbp_lv_L",
+  "tbp_lv_Lext",
+  "tbp_lv_areaMM2",
+  "tbp_lv_area_perim_ratio",
+  "tbp_lv_color_std_mean",
+  "tbp_lv_deltaA",
+  "tbp_lv_deltaB",
+  "tbp_lv_deltaL",
+  "tbp_lv_deltaLB",
+  "tbp_lv_deltaLBnorm",
+  "tbp_lv_eccentricity",
+  "tbp_lv_minorAxisMM",
+  "tbp_lv_norm_border",
+  "tbp_lv_norm_color",
+  "tbp_lv_perimeterMM",
+  "tbp_lv_radial_color_std_max",
+  "tbp_lv_stdL",
+  "tbp_lv_stdLExt",
+  "tbp_lv_symm_2axis",
+  "tbp_lv_symm_2axis_angle",
+  "tbp_lv_x",
+  "tbp_lv_y",
+  "tbp_lv_z",
+  "clin_size_long_diam_mm",
+  "age",
+  "sex_male",
+  "site_anterior_torso",
+  "site_head_neck",
+  "site_lower_extremity",
+  "site_posterior_torso",
+  "site_upper_extremity",
+  "site_missing",
+  "tile_xp"
+ ],
+ "model_A": {
+  "family": "boosting",
+  "setting": {
+   "max_depth": 3,
+   "max_iter": 200
+  },
+  "auroc": 0.932541030792094,
+  "pauc80": 0.14734365820383388,
+  "auprc": 0.05816390509483753,
+  "melanoma_vs_benign_auroc": 0.9125774683835898
+ },
+ "model_A_by_site": {
+  "anterior torso": {
+   "lesions": 67097,
+   "malignant": 69,
+   "auroc": 0.9190463773305207
+  },
+  "head/neck": {
+   "lesions": 9310,
+   "malignant": 63,
+   "auroc": 0.8911787778447235
+  },
+  "lower extremity": {
+   "lesions": 80808,
+   "malignant": 54,
+   "auroc": 0.9318829751811399
+  },
+  "missing": {
+   "lesions": 5346,
+   "malignant": 0,
+   "auroc": null
+  },
+  "posterior torso": {
+   "lesions": 94587,
+   "malignant": 82,
+   "auroc": 0.9290974409664736
+  },
+  "upper extremity": {
+   "lesions": 55395,
+   "malignant": 46,
+   "auroc": 0.9232596794883376
+  }
+ },
+ "shortcut": {
+  "source_alone_auroc": 0.5810986599681154,
+  "model_A_by_source": {
+   "ACEMID MIA": {
+    "lesions": 22968,
+    "malignant": 27,
+    "auroc": 0.8810668913977401
+   },
+   "Department of Dermatology, Hospital Cl\u00ednic de Barcelona": {
+    "lesions": 78289,
+    "malignant": 61,
+    "auroc": 0.9503318169587511
+   },
+   "Department of Dermatology, University of Athens, Andreas Syggros Hospital of Skin and Venereal Diseases, Alexander Stratigos, Konstantinos Liopyris": {
+    "lesions": 7402,
+    "malignant": 6,
+    "auroc": 0.8419190553452317
+   },
+   "Frazer Institute, The University of Queensland, Dermatology Research Centre": {
+    "lesions": 40346,
+    "malignant": 56,
+    "auroc": 0.9356367230436479
+   },
+   "Memorial Sloan Kettering Cancer Center": {
+    "lesions": 98792,
+    "malignant": 144,
+    "auroc": 0.9420884243865957
+   },
+   "University Hospital of Basel": {
+    "lesions": 55232,
+    "malignant": 13,
+    "auroc": 0.8670691665494179
+   },
+   "ViDIR Group, Department of Dermatology, Medical University of Vienna": {
+    "lesions": 9514,
+    "malignant": 7,
+    "auroc": 0.9561976889209455
+   }
+  }
+ },
+ "model_B": {
+  "subset": {
+   "lesions": 30314,
+   "malignant": 314,
+   "classifier_errors": 0
+  },
+  "auroc_A": 0.9342141188959661,
+  "auroc_B": 0.9336035031847134,
+  "pauc80_A": 0.14888299363057328,
+  "pauc80_B": 0.14751456475583868,
+  "difference_B_minus_A": {
+   "difference": -0.0006106157112526489,
+   "ci": [
+    -0.0029997034134398803,
+    0.0016094175623105294
+   ]
+  },
+  "classifier_alone_auroc": 0.5046957537154989,
+  "ood_median": 11.295576095581055,
+  "ood_share_above_v2_limit": 0.007818169822524246
+ },
+ "shap": {
+  "family": "boosting",
+  "scale": "log-odds",
+  "lesions": 5314,
+  "malignant": 314,
+  "base_value": -2.7721516023041475,
+  "local_accuracy_max_error": 3.2862601528904634e-14,
+  "brute_force_max_error": 2.0816681711721685e-17,
+  "mean_abs_shap": {
+   "tbp_lv_H": 0.425966,
+   "tbp_lv_y": 0.336128,
+   "tbp_lv_deltaB": 0.317832,
+   "age": 0.25913,
+   "tbp_lv_minorAxisMM": 0.25174,
+   "clin_size_long_diam_mm": 0.238497,
+   "tbp_lv_stdLExt": 0.194343,
+   "tbp_lv_z": 0.181607,
+   "tbp_lv_deltaA": 0.167171,
+   "tbp_lv_x": 0.158426,
+   "tbp_lv_radial_color_std_max": 0.153106,
+   "tbp_lv_perimeterMM": 0.133422,
+   "sex_male": 0.121718,
+   "tbp_lv_norm_color": 0.093856,
+   "tbp_lv_B": 0.088292,
+   "tbp_lv_eccentricity": 0.073042,
+   "tbp_lv_Aext": 0.071275,
+   "tbp_lv_L": 0.06874,
+   "tbp_lv_Lext": 0.062934,
+   "tbp_lv_Hext": 0.059013,
+   "tbp_lv_deltaLB": 0.040536,
+   "tbp_lv_areaMM2": 0.040496,
+   "tbp_lv_Bext": 0.035059,
+   "site_head_neck": 0.03072,
+   "tbp_lv_norm_border": 0.029025,
+   "tbp_lv_symm_2axis": 0.025931,
+   "tbp_lv_deltaLBnorm": 0.02488,
+   "tbp_lv_Cext": 0.021463,
+   "tbp_lv_color_std_mean": 0.019701,
+   "tbp_lv_C": 0.016334,
+   "tbp_lv_area_perim_ratio": 0.015954,
+   "tbp_lv_stdL": 0.014491,
+   "site_missing": 0.013883,
+   "tbp_lv_deltaL": 0.013753,
+   "tbp_lv_symm_2axis_angle": 0.0127,
+   "site_upper_extremity": 0.004918,
+   "tile_xp": 0.004307,
+   "tbp_lv_A": 0.002834,
+   "site_anterior_torso": 0.000409,
+   "site_lower_extremity": 0.0,
+   "site_posterior_torso": 0.0
+  },
+  "checks_passed": true
+ }
+}
