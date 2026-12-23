@@ -98,11 +98,40 @@ def run(cmd, cwd):
     return p.wait(), tail
 
 
+NOW = dict(step="starting", i=0, t_step=time.time(), t_run=time.time())
+
+
+def hms(sec):
+    sec = int(sec)
+    return f"{sec // 3600}:{sec % 3600 // 60:02d}:{sec % 60:02d}"
+
+
+def heartbeat():
+    import ctypes
+    import threading
+
+    def loop():
+        while True:
+            t = time.time()
+            title = f"MelanoTrack overnight: step {NOW['i']}/{len(STEPS)} {NOW['step']} | {hms(t - NOW['t_step'])} (total {hms(t - NOW['t_run'])})"
+            try:
+                ctypes.windll.kernel32.SetConsoleTitleW(title + " - do not close")
+            except Exception:  # noqa: BLE001
+                pass
+            if int(t - NOW["t_run"]) % 60 < 5:
+                log(f"OVERNIGHT: step {NOW['i']}/{len(STEPS)} {NOW['step']} | step elapsed {hms(t - NOW['t_step'])} | "
+                    f"total elapsed {hms(t - NOW['t_run'])} | free on D: {free() / GB:.1f} GB")
+            time.sleep(5)
+    threading.Thread(target=loop, daemon=True).start()
+
+
 def main():
     state = load_state()
     free0 = free()
+    heartbeat()
     header(f"OVERNIGHT RUN: {len(STEPS)} steps | free on D: {free0 / GB:.1f} GB | log {LOGF}")
-    for name, branch, cwd, cmd, results, need in STEPS:
+    for i, (name, branch, cwd, cmd, results, need) in enumerate(STEPS, 1):
+        NOW.update(step=name, i=i, t_step=time.time())
         if state.get(name, {}).get("status") == "done":
             log(f"{name}: already done ({state[name].get('note', '')}); skipped")
             continue
