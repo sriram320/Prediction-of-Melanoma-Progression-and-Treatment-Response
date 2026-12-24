@@ -37,6 +37,20 @@ Development or test half by the parity of md5 of `wp5:<unit>`, where the unit is
 patient, or the MILK10k lesion (MILK10k has no patient ID, so one patient can be in both halves). **The test half is not
 scored now.** The script refuses to process test rows.
 
+## Amendment 1 (24 Dec 2026): a sample instead of the whole development half
+Made because of run time. It was made **after** a trial run (45 SCIN, 8 accept images) and after 24 items of the full run
+had been saved, in which every SCIN image seen had got past the check. No threshold or check changed, and the sample
+is drawn by seed, not by results.
+- **Sample, development half only, seed 0 (`numpy.random.default_rng(0)`), one image per case:** 500 SCIN cases (one of
+  the case's images, drawn with the same generator), 250 ISIC serial lesions and 250 MILK10k lesions.
+- **Saved results** for sampled images are reused unchanged.
+- **Test A (two different photos) is dropped**, because it needs two images per case. **Test B (near-copy, upper
+  bound) is kept** for every sampled SCIN image that passes the unfamiliar check.
+- **Full-path check:** on 10 sampled images per set, chosen among those not reused.
+- **Intervals:** cluster bootstrap as before; where a count is 0 or all, the Wilson score interval is given instead,
+  because a bootstrap gives a zero-width interval there.
+- Numerical libraries are limited to one thread per process.
+
 ## Running it, as the website does
 For each image, in the website's own environment (`backend/.venv`): the backend's upload cleaning (`prepare_scan`:
 re-saved, EXIF removed), the ml-service's decoding, then the v2 adapter's analysis and per-image checks. On 30 images the

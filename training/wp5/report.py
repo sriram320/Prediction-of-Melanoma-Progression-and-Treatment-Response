@@ -26,19 +26,27 @@ def boot_ci(values: np.ndarray, units: np.ndarray):
     return [float(v) for v in np.quantile(means, [0.025, 0.975])]
 
 
+def wilson(k: int, n: int, z: float = 1.959964):
+    p, d = k / n, 1 + z * z / n
+    mid, half = (p + z * z / (2 * n)) / d, z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
+    return [float(max(mid - half, 0.0)), float(min(mid + half, 1.0))]
+
+
 def share(mask, units) -> dict:
     mask = np.asarray(mask, bool)
-    return dict(count=int(mask.sum()), of=int(len(mask)), share=float(mask.mean()), ci=boot_ci(mask, np.asarray(units)))
+    k, n = int(mask.sum()), int(len(mask))
+    ci = wilson(k, n) if k in (0, n) else boot_ci(mask, np.asarray(units))
+    return dict(count=k, of=n, share=float(mask.mean()), ci=ci, interval="Wilson" if k in (0, n) else "cluster bootstrap")
 
 
 def main():
-    name = "results_try.jsonl" if "--try" in sys.argv else "results.jsonl"
-    man = pd.read_csv(WORK / "manifest.csv", dtype=str)
+    name = "results_sample.jsonl"
+    man = pd.read_csv(WORK / "sample.csv", dtype=str)
     man["key"] = man.set + "|" + man["name"] + "|" + man.case
     lines = [json.loads(x) for x in (WORK / name).read_text(encoding="utf-8").splitlines()]
     img = pd.DataFrame([i for ln in lines for i in ln["images"]]).merge(man, on="key", validate="one_to_one")
     assert set(img.half) == {"dev"}, "a test-half image is in the results"
-    pairs = {ln["key"].split("|", 1)[1]: ln["A"] for ln in lines if "A" in ln}
+    assert len(img) == len(man) and not img.key.duplicated().any(), f"sample not complete: {len(img)} of {len(man)}"
     errors = img[img.get("upload_error", pd.Series(index=img.index, dtype=str)).notna()]
     img = img.drop(errors.index).reset_index(drop=True)
     tau = float(np.load(REPO / "ml_service" / "models" / "melanotrack-longitudinal" / "v2" / "classifier_ood.npz")["tau_ood"])
@@ -61,18 +69,6 @@ def main():
         res["distance"][f"auroc_scin_vs_{s}"] = float((r[:n1].sum() - n1 * (n1 + 1) / 2) / (n1 * n0))
     res["scin_by_shot"] = {str(k): share(~g.unfamiliar.astype(bool), g.unit.to_numpy()) for k, g in sc.groupby("shot")}
 
-    # A: two different photos of one case, out of every development case with two or more images
-    cases = man[(man.set == "scin") & (man.half == "dev")].groupby("case").filter(lambda g: len(g) >= 2)
-    units = cases.groupby("case").unit.first()
-    A = {"cases": int(len(units)), "both_passed_unfamiliar": len(pairs)}
-    got = units.index.map(lambda c: pairs.get(c, {}).get("category"))
-    A["any_category"] = share([g is not None and g == g for g in got], units.to_numpy())
-    A["by_category"] = {c: int((got == c).sum()) for c in CATS}
-    reasons = {}
-    for p in pairs.values():
-        for r in p.get("reasons") or []:
-            reasons[r] = reasons.get(r, 0) + 1
-    A["reasons_among_pairs_run"] = reasons
     # B: near-copy upper bound, out of every development SCIN image
     b = sc.B if "B" in sc else pd.Series([None] * len(sc), index=sc.index)
     cat = b.map(lambda x: x.get("category") if isinstance(x, dict) else None)
@@ -83,31 +79,30 @@ def main():
         for r in x.get("reasons") or []:
             reasons[r] = reasons.get(r, 0) + 1
     B["reasons_among_images_run"] = reasons
-    res["category_A_two_photos"], res["category_B_near_copy"] = A, B
+    res["category_B_near_copy"] = B
     checks = img[img.get("clinical_label_rejected", pd.Series(index=img.index, dtype=object)).notna()]
     res["full_path_check"] = dict(images=int(len(checks)), clinical_label_rejected=int(checks.clinical_label_rejected.astype(bool).sum()))
 
-    out = OUT if "--try" not in sys.argv else WORK / "try_report"
+    out = OUT
     out.mkdir(parents=True, exist_ok=True)
     (out / "results.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
     pc = lambda x: f"{x['share']:.1%} ({x['ci'][0]:.1%}-{x['ci'][1]:.1%}; {x['count']:,}/{x['of']:,})"  # noqa: E731
     names = dict(scin="SCIN phone photos (should reject)", serial="ISIC serial dermoscopy (should accept)", milk="MILK10k dermoscopy (should accept)")
     L = ["# WP5 results: v2's unfamiliar-image check on images it should and should not accept", "",
-         "Protocol: `training/wp5/PROTOCOL.md`. **Development half only**; the test half was not read. Images submitted as dermoscopic.",
-         f"Threshold tau_ood = {tau:.3f} (unchanged). Intervals: 95 %, cluster bootstrap.", "",
+         "Protocol: `training/wp5/PROTOCOL.md` with amendment 1. **A seed-0 sample of the development half**, one image per case; "
+         "the test half was not read. Images submitted as dermoscopic.",
+         f"Threshold tau_ood = {tau:.3f} (unchanged). Intervals: 95 %; cluster bootstrap, or Wilson where the count is 0 or all.", "",
          "| Set | Rejected as unfamiliar | Getting through | Blur/glare | Outline unsure | Passes every image check |",
          "|---|---|---|---|---|---|"]
     for s, v in res["sets"].items():
         L.append(f"| {names[s]} | {pc(v['unfamiliar_rejected'])} | {pc(v['passes_unfamiliar'])} | {pc(v['low_quality'])} | "
                  f"{pc(v['outline_unsure'])} | {pc(v['passes_every_check'])} |")
     L += ["", "## Would a SCIN photo get a category?", "",
-          f"- **A, two photos of one case:** {pc(A['any_category'])} of development cases with 2+ photos; "
-          f"{A['both_passed_unfamiliar']:,} had both photos pass the unfamiliar check. By category: "
-          + ", ".join(f"{c} {n}" for c, n in A["by_category"].items()) + ".",
-          f"- **B, photo plus a near-copy (upper bound):** {pc(B['any_category'])} of development SCIN images; "
+          f"- **B, photo plus a near-copy (upper bound):** {pc(B['any_category'])} of sampled SCIN images; "
           f"{B['passed_unfamiliar_and_run']:,} passed the unfamiliar check. By category: "
           + ", ".join(f"{c} {n}" for c, n in B["by_category"].items()) + ".",
-          "- Reason codes among the runs: A " + json.dumps(A["reasons_among_pairs_run"]) + "; B " + json.dumps(B["reasons_among_images_run"]) + ".",
+          "- Reason codes among the runs: " + json.dumps(B["reasons_among_images_run"]) + ".",
+          "- Two different photos of one case (test A) were not run: the sample has one image per case (amendment 1).",
           "- A single photo never gets a category (baseline only).", "",
           "## Distance (no threshold chosen from these)", "",
           "| Set | 5 % | 25 % | 50 % | 75 % | 95 % |", "|---|---|---|---|---|---|"]

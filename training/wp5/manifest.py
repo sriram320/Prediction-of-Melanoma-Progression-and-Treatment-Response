@@ -5,6 +5,7 @@ Run with D:\\ml-venv\\Scripts\\python.exe from the repository root. Writes train
 import hashlib
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 REPO = Path(__file__).resolve().parents[2]
@@ -81,11 +82,28 @@ def milk() -> pd.DataFrame:
                              name=d.isic_id, shot="", unit=d.lesion_id))
 
 
+def sample(d: pd.DataFrame) -> pd.DataFrame:
+    """Amendment 1: development half, seed 0, one image per case: 500 SCIN, 250 serial, 250 MILK10k."""
+    rng = np.random.default_rng(0)
+    dev = d[d.half == "dev"]
+    s = dev[dev["set"] == "scin"].sort_values(["case", "index"])
+    cases = rng.choice(np.array(sorted(s.case.unique())), 500, replace=False)
+    groups = {c: g for c, g in s.groupby("case")}
+    picked = [groups[c].iloc[[rng.integers(len(groups[c]))]] for c in cases]
+    for name in ("serial", "milk"):
+        x = dev[dev["set"] == name].sort_values("name")
+        picked.append(x.iloc[np.sort(rng.choice(len(x), 250, replace=False))])
+    return pd.concat(picked, ignore_index=True)
+
+
 def main():
     d = pd.concat([scin(), serial(), milk()], ignore_index=True)
     d["half"] = [half(str(u)) for u in d.unit]
     WORK.mkdir(parents=True, exist_ok=True)
     d.to_csv(WORK / "manifest.csv", index=False)
+    sm = sample(d)
+    sm.to_csv(WORK / "sample.csv", index=False)
+    print("sample:", sm.groupby("set").size().to_dict())
     print(d.groupby(["set", "half"]).size().to_string())
 
 

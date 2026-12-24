@@ -24,7 +24,8 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 WORK = REPO / "training" / "data" / "wp5"
-os.environ.update(MODEL_ADAPTER="trained", MODEL_VERSION="v2", MODEL_DIR="", MODELS_ROOT=str(REPO / "ml_service" / "models"),
+os.environ.update(OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1", NUMEXPR_NUM_THREADS="1",
+                  MODEL_ADAPTER="trained", MODEL_VERSION="v2", MODEL_DIR="", MODELS_ROOT=str(REPO / "ml_service" / "models"),
                   MODEL_THREADS="1")
 START, TAU_SEG = date(2020, 1, 1), 0.85
 web, ZIPS = {}, {}
@@ -173,7 +174,6 @@ def run(jobs, out_path, procs, say):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--procs", type=int, default=4)
-    ap.add_argument("--limit", type=int, default=0)
     args = ap.parse_args()
     WORK.mkdir(parents=True, exist_ok=True)
     log = open(REPO / "training" / "data" / "logs" / f"wp5_{time.strftime('%Y%m%d_%H%M%S')}.log", "a", encoding="utf-8")
@@ -184,31 +184,31 @@ def main():
         log.write(line + "\n")
         log.flush()
 
-    with open(WORK / "manifest.csv", newline="", encoding="utf-8") as f:
-        rows = list(csv.DictReader(f))
-    dev = [r for r in rows if r["half"] == "dev"]
-    assert all(r["half"] == "dev" for r in dev)
-    # spread the 30 full-path checks over the three sets, in a fixed order
-    ordered = sorted(dev, key=lambda r: hashlib.md5(("wp5chk:" + r["name"]).encode()).hexdigest())
+    with open(WORK / "sample.csv", newline="", encoding="utf-8") as f:
+        sample = list(csv.DictReader(f))
+    assert all(r["half"] == "dev" for r in sample), "a test-half image is in the sample"
+    key = lambda r: f"{r['set']}|{r['name']}|{r['case']}"  # noqa: E731
+    out_path = WORK / "results_sample.jsonl"
+    saved = {}
+    if (WORK / "results.jsonl").exists():   # items finished before amendment 1
+        for line in (WORK / "results.jsonl").read_text(encoding="utf-8").splitlines():
+            saved.update({i["key"]: i for i in json.loads(line)["images"]})
+    have = set()
+    if out_path.exists():
+        have = {json.loads(x)["key"] for x in out_path.read_text(encoding="utf-8").splitlines() if x}
+    reuse = [r for r in sample if key(r) in saved and key(r) not in have]
+    with open(out_path, "a", encoding="utf-8") as f:
+        for r in reuse:
+            f.write(json.dumps(dict(key=key(r), images=[saved[key(r)]], reused=True)) + "\n")
+    ordered = sorted(sample, key=lambda r: hashlib.md5(("wp5chk:" + r["name"]).encode()).hexdigest())
     for s in ("scin", "serial", "milk"):
-        for r in [x for x in ordered if x["set"] == s][:10]:
+        for r in [x for x in ordered if x["set"] == s and key(x) not in saved][:10]:
             r["check_full"] = True
-    if args.limit:
-        keep = {r["case"] for r in [x for x in ordered if x["set"] == "scin"][: args.limit]}
-        ordered = ([x for x in ordered if x["set"] == "scin" and x["case"] in keep]
-                   + [x for x in ordered if x["set"] != "scin"][: args.limit // 2])
-    counts = ", ".join(s + " " + format(sum(r["set"] == s for r in ordered), ",") for s in ("scin", "serial", "milk"))
-    say(f"development half: {len(ordered):,} images ({counts}); the test half is not read")
-    jobs, cases = [], {}
-    for r in ordered:
-        if r["set"] == "scin":
-            cases.setdefault(r["case"], []).append(r)
-        else:
-            jobs.append(dict(key=f"{r['set']}|{r['name']}|{r['case']}", rows=[r]))
-    for case, rows in cases.items():
-        jobs.append(dict(key=f"scin|{case}", rows=sorted(rows, key=lambda x: int(x["index"]))))
-    jobs.sort(key=lambda j: hashlib.md5(j["key"].encode()).hexdigest())
-    out = WORK / ("results_try.jsonl" if args.limit else "results.jsonl")
+    jobs = [dict(key=key(r), rows=[r]) for r in ordered]
+    counts = ", ".join(s + " " + format(sum(r["set"] == s for r in sample), ",") for s in ("scin", "serial", "milk"))
+    say(f"sample of the development half: {len(sample):,} images ({counts}); {len(reuse)} saved results reused; "
+        "the test half is not read")
+    out = out_path
     run(jobs, out, args.procs, say)
     images = [i for line in out.read_text(encoding="utf-8").splitlines() for i in json.loads(line)["images"]]
     checks = [r for r in images if "clinical_label_rejected" in r]
