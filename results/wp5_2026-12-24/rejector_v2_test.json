@@ -1,0 +1,181 @@
+{
+ "frozen_sha256": "d5fbd64cfeb82b7763b73625f411bcd6c481e60718920dafb50d2f777fd92a4e",
+ "cutoff": 0.8463844376356625,
+ "auroc_photos_vs_dermoscopy": 0.9969756097560976,
+ "photos": {
+  "All": {
+   "rejected": {
+    "count": 610,
+    "of": 656,
+    "share": 0.9298780487804879,
+    "ci": [
+     0.9100609756097561,
+     0.9496951219512195
+    ],
+    "interval": "cluster bootstrap"
+   },
+   "got_through": 46,
+   "pass_every_other_check": {
+    "count": 16,
+    "of": 656,
+    "share": 0.024390243902439025,
+    "ci": [
+     0.013719512195121951,
+     0.036585365853658534
+    ],
+    "interval": "cluster bootstrap"
+   }
+  },
+  "Skin tone I-II": {
+   "rejected": {
+    "count": 190,
+    "of": 208,
+    "share": 0.9134615384615384,
+    "ci": [
+     0.875,
+     0.9519230769230769
+    ],
+    "interval": "cluster bootstrap"
+   },
+   "got_through": 18,
+   "pass_every_other_check": {
+    "count": 7,
+    "of": 208,
+    "share": 0.03365384615384615,
+    "ci": [
+     0.014423076923076924,
+     0.057692307692307696
+    ],
+    "interval": "cluster bootstrap"
+   }
+  },
+  "Skin tone III-IV": {
+   "rejected": {
+    "count": 225,
+    "of": 241,
+    "share": 0.9336099585062241,
+    "ci": [
+     0.9004149377593361,
+     0.9626556016597511
+    ],
+    "interval": "cluster bootstrap"
+   },
+   "got_through": 16,
+   "pass_every_other_check": {
+    "count": 5,
+    "of": 241,
+    "share": 0.02074688796680498,
+    "ci": [
+     0.004149377593360996,
+     0.04149377593360996
+    ],
+    "interval": "cluster bootstrap"
+   }
+  },
+  "Skin tone V-VI": {
+   "rejected": {
+    "count": 195,
+    "of": 207,
+    "share": 0.9420289855072463,
+    "ci": [
+     0.9082125603864735,
+     0.9710144927536232
+    ],
+    "interval": "cluster bootstrap"
+   },
+   "got_through": 12,
+   "pass_every_other_check": {
+    "count": 4,
+    "of": 207,
+    "share": 0.01932367149758454,
+    "ci": [
+     0.004830917874396135,
+     0.03864734299516908
+    ],
+    "interval": "cluster bootstrap"
+   }
+  },
+  "Benign": {
+   "rejected": {
+    "count": 446,
+    "of": 485,
+    "share": 0.9195876288659793,
+    "ci": [
+     0.8948453608247423,
+     0.9422680412371134
+    ],
+    "interval": "cluster bootstrap"
+   },
+   "got_through": 39,
+   "pass_every_other_check": {
+    "count": 14,
+    "of": 485,
+    "share": 0.0288659793814433,
+    "ci": [
+     0.01443298969072165,
+     0.04329896907216495
+    ],
+    "interval": "cluster bootstrap"
+   }
+  },
+  "Malignant": {
+   "rejected": {
+    "count": 164,
+    "of": 171,
+    "share": 0.9590643274853801,
+    "ci": [
+     0.9239766081871345,
+     0.9883040935672515
+    ],
+    "interval": "cluster bootstrap"
+   },
+   "got_through": 7,
+   "pass_every_other_check": {
+    "count": 2,
+    "of": 171,
+    "share": 0.011695906432748537,
+    "ci": [
+     0.0,
+     0.029239766081871343
+    ],
+    "interval": "cluster bootstrap"
+   }
+  }
+ },
+ "other_check_reasons": {
+  "low_image_quality": 5,
+  "segmentation_low_confidence": 29
+ },
+ "dermoscopy_rejected": {
+  "ISIC serial": {
+   "count": 0,
+   "of": 250,
+   "share": 0.0,
+   "ci": [
+    8.673617379884035e-19,
+    0.015133299730570739
+   ],
+   "interval": "Wilson"
+  },
+  "MILK10k": {
+   "count": 4,
+   "of": 250,
+   "share": 0.016,
+   "ci": [
+    0.004,
+    0.032
+   ],
+   "interval": "cluster bootstrap"
+  },
+  "All dermoscopy": {
+   "count": 4,
+   "of": 500,
+   "share": 0.008,
+   "ci": [
+    0.0018867924528301887,
+    0.016842105263157894
+   ],
+   "interval": "cluster bootstrap"
+  }
+ }
+}
