@@ -202,14 +202,24 @@ def summary(state, free0):
         L.append(f"- **WP4 flags** (calibration, any flag): benign {c['benign']['any_flag']['rate']:.1%}, "
                  f"melanoma {c['melanoma']['any_flag']['rate'] if c['melanoma']['any_flag']['rate'] is not None else float('nan'):.1%} "
                  f"({c['pairs']:,} pairs, {c['melanomas']} melanomas).")
+        for k in r["thresholds"]:
+            L.append(f"  - {k}: benign {c['benign'][k]['rate']:.1%} ({c['benign'][k]['fired']}/{c['benign'][k]['n']}), "
+                     f"melanoma {c['melanoma'][k]['fired']}/{c['melanoma'][k]['n']}")
     r = read(WT / "data" / "results" / "datasets_2026-12-24" / "results.json")
     if r:
         for k in ("MILK10k", "PAD_UFES_20", "SCIN"):
             if k in r:
                 v = r[k]
                 n = v.get("images") or v.get("images_downloaded") or v.get("images_on_disk")
-                L.append(f"- **{k}**: {n:,} images; overlap by ISIC ID {v.get('overlap_by_isic_id', 'n/a')}; "
-                         f"by file hash {v.get('overlap_by_md5_with_v3_serial_images', 'n/a')}.")
+                if "overlap_by_isic_id" in v:
+                    ids = "; ".join(f"{a} {b:,}" for a, b in v["overlap_by_isic_id"].items())
+                    ov = f"image IDs shared with ({ids}); byte-identical files shared with the v3 serial images: {v['overlap_by_md5_with_v3_serial_images']}"
+                else:
+                    o = v.get("overlap_check", {})
+                    ov = (f"byte-identical files shared with the v3 serial images: {o.get('matches_v3_serial_images', 'not checked')}, "
+                          f"with MILK10k: {o.get('matches_MILK10k', 'not checked')}, with PAD-UFES-20: {o.get('matches_PAD_UFES_20', 'not checked')}. "
+                          f"SCIN has no ISIC IDs, so ID overlap cannot be checked")
+                L.append(f"- **{k}**: {n:,} images; {ov}.")
     r = read(MAIN / "results" / "wp2_2026-12-23" / "visits_ablation" / "results.json")
     if r:
         for k, v in r["sets"].items():
