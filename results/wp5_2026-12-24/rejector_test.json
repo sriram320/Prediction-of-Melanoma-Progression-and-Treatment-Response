@@ -1,0 +1,56 @@
+{
+ "frozen_sha256": "11d44e783bbb3d668b591caf27f8c541bf880125f00239855142848efc88458f",
+ "cutoff": 0.6521678167188427,
+ "rejected": {
+  "scin": {
+   "count": 493,
+   "of": 500,
+   "share": 0.986,
+   "ci": [
+    0.9742037801176248,
+    0.9959839357429718
+   ],
+   "interval": "cluster bootstrap"
+  },
+  "serial": {
+   "count": 0,
+   "of": 250,
+   "share": 0.0,
+   "ci": [
+    8.673617379884035e-19,
+    0.015133299730570739
+   ],
+   "interval": "Wilson"
+  },
+  "milk": {
+   "count": 3,
+   "of": 250,
+   "share": 0.012,
+   "ci": [
+    0.0,
+    0.028
+   ],
+   "interval": "cluster bootstrap"
+  },
+  "dermoscopy_all": {
+   "count": 3,
+   "of": 500,
+   "share": 0.006,
+   "ci": [
+    0.0,
+    0.01370065257253801
+   ],
+   "interval": "cluster bootstrap"
+  }
+ },
+ "auroc_scin_vs_dermoscopy": 0.999556,
+ "scin_that_got_through": {
+  "count": 7,
+  "pass_every_other_check": 3,
+  "of_all_scin": 500,
+  "reasons": {
+   "low_image_quality": 3,
+   "segmentation_low_confidence": 4
+  }
+ }
+}
