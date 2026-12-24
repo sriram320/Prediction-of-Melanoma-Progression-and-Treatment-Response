@@ -10,7 +10,7 @@ from app.core.errors import not_found
 from app.models import (ClinicianReview, Explanation, Image, InferenceJob, Lesion, ModelVersion, Patient, PatientIdentity,
                         Prediction, User, Visit)
 from app.schemas.analysis import (ExplanationOut, JobBrief, JobDetailOut, JobListItem, JobOut, ModelInfo,
-                                  PredictionOut, VisitFeatures)
+                                  PredictionOut, ScoreEffectOut, VisitFeatures)
 from app.schemas.common import Page
 from app.schemas.review import ReviewOut
 
@@ -44,10 +44,10 @@ async def latest_review(db: AsyncSession, prediction_id: uuid.UUID) -> ReviewOut
     return reviews[0] if reviews else None
 
 
-async def refused_visit_dates(db: AsyncSession, pred: Prediction) -> list[date]:
-    """Dates of the visits whose image the model refused as "not dermoscopy", oldest first."""
+async def _image_visit_dates(db: AsyncSession, pred: Prediction, image_ids: list[str]) -> list[date]:
+    """Dates of the visits these images belong to, oldest first. Ids that are not images of this lesion are ignored."""
     ids = []
-    for i in (pred.raw_output or {}).get("refused_image_ids") or []:
+    for i in image_ids:
         try:
             ids.append(uuid.UUID(i))
         except ValueError:
@@ -57,6 +57,20 @@ async def refused_visit_dates(db: AsyncSession, pred: Prediction) -> list[date]:
     return list((await db.scalars(select(Visit.visit_date).join(Image, Image.visit_id == Visit.id)
                                   .where(Image.id.in_(ids), Visit.lesion_id == pred.lesion_id)
                                   .distinct().order_by(Visit.visit_date))).all())
+
+
+async def refused_visit_dates(db: AsyncSession, pred: Prediction) -> list[date]:
+    """Dates of the visits whose image the model refused as "not dermoscopy", oldest first."""
+    return await _image_visit_dates(db, pred, (pred.raw_output or {}).get("refused_image_ids") or [])
+
+
+def _score_effects(pred: Prediction, visit_dates: dict[uuid.UUID, date]) -> list[ScoreEffectOut]:
+    """Nothing for a baseline or a withheld result: their score is not shown, so it is not explained either."""
+    if pred.risk_category is None:
+        return []
+    dates = {str(k): v for k, v in visit_dates.items()}
+    return [ScoreEffectOut(**e, visit_date=dates.get(e["key"])) for e in (pred.raw_output or {}).get("score_effects") or []
+            if e["kind"] != "visit" or e["key"] in dates]
 
 
 async def prediction_out(db: AsyncSession, pred: Prediction) -> PredictionOut:
@@ -80,6 +94,9 @@ async def prediction_out(db: AsyncSession, pred: Prediction) -> PredictionOut:
         risk_score=_float(pred.risk_score), risk_category=pred.risk_category, change_score=_float(pred.change_score),
         uncertainty_score=_float(pred.uncertainty_score), referral_flag=pred.referral_flag,
         reason_codes=list(pred.reason_codes or []), refused_visit_dates=await refused_visit_dates(db, pred),
+        score_effects=_score_effects(pred, visit_dates),
+        reason_visit_dates={r: d for r, ids in (raw.get("reason_image_ids") or {}).items() if r in (pred.reason_codes or [])
+                            and (d := await _image_visit_dates(db, pred, ids))},
         modality_mask=pred.modality_mask or {},
         treatment_response=pred.treatment_response, inference_ms=pred.inference_ms, created_at=pred.created_at,
         visit_features=features, mock_reason=raw.get("mock_reason"), model_error=raw.get("error"), reviewed=review is not None,

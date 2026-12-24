@@ -11,6 +11,7 @@ import {
   featureLabel, formatFeature, NOT_DERMOSCOPY, REASON_CODES, modelLabel, modelNotice, RISK_CATEGORIES, formatRisk, riskDigits, riskMeaning,
   riskThresholds,
 } from "../../utils/clinical.js";
+import { explainScore } from "../../utils/why.js";
 import { useAppear } from "../../utils/motion.js";
 import { actionLabel } from "../../utils/audit.js";
 import { formatDate, formatDateTime } from "../../utils/format.js";
@@ -79,7 +80,10 @@ function Verdict({ p }) {
           <div className="verdict__title">Needs dermatologist review</div>
           <p>The model is not confident enough to give a category, so it gives none.</p>
           <ul className="verdict__reasons">
-            {p.reason_codes.map((r) => <li key={r}>{REASON_CODES[r] || r}</li>)}
+            {p.reason_codes.map((r) => {
+              const dates = p.reason_visit_dates?.[r] || [];
+              return <li key={r}>{REASON_CODES[r] || r}{dates.length > 0 && ` (${dates.length > 1 ? "visits" : "visit"} of ${dates.map(formatDate).join(", ")})`}</li>;
+            })}
           </ul>
         </div>
       </div>
@@ -109,6 +113,35 @@ function Verdict({ p }) {
         </div>
         <RiskMeter score={p.risk_score} tone={cat.tone} model={p.model} />
       </div>
+    </div>
+  );
+}
+
+/** Which visit and which measured changes moved the score most, from reruns of the model with one thing changed. */
+function Why({ p }) {
+  const why = explainScore(p);
+  if (!why) return null;
+  return (
+    <div id="analysis-why">
+      <h3 className="analysis-panel__h">Why the model gave this score</h3>
+      <ul className="analysis-panel__summary">
+        <li>{why.visit}</li>
+        {why.changes.length ? why.changes.map((t) => <li key={t}>{t}</li>) : <li>None of the measured changes moved the score.</li>}
+        {why.other.map((t) => <li key={t}>{t}</li>)}
+      </ul>
+      <p className="faint" style={{ fontSize: "0.82rem", marginTop: 8 }}>
+        Each line is the model run again with one thing changed. The effects do not add up, and they explain the model, not the lesion.
+        {why.countsVisits && " Leaving out a visit also changes the number of visits, which this model uses."}
+      </p>
+      <details className="audit-trail" id="analysis-why-all">
+        <summary>All {why.rows.length} reruns</summary>
+        <div className="table-wrap">
+          <table className="table table--compact">
+            <thead><tr><th>Changed</th><th className="num">Score (now {why.now})</th></tr></thead>
+            <tbody>{why.rows.map((r) => <tr key={r.id}><td>{r.kind === "visit" ? `${r.label}: left out` : r.label}</td><td className="num">{r.shown}</td></tr>)}</tbody>
+          </table>
+        </div>
+      </details>
     </div>
   );
 }
@@ -247,6 +280,7 @@ export default function AnalysisPanel({ prediction: p, lesionId, onReviewed }) {
       <div className="stack">
         <Verdict p={p} />
         {!p.model.is_mock && <p className="muted" id="analysis-risk-meaning">{riskMeaning(p.model)}</p>}
+        <Why p={p} />
         {p.model_error && <p className="faint" style={{ fontSize: "0.82rem" }}>Technical detail: {p.model_error}</p>}
         {exp?.registration_warning && (
           <Alert kind="warning">The visits could not be aligned reliably. Compare the images directly before relying on the change measurements.</Alert>

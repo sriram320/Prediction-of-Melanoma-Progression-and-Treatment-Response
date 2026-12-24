@@ -15,7 +15,7 @@ import cv2
 import numpy as np
 from PIL import Image
 
-from ..contract import ImageResult, LesionSequenceInput, PredictionOutput, VisitResult
+from ..contract import ImageResult, LesionSequenceInput, PredictionOutput, ScoreEffect, VisitResult
 
 DRAFT = 1500
 IMAGE_MODELS = "v2"
@@ -80,6 +80,42 @@ class FollowupAdapter:
                     sharpness8=float(a8.sharpness), glare8=float(a8.glare), ood8=self.vision.ood_distance(a8.embedding),
                     mask_area8=int(a8.mask.sum()), mask_conf8=float(a8.mask_confidence), _crop=crop, _mask=mask, _a=a, _a8=a8)
 
+    def _compare(self, rec: list[dict], pairs: dict) -> list[dict]:
+        """The visits with their change since the first and since the previous visit. `pairs` keeps every alignment, so a
+        pair of photos is aligned once, however often it is needed."""
+        from ..longitudinal.followup import align, crop_matrix, structure_change
+
+        out = [dict(m) for m in rec]
+        for k, m in enumerate(out):
+            for name, base in (("base", out[0]), ("prev", out[k - 1])):
+                if k == 0 or m["_crop"] is None or base["_crop"] is None:
+                    continue
+                key = (base["day"], m["day"])
+                if key not in pairs:
+                    al = align(base["_crop"], m["_crop"])
+                    pairs[key] = (structure_change(base["_crop"], m["_crop"], al),
+                                  np.linalg.inv(crop_matrix(base["_mask"])) @ _h(al.matrix) @ crop_matrix(m["_mask"]))  # picture pixels
+                m[f"change_{name}"] = pairs[key][0]
+                if name == "base":
+                    m["_to_base"] = pairs[key][1]
+        return out
+
+    def _effects(self, visit_ids: list[str], rec: list[dict], f: dict, pairs: dict) -> list[ScoreEffect]:
+        """The same model again, with one input changed or one visit left out."""
+        from ..longitudinal import why
+        from ..longitudinal.followup import lesion_features
+
+        def effect(kind, key, features):
+            d = self.model.decide(features)
+            return ScoreEffect(kind=kind, key=key, score_without=round(d.risk, 6), category_without=d.category)
+
+        out = [effect("change", key, g) for key, g in why.v3_unchanged(f)] + [effect("typical", key, g) for key, g in why.v3_typical(f)]
+        for k in range(len(rec)) if len(rec) > 2 else ():  # one visit alone has no score
+            g = lesion_features({"visits": self._compare(rec[:k] + rec[k + 1:], pairs)})
+            if g is not None:
+                out.append(effect("visit", visit_ids[k], g))
+        return out
+
     def _quality(self, v: dict) -> tuple[float, list[str]]:
         c = self.quality
         flags = (["blur"] if v["sharpness8"] < c["sharpness_min"] else []) + (["glare"] if v["glare8"] > c["glare_max"] else [])
@@ -88,7 +124,7 @@ class FollowupAdapter:
 
     def predict(self, seq: LesionSequenceInput, images: dict[str, tuple[np.ndarray, np.ndarray]]) -> PredictionOutput:
         from ..longitudinal.explain import change_summary, difference_map, saliency_map
-        from ..longitudinal.followup import align, crop_matrix, image_reasons, lesion_features, structure_change
+        from ..longitudinal.followup import image_reasons, lesion_features
 
         visits = [v for v in seq.visits if v.images]
         ids = [i.image_id for v in visits for i in v.images]
@@ -105,24 +141,20 @@ class FollowupAdapter:
             if old is None or (old[1].modality != "dermoscopic" and img.modality == "dermoscopic"):
                 days[v.days_since_baseline] = (v, img)
         chosen = [days[d] for d in sorted(days)]
-        rec, reasons = [], []
+        rec, reasons, where = [], [], {}
         for v, img in chosen:
             full, rgb = images[img.image_id]
             m = self._measure(rgb, encoded[img.image_id] if rgb is full else None)
             m["day"] = v.days_since_baseline
             rec.append(m)
-            reasons += image_reasons(m, self.limits)
-            if img.modality != "dermoscopic":
-                reasons.append("out_of_distribution")  # as in v2: the model has only ever seen dermoscopy
-        for k, m in enumerate(rec):
-            for name, j in (("base", 0), ("prev", k - 1)):
-                if k == 1 and name == "prev" and "change_base" in m:
-                    m["change_prev"] = m["change_base"]  # the first visit is also the previous one
-                elif k > 0 and m["_crop"] is not None and rec[j]["_crop"] is not None:
-                    al = align(rec[j]["_crop"], m["_crop"])
-                    m[f"change_{name}"] = structure_change(rec[j]["_crop"], m["_crop"], al)
-                    if name == "base":
-                        m["_to_base"] = np.linalg.inv(crop_matrix(rec[0]["_mask"])) @ _h(al.matrix) @ crop_matrix(m["_mask"])  # picture pixels
+            own = image_reasons(m, self.limits)
+            if img.modality != "dermoscopic" and "out_of_distribution" not in own:
+                own.append("out_of_distribution")  # as in v2: the model has only ever seen dermoscopy
+            reasons += own
+            for r in own:
+                where.setdefault(r, []).append(img.image_id)
+        pairs: dict = {}
+        rec = self._compare(rec, pairs)
 
         # what the page shows: the outline the measurements use, each visit's numbers, and the alignment
         found = [m for m in rec if m["found"]]
@@ -143,7 +175,7 @@ class FollowupAdapter:
                 "asymmetry": round(m["feats"]["asymmetry"], 4), "border_irregularity": round(m["feats"]["compactness"], 3)}))
         modality = {m: any(i.modality == m for _, i in chosen) for m in ("dermoscopic", "clinical_photo", "3d_tbp")} | {"metadata": False}
         out = dict(model_name=self.name, model_version=self.version, is_mock=False, images=results, visits=visit_results, modality_mask=modality,
-                   treatment_response="pending" if seq.treatments else None)
+                   reason_image_ids=where, treatment_response="pending" if seq.treatments else None)
         picture, passed = saliency_map(self.vision, rec[-1]["_a8"], images[chosen[-1][1].image_id][1])
         out["saliency_png_b64"], out["saliency_passed_check"] = _png_b64(picture), passed
 
@@ -165,6 +197,8 @@ class FollowupAdapter:
         d = self.model.decide(f)
         codes = list(dict.fromkeys([*reasons, *d.reasons]))
         first, last = found[0], found[-1]
+        if not codes:  # a withheld result shows no score, so there is nothing to explain
+            out["score_effects"] = self._effects([v.visit_id for v, _ in chosen], rec, f, pairs)
         if first is rec[0] and "_to_base" in last:
             m = last["_a"].to_frame, first["_a"].to_frame
             matrix = (_h(m[1]) @ last["_to_base"] @ np.linalg.inv(_h(m[0])))[:2]

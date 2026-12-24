@@ -83,4 +83,7 @@ In our test, 160 of 415 simulated cases got no category.
 - Skin tone, age and body site were not evaluated for the sequence model.
 - The model does not assess treatment response. That is future work.
 
+**Why the model gave this score** lists the visit and the measured changes that moved the score most. Each line is the model run again with one thing
+changed. It explains the model, not the lesion.
+
 More detail: [MODEL_CARD_v2.md](MODEL_CARD_v2.md).

@@ -69,6 +69,14 @@ class VisitResult(BaseModel):
     melanoma_probability: Optional[float] = Field(None, ge=0, le=1)
 
 
+class ScoreEffect(BaseModel):
+    """The model run again with one thing changed (ml_service/app/longitudinal/why.py)."""
+    kind: Literal["visit", "change", "typical"]
+    key: str  # the visit_id, or the property that was changed
+    score_without: float = Field(ge=0, le=1)
+    category_without: RiskCategory  # by the cut-offs alone
+
+
 class PredictionOutput(BaseModel):
     model_name: str
     model_version: str
@@ -81,6 +89,8 @@ class PredictionOutput(BaseModel):
     referral_flag: bool = False
     reason_codes: list[ReasonCode] = []
     refused_image_ids: list[str] = []  # with `not_dermoscopy`: the images that do not look like dermoscopy
+    reason_image_ids: dict[str, list[str]] = {}  # reason code -> the images that raised it, when it is about single images
+    score_effects: list[ScoreEffect] = []  # only with a category
     attention_weights: dict[str, float] = {}  # visit_id -> weight (sum ~1)
     difference_map_png_b64: Optional[str] = None
     saliency_png_b64: Optional[str] = None

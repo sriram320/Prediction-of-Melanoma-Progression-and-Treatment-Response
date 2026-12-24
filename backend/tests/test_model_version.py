@@ -271,3 +271,35 @@ def test_a_v3_result_is_explained_as_what_it_is(monkeypatch):
     source = Path(__file__).resolve().parents[2] / "frontend" / "src" / "utils" / "clinical.js"
     if source.exists():
         assert report_pdf.RISK_MEANING_V3 in source.read_text(encoding="utf-8")
+
+
+def test_effects_and_reasons_are_shown_with_their_visits_and_hidden_without_a_category(client, monkeypatch, v2_active):
+    from app.services import ml_client
+
+    seen = {}
+
+    def reply(request):
+        body = request.read()
+        seen["visits"] = visits = json.JSONDecoder().raw_decode(body[body.index(b'{"lesion_ref"'):].decode("latin-1"))[0]["visits"]
+        effects = [{"kind": "visit", "key": visits[1]["visit_id"], "score_without": 0.1, "category_without": "routine_monitoring"},
+                   {"kind": "visit", "key": "made-up", "score_without": 0.1, "category_without": "routine_monitoring"},
+                   {"kind": "change", "key": "size", "score_without": 0.2, "category_without": "shortened_interval"}]
+        images = [{"image_id": v["images"][0]["image_id"], "mask_confidence": c} for v, c in zip(visits, seen["confidence"])]
+        return httpx.Response(200, json={"model_name": NAME, "model_version": "v2", "is_mock": False, "risk_score": 0.9, "images": images,
+                                         "risk_category": "specialist_referral", "score_effects": effects})
+
+    monkeypatch.setattr(ml_client, "transport", httpx.MockTransport(reply))
+    tech, doctor = staff_login(client, "tech@demo.example"), staff_login(client, "doctor@demo.example")
+    for seen["confidence"] in ([0.95, 0.95, 0.95], [0.95, 0.95, 0.5]):
+        _, lesion, _ = lesion_with_visits(client, tech, 3)
+        analyse(client, tech, lesion["id"])
+        run_worker()
+        pred = client.get(f"{API}/lesions/{lesion['id']}/timeline", headers=auth(doctor)).json()["latest_prediction"]
+        dates = [v["visit_date"] for v in seen["visits"]]
+        if seen["confidence"][2] > 0.85:
+            assert pred["risk_category"] == "specialist_referral" and pred["reason_visit_dates"] == {}
+            assert [(e["kind"], e["key"] if e["kind"] == "change" else e["visit_date"], e["score_without"]) for e in pred["score_effects"]] == [
+                ("visit", dates[1], 0.1), ("change", "size", 0.2)]
+        else:  # the backend withholds the category for an uncertain outline: say which visit, explain no score
+            assert pred["risk_category"] is None and pred["score_effects"] == []
+            assert pred["reason_visit_dates"] == {"segmentation_low_confidence": [dates[2]]}

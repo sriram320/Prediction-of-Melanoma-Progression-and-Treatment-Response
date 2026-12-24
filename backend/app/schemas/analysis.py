@@ -63,6 +63,15 @@ class VisitFeatures(BaseModel):
     melanoma_probability: float | None = None
 
 
+class ScoreEffectOut(BaseModel):
+    """What the score would be with one thing changed. For a visit, `visit_date` says which one was left out."""
+    kind: str
+    key: str
+    visit_date: date | None = None
+    score_without: float
+    category_without: str
+
+
 class PredictionOut(BaseModel):
     id: uuid.UUID
     lesion_id: uuid.UUID
@@ -77,6 +86,8 @@ class PredictionOut(BaseModel):
     uncertainty_score: float | None
     referral_flag: bool
     reason_codes: list[str]
+    score_effects: list[ScoreEffectOut] = []  # only when a category is shown
+    reason_visit_dates: dict[str, list[date]] = {}  # reason code -> the visits whose image raised it
     refused_visit_dates: list[date] = []  # with `not_dermoscopy`: the visits whose image was refused
     modality_mask: dict
     treatment_response: str | None

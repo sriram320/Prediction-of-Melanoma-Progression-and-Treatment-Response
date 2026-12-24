@@ -154,6 +154,10 @@ def apply_safety_wrapper(output: PredictionOutput | None, error: str | None, *, 
                 and r.image_id not in confirmed_image_ids]
     if low_conf and "segmentation_low_confidence" not in reasons:
         reasons.append("segmentation_low_confidence")
+    if low_conf:  # say which photos, as for the reasons that come from the model
+        seen = output.reason_image_ids.get("segmentation_low_confidence", [])
+        output = output.model_copy(update={"reason_image_ids": {
+            **output.reason_image_ids, "segmentation_low_confidence": list(dict.fromkeys([*seen, *low_conf]))}})
     referral = output.referral_flag or bool(reasons)  # any reason code means a dermatologist must look
     return SafeResult(
         is_baseline=baseline, risk_score=None if baseline else output.risk_score,

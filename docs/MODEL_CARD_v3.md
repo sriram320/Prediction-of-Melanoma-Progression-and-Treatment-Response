@@ -34,6 +34,19 @@ Real follow-up from the ISIC archive, split by patient: 6,682 lesions for traini
   archive files, all 50 lesions gave the same score, category and reasons. After the website's own cleaning of uploads, which saves each JPEG again, all
   50 gave the same category; one lost one of its reasons, and the largest change in a score was 0.039. The rejector refused none of them.
 
+## Why the model gave its score
+Beside each result with a category, the website says which visit and which measured changes moved the score most. Every sentence is a fixed text with
+the score of a real rerun of this model (`ml_service/app/longitudinal/why.py`): one visit left out, or one property set back to its value at the first
+visit. Three
+inputs are not changes: the image model's melanoma estimate, the number and spacing of visits, and how closely the photos line up. They are set to
+their median over the 3,101 scored calibration lesions. The effects do not add up, and they explain the model, not the lesion. A withheld result shows no score, so its reasons are shown instead,
+with the visits that raised them.
+
+**v3 leans on the number of visits.** In the demo melanoma with four visits, leaving out any one of them raises the score from 0.0106 to between 0.014
+and 0.032, which is above the cut-off for specialist referral. A
+likely reason, not proven: melanomas are removed soon after they are found, so their series are short. In cross-validation, stage 1 without the visit
+count scored 0.828 instead of 0.880 (branch `wp2-clinical`).
+
 ## Files
 `frozen.json`, five `stage1_member_*.json` and `stage2.json`, checked by SHA-256 on loading. They are not in git. `scripts/dev/download_models.ps1` downloads
 them from the release `model-v3`, together with the v2 files, which v3 needs too.

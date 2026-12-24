@@ -12,7 +12,7 @@ from threading import Lock
 import cv2
 import numpy as np
 
-from ..contract import ImageResult, LesionSequenceInput, PredictionOutput, VisitResult
+from ..contract import ScoreEffect, ImageResult, LesionSequenceInput, PredictionOutput, VisitResult
 
 DAYS_PER_MONTH = 30.44
 CACHE_IMAGES = 48
@@ -141,9 +141,13 @@ class LongitudinalAdapter:
         modality["metadata"] = False  # not used by this model (see training/sequence/train_sequence.py)
 
         used = select_visits(len(visits))
-        reasons = [r for k in used for r in self._image_reasons(main[k], chosen[k].modality)]
+        reasons, where = [], {}
+        for k in used:
+            for r in self._image_reasons(main[k], chosen[k].modality):
+                reasons.append(r)
+                where.setdefault(r, []).append(chosen[k].image_id)
         out = dict(model_name=self.name, model_version=self.version, is_mock=False, images=results, visits=visit_results,
-                   modality_mask=modality, treatment_response="pending" if seq.treatments else None)
+                   modality_mask=modality, reason_image_ids=where, treatment_response="pending" if seq.treatments else None)
 
         if len(visits) < 2:
             reasons = list(dict.fromkeys(reasons))
@@ -154,6 +158,7 @@ class LongitudinalAdapter:
         failed = [visits[k] for k in used if not aligned[chosen[k].image_id][1]]
         if failed:
             reasons.append("registration_uncertain")
+            where["registration_uncertain"] = [chosen[k].image_id for k in used if not aligned[chosen[k].image_id][1]]
         unseen = [visits[k] for k in used if feats[k] is None]
         if unseen:  # no lesion outlined in a visit: measuring change would be meaningless
             reasons.append("segmentation_low_confidence")
@@ -164,9 +169,9 @@ class LongitudinalAdapter:
         months = np.array([v.days_since_baseline for v in visits]) / DAYS_PER_MONTH
         months -= months[0]
         logit = np.array([self.vision.melanoma_probability(a.seq_logits) for a in main]).clip(1e-5, 1 - 1e-5)
-        decision, used = self.sequence.predict(
-            np.stack([a.seq_embedding for a in main]), np.log(logit / (1 - logit)),
-            np.stack([f if f is not None else np.ones(len(FEATURES)) for f in feats]), months, reasons)
+        inputs = (np.stack([a.seq_embedding for a in main]), np.log(logit / (1 - logit)),
+                  np.stack([f if f is not None else np.ones(len(FEATURES)) for f in feats]))
+        decision, used = self.sequence.predict(*inputs, months, reasons)
 
         weights = {v.visit_id: 0.0 for v in visits}
         weights.update({visits[k].visit_id: round(float(a), 4) for k, a in zip(used, decision.attention)})
@@ -178,10 +183,34 @@ class LongitudinalAdapter:
             summary.append("The visits could not be aligned reliably; compare the images directly.")
         out["difference_map_png_b64"] = _png_b64(difference_map(base, main[-1], aligned[chosen[-1].image_id][0]))
         codes = list(dict.fromkeys(decision.reasons))
+        if not codes:  # a withheld result shows no score, so there is nothing to explain
+            out["score_effects"] = self._effects([v.visit_id for v in visits], main, feats, inputs, months)
         return PredictionOutput(
             **out, risk_score=round(decision.risk, 4), risk_category=None if codes else decision.category,
             change_score=round(decision.change, 4), uncertainty_score=round(decision.uncertainty, 4), referral_flag=bool(codes),
             reason_codes=codes, attention_weights=weights, registration_warning=bool(failed), change_summary=summary)
+
+    def _effects(self, visit_ids, main, feats, inputs, months) -> list[ScoreEffect]:
+        """The same model again, with one property unchanged or one visit left out."""
+        from ..longitudinal import why
+        from ..longitudinal.tokens import align, measure
+
+        def effect(kind, key, arrays, when):
+            d, _ = self.sequence.predict(*arrays, when)
+            return ScoreEffect(kind=kind, key=key, score_without=round(d.risk, 4), category_without=d.category_by_score)
+
+        out = [effect("change", key, arrays, months) for key, arrays in why.v2_unchanged(*inputs)]
+        for k in range(len(main)) if len(main) > 2 else ():  # one visit alone has no score
+            rest = [i for i in range(len(main)) if i != k]
+            f = [feats[i] for i in rest]
+            if k == 0:  # another first visit: align and measure against it, as for a lesion without the old one
+                base = main[1]
+                f = [measure(main[i].frame, main[i].mask, IDENTITY if i == 1 else align(base.frame, base.mask, main[i].frame, main[i].mask)[0])
+                     for i in rest]
+            if any(x is None for x in f):
+                continue
+            out.append(effect("visit", visit_ids[k], (inputs[0][rest], inputs[1][rest], np.stack(f)), months[rest] - months[rest[0]]))
+        return out
 
     def _saliency(self, saliency_map, analysis, rgb):
         picture, passed = saliency_map(self.vision, analysis, rgb)
