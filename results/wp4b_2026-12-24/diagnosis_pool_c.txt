@@ -1,0 +1,62 @@
+pool C: 6,648 lesions with 2+ measured visits, 40 melanomas (34 patients)
+
+VISITS AND TIME (median, 25-75 %)
+  n: melanoma 2.00 (2.00-2.00) | benign 3.00 (2.00-4.00)
+  years: melanoma 1.00 (0.51-1.42) | benign 1.08 (0.91-1.95)
+  share with exactly 2 visits: melanoma 80 %, benign 36 %
+  one more visit, AUROC of visit count alone (fewer = melanoma): 0.76; of follow-up time (shorter = melanoma): 0.61
+
+CHANGE FIRST -> LAST (AUROC, 0.5 = no difference; above = larger in melanoma)
+  measure                raw   /year  size of change, either way   benign spread first-last vs between neighbouring visits | value at first visit, at last visit
+  size                   0.57  0.57   0.59   0.1832 vs 0.1718 | 0.77, 0.79
+  asymmetry              0.55  0.57   0.62   0.03386 vs 0.03371 | 0.62, 0.68
+  radial_cv              0.52  0.53   0.51   0.04999 vs 0.04883 | 0.53, 0.56
+  compactness            0.53  0.55   0.57   0.3339 vs 0.3331 | 0.58, 0.60
+  solidity               0.46  0.46   0.58   0.03154 vs 0.03111 | 0.37, 0.34
+  n_colours              0.61  0.61   0.54   0.5865 vs 0.5408 | 0.40, 0.52
+  colour_heterogeneity   0.64  0.62   0.55   1.647 vs 1.489 | 0.48, 0.56
+  blue_gray_frac         0.50  0.50   0.52   2.136e-06 vs 1.607e-06 | 0.51, 0.51
+  dark_frac              0.52  0.52   0.70   0.06859 vs 0.05324 | 0.67, 0.67
+  dE_skin                0.61  0.59   0.59   3.718 vs 3.215 | 0.49, 0.53
+  L_std                  0.75  0.73   0.61   1.624 vs 1.522 | 0.55, 0.67
+  glcm_contrast          0.55  0.55   0.63   1.137 vs 1.194 | 0.58, 0.62
+  lbp_entropy            0.61  0.61   0.42   0.02966 vs 0.03039 | 0.62, 0.70
+
+ALIGNED PHOTOS
+  largest pattern step         AUROC 0.71
+  pattern step first->last     AUROC 0.72
+  lowest outline overlap step  AUROC 0.49
+  poor alignment first->last   AUROC 0.66
+
+SAME, WITHIN VISIT-COUNT GROUPS (raw change)
+  2 visits: 2,419 lesions, 32 melanomas | size 0.61, asymmetry 0.54, radial_cv 0.51, n_colours 0.61, blue_gray_frac 0.52, dark_frac 0.58, pattern 0.74
+  3 visits: 1,283 lesions, 8 melanomas | size 0.44, asymmetry 0.58, radial_cv 0.53, n_colours 0.61, blue_gray_frac 0.44, dark_frac 0.34, pattern 0.72
+  4+ visits: 2,946 lesions, 0 melanomas | size nan, asymmetry nan, radial_cv nan, n_colours nan, blue_gray_frac nan, dark_frac nan, pattern nan
+
+BY SOURCE (raw change)
+  ViDIR Group,: 1,453 lesions, 8 melanomas, median visits 2, years 1.00 | size 0.58, asymmetry 0.56, radial_cv 0.49, n_colours 0.62, blue_gray_frac 0.50, dark_frac 0.46, pattern 0.70
+  The Universi: 4,738 lesions, 2 melanomas, median visits 4, years 1.45 | too few melanomas
+  Memorial Slo: 457 lesions, 30 melanomas, median visits 2, years 0.93 | size 0.50, asymmetry 0.56, radial_cv 0.52, n_colours 0.54, blue_gray_frac 0.50, dark_frac 0.60, pattern 0.64
+
+THE FOUR THAT DIFFER MOST, WITHIN ONE SOURCE AND AMONG WELL-ALIGNED PHOTOS (AUROC)
+  all: 40 melanomas of 6,648 | pattern 0.72, L_std 0.75, colour_heterogeneity 0.64, dE_skin 0.61, lbp_entropy 0.61
+  well aligned: 35 melanomas of 6,063 | pattern 0.72, L_std 0.77, colour_heterogeneity 0.65, dE_skin 0.62, lbp_entropy 0.60
+  Memorial Sloan Kettering: 30 melanomas of 457 | pattern 0.63, L_std 0.64, colour_heterogeneity 0.50, dE_skin 0.52, lbp_entropy 0.52
+  ViDIR: 8 melanomas of 1,453 | pattern 0.71, L_std 0.58, colour_heterogeneity 0.55, dE_skin 0.48, lbp_entropy 0.71
+  MSK, 2 visits, well aligned: 22 melanomas of 314 | pattern 0.65, L_std 0.69, colour_heterogeneity 0.53, dE_skin 0.51, lbp_entropy 0.53
+  photos that line up: melanoma 88%, benign 91%
+
+IS THE CHANGE REAL? benign variance of a difference = 2 x noise + drift x years (fit over neighbouring visits)
+  size                   share of a one-year difference that is noise: 100%
+  asymmetry              share of a one-year difference that is noise: 100%
+  radial_cv              share of a one-year difference that is noise: 100%
+  compactness            share of a one-year difference that is noise: 100%
+  solidity               share of a one-year difference that is noise: 96%
+  n_colours              share of a one-year difference that is noise: 80%
+  colour_heterogeneity   share of a one-year difference that is noise: 67%
+  blue_gray_frac         share of a one-year difference that is noise: 0%
+  dark_frac              share of a one-year difference that is noise: 6%
+  dE_skin                share of a one-year difference that is noise: 66%
+  L_std                  share of a one-year difference that is noise: 76%
+  glcm_contrast          share of a one-year difference that is noise: 100%
+  lbp_entropy            share of a one-year difference that is noise: 79%
