@@ -46,6 +46,7 @@ Protocol: `training/datasets/PROTOCOL.md`. No model was trained or scored.
 - **conditions_top40**: {"Eczema": 1056, "Allergic Contact Dermatitis": 873, "Insect Bite": 403, "Urticaria": 332, "Psoriasis": 308, "Folliculitis": 268, "Irritant Contact Dermatitis": 249, "Tinea": 206, "Drug Rash": 148, "Herpes Zoster": 142, "Herpes Simplex": 141, "Acute dermatitis, NOS": 124, "Impetigo": 121, "Hypersensitivity": 113, "Leukocytoclastic Vasculitis": 99, "Acne": 98, "Pigmented purpuric eruption": 98, "Lichen planus/lichenoid eruption": 89, "Viral Exanthem": 82, "Pityriasis rosea": 80, "Lichen Simplex Chronicus": 78, "Stasis Dermatitis": 70, "CD - Contact dermatitis": 70, "Scabies": 63, "Molluscum Contagiosum": 63, "Keratosis pilaris": 61, "Granuloma annulare": 59, "Tinea Versicolor": 53, "Rosacea": 52, "O/E - ecchymoses present": 50, "Abrasion, scrape, or scab": 48, "Acute and chronic dermatitis": 47, "Seborrheic Dermatitis": 46, "Photodermatitis": 43, "Abscess": 41, "Verruca vulgaris": 40, "Cellulitis": 39, "SCC/SCCIS": 37, "Purpura": 36, "Miliaria": 36}
 - **conditions_distinct**: 370
 - **source**: "https://github.com/google-research-datasets/scin ; gs://dx-scin-public-data"
+- **overlap_check**: {"images_hashed": 10379, "distinct_md5": 10379, "matches_v3_serial_images": 0, "matches_MILK10k": 0, "matches_PAD_UFES_20": 0, "note": "Exact byte matches only. SCIN has no ISIC IDs; a re-encoded copy of a photo would not be found."}
 
 Licence file, as published in the repository:
 
