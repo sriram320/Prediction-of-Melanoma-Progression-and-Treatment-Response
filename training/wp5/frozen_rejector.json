@@ -1,0 +1,24 @@
+{
+ "model": "logistic regression on the v2 classifier embedding (8 views)",
+ "C": 0.01,
+ "cutoff": 0.6521678167188427,
+ "rule": "reject when score > cut-off; cut-off = 99th percentile (higher) of out-of-fold dermoscopy scores",
+ "cv_auroc": {
+  "0.001": 0.99774975,
+  "0.01": 0.9990055,
+  "0.1": 0.9996495000000001,
+  "1.0": 0.99980225
+ },
+ "oof_rejected": {
+  "scin": 0.9805,
+  "serial": 0.009,
+  "milk": 0.01
+ },
+ "training_images": {
+  "scin": 2000,
+  "serial": 1000,
+  "milk": 1000
+ },
+ "model_file": "training/data/wp5/rejector.json (git-ignored)",
+ "model_sha256": "11d44e783bbb3d668b591caf27f8c541bf880125f00239855142848efc88458f"
+}
