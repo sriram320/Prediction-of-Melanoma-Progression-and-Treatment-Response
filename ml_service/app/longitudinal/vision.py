@@ -142,10 +142,11 @@ class Vision:
         logits, emb, fmap = self.cls.run(None, {"image": _views(self._input(rgb, self.cls_meta), views)})
         return logits, emb, fmap[0]
 
-    def analyse(self, rgb: np.ndarray, views: int = 8) -> ImageAnalysis:
+    def analyse(self, rgb: np.ndarray, views: int = 8, encoded=None) -> ImageAnalysis:
+        """`encoded`: the result of encode() for the same picture and views, when it was computed already."""
         frame, matrix = to_frame(rgb)
         mask, conf = self.segment(rgb, matrix, views)
-        logits, emb, fmap = self.encode(rgb, max(views, SEQ_VIEWS))
+        logits, emb, fmap = encoded or self.encode(rgb, max(views, SEQ_VIEWS))
         sharp, glare = quality(frame)
         return ImageAnalysis(frame=frame, mask=mask, to_frame=matrix, size=rgb.shape[:2], mask_confidence=conf,
                              logits=logits.mean(0), embedding=emb.mean(0), seq_embedding=emb[:SEQ_VIEWS].mean(0),

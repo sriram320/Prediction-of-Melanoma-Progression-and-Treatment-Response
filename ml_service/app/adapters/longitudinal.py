@@ -39,35 +39,48 @@ class LongitudinalAdapter:
 
     def load(self, artifact_dir: Path) -> None:
         from ..longitudinal.decision import SequenceModel
+        from ..longitudinal.rejector import FILE, Rejector
         from ..longitudinal.vision import Vision
 
         artifact_dir = Path(artifact_dir)
-        missing = [f for f in ("segmentation.onnx", "classifier.onnx", "sequence.onnx", "sequence.json")
+        # the first version (0.1.0) has no rejector; every other version must have it
+        rejector = [] if artifact_dir.name == "0.1.0" else [FILE]
+        missing = [f for f in ("segmentation.onnx", "classifier.onnx", "sequence.onnx", "sequence.json", *rejector)
                    if not (artifact_dir / f).exists()]
         if missing:
             raise RuntimeError(f"Model files missing in {artifact_dir}: {', '.join(missing)}")
         self.version = artifact_dir.name
         self.vision, self.sequence = Vision(artifact_dir), SequenceModel(artifact_dir)
         self.checks = self.sequence.meta["image_checks"]
+        self.rejector = Rejector(artifact_dir) if rejector else None
         self._cache, self._lock = OrderedDict(), Lock()
 
     def health(self) -> dict:
         return {"model_name": self.name, "model_version": self.version, "is_mock": False, "device": "cpu"}
 
     # ------------------------------------------------------------ one image
-    def _analyse(self, rgb: np.ndarray):
+    def _analyse(self, rgb: np.ndarray, encoded=None):
         """Cached in memory by picture content, so a new visit does not re-run the networks on the old ones (NFR-01)."""
         key = (rgb.shape, hashlib.sha256(rgb.tobytes()).hexdigest())
         with self._lock:
             if key in self._cache:
                 self._cache.move_to_end(key)
                 return self._cache[key]
-        a = self.vision.analyse(rgb)
+        a = self.vision.analyse(rgb, encoded=encoded)
         with self._lock:
             self._cache[key] = a
             while len(self._cache) > CACHE_IMAGES:
                 self._cache.popitem(last=False)
         return a
+
+    def _refused(self, pictures: list[np.ndarray]) -> tuple[bool, list]:
+        """(is any picture not dermoscopy, encode() results to reuse). Runs the classifier only: no outline, no score."""
+        encoded = []
+        for rgb in pictures:
+            encoded.append(self.vision.encode(rgb))
+            if self.rejector.rejects(encoded[-1][1].mean(0)):
+                return True, []
+        return False, encoded
 
     def _quality(self, a) -> tuple[float, list[str]]:
         c = self.checks
@@ -91,7 +104,14 @@ class LongitudinalAdapter:
         from ..longitudinal.tokens import FEATURES, align, measure, select_visits
 
         visits = [v for v in seq.visits if v.images]
-        analyses = {i.image_id: self._analyse(images[i.image_id]) for v in visits for i in v.images}
+        ids = [i.image_id for v in visits for i in v.images]
+        encoded = [None] * len(ids)
+        if self.rejector is not None:
+            refused, encoded = self._refused([images[i] for i in ids])
+            if refused:
+                return PredictionOutput(model_name=self.name, model_version=self.version, is_mock=False, referral_flag=True,
+                                        reason_codes=["not_dermoscopy"])
+        analyses = {i: self._analyse(images[i], e) for i, e in zip(ids, encoded)}
         chosen = [next((i for i in v.images if i.modality == "dermoscopic"), v.images[0]) for v in visits]
         main = [analyses[i.image_id] for i in chosen]
         base, base_id = main[0], chosen[0].image_id

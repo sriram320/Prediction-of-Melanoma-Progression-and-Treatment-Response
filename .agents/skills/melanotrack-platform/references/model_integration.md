@@ -186,6 +186,7 @@ the probability alone as a "routine" signal.
 ```text
 if visits_with_valid_images < 2      -> is_baseline=True, risk_score=None, risk_category=None
 on exception / timeout / unreachable / validation error -> referral_flag=True, reason_codes=['model_error'], category=None
+if 'not_dermoscopy' in reason_codes (the v2 rejector refused an image) -> referral_flag=True, reason_codes=['not_dermoscopy'], rest of the answer discarded
 if output.mock_reason is set (trained files missing) -> referral_flag=True, reason_codes=['model_files_missing'], answer discarded
 if output model name/version/is_mock != the active model_versions row -> model_error (watermark must never lie)
 if not baseline and no referral and (risk_score or risk_category missing) -> model_error

@@ -28,6 +28,7 @@ internet connection for the first start.
    powershell -ExecutionPolicy Bypass -File scripts\dev\download_models.ps1
    ```
    The files come from the release named in `MODEL_RELEASE_URL` (see `.env.example`) and are checked by SHA-256.
+   The small `rejector.json` ("not a dermoscopy image") comes from the release `rejector-v2` of the same repository.
 4. **Backend** (migrates, seeds, serves on :8000). The first start creates `backend\.venv` and installs the packages of both
    services, which takes a few minutes; let it finish before step 5.
    ```powershell

@@ -19,8 +19,8 @@ function Get-Sha256($path) { (Get-FileHash -LiteralPath $path -Algorithm SHA256)
 
 $todo = @()
 foreach ($line in Get-Content (Join-Path $PSScriptRoot "model_checksums_v2.txt")) {
-    if ($line -notmatch '^([0-9a-f]{64})\s+(\d+)\s+([A-Za-z0-9_.]+)$') { continue }
-    $f = [pscustomobject]@{ Sha = $Matches[1]; Bytes = [long]$Matches[2]; Name = $Matches[3]; Path = (Join-Path $Destination $Matches[3]) }
+    if ($line -notmatch '^([0-9a-f]{64})\s+(\d+)\s+([A-Za-z0-9_.]+)(?:\s+([A-Za-z0-9_.-]+))?$') { continue }
+    $f = [pscustomobject]@{ Sha = $Matches[1]; Bytes = [long]$Matches[2]; Name = $Matches[3]; Release = $Matches[4]; Path = (Join-Path $Destination $Matches[3]) }
     if (Test-Path -LiteralPath $f.Path) {
         if ((Get-Sha256 $f.Path) -eq $f.Sha) { Write-Host "ok        $($f.Name)"; continue }
         if (-not $Force) { throw "$($f.Path) has another checksum. Nothing was changed. Use -Force to replace it." }
@@ -34,9 +34,11 @@ if ($Url -notmatch '^https://') { throw "MODEL_RELEASE_URL must start with https
 New-Item -ItemType Directory -Force $Destination | Out-Null
 foreach ($f in $todo) {
     $part = "$($f.Path).part"
+    $from = $Url.TrimEnd('/')
+    if ($f.Release) { $from = $from -replace '/[^/]+$', "/$($f.Release)" }   # the same repository, another release
     Write-Host ("download  {0} ({1:N2} MB)" -f $f.Name, ($f.Bytes / 1e6))
     try {
-        Invoke-WebRequest -Uri "$($Url.TrimEnd('/'))/$($f.Name)" -OutFile $part -UseBasicParsing
+        Invoke-WebRequest -Uri "$from/$($f.Name)" -OutFile $part -UseBasicParsing
         $got = Get-Sha256 $part
         if ($got -ne $f.Sha) { throw "Checksum of $($f.Name) is wrong: expected $($f.Sha), got $got. The file was not installed." }
         Move-Item -LiteralPath $part -Destination $f.Path -Force

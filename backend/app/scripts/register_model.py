@@ -22,9 +22,14 @@ from app.models import ModelVersion
 from app.services.audit import write_audit
 
 
-# keep identical to MODEL_FILES in ml_service/app/adapters/__init__.py (a backend test checks)
+# keep MODEL_FILES and required_files identical to those in ml_service/app/adapters/__init__.py (a backend test checks)
 MODEL_FILES = ("segmentation.onnx", "segmentation.json", "classifier.onnx", "classifier.json", "classifier_ood.npz",
                "classifier_cam.npz", "sequence.onnx", "sequence.json", "sequence_preprocess.npz")
+
+
+def required_files(folder: Path) -> tuple[str, ...]:
+    """The rejector ("not a dermoscopy image") came with v2; the first version, 0.1.0, runs without it."""
+    return MODEL_FILES if Path(folder).name == "0.1.0" else (*MODEL_FILES, "rejector.json")
 
 
 def read_artifacts(folder: Path) -> tuple[str, str, dict, str]:
@@ -81,7 +86,7 @@ async def sync() -> None:
         wanted = "0.1.0" if wanted == "v0.1.0" else wanted  # the first version's folder and entry have no v
         folder = Path(os.environ.get("MODEL_DIR") or
                       Path(os.environ.get("MODELS_ROOT") or "/models") / "melanotrack-longitudinal" / wanted)
-        if missing := [f for f in MODEL_FILES if not (folder / f).is_file()]:
+        if missing := [f for f in required_files(folder) if not (folder / f).is_file()]:
             print(f"WARNING: MOCK MODEL - trained weights not found in {folder} (missing: {', '.join(missing)}). The mock is "
                   "made the active model and every analysis becomes a referral. Run scripts/dev/download_models.ps1 and restart to use the trained model.")
         else:

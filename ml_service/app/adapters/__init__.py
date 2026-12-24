@@ -20,9 +20,14 @@ from .mock import MockAdapter
 log = logging.getLogger("ml-service")
 DEFAULT_TRAINED_VERSION = "v2"
 TRAINED_MODEL = "melanotrack-longitudinal"
-# keep identical to MODEL_FILES in backend/app/scripts/register_model.py (a backend test checks)
+# keep MODEL_FILES and required_files identical to those in backend/app/scripts/register_model.py (a backend test checks)
 MODEL_FILES = ("segmentation.onnx", "segmentation.json", "classifier.onnx", "classifier.json", "classifier_ood.npz",
                "classifier_cam.npz", "sequence.onnx", "sequence.json", "sequence_preprocess.npz")
+
+
+def required_files(folder: Path) -> tuple[str, ...]:
+    """The rejector ("not a dermoscopy image") came with v2; the first version, 0.1.0, runs without it."""
+    return MODEL_FILES if Path(folder).name == "0.1.0" else (*MODEL_FILES, "rejector.json")
 
 
 def _longitudinal() -> ModelAdapter:
@@ -51,7 +56,7 @@ def get_adapter() -> ModelAdapter:
     if name not in ADAPTERS:
         raise RuntimeError(f"Unknown MODEL_ADAPTER '{name}'. Known: {sorted(ADAPTERS)}")
     folder = model_dir(name)
-    missing = [f for f in MODEL_FILES if not (folder / f).is_file()] if name != "mock" else []
+    missing = [f for f in required_files(folder) if not (folder / f).is_file()] if name != "mock" else []
     if missing:
         log.warning("MOCK MODEL - trained weights not found in %s (missing: %s). Every analysis is now referred to a "
                     "clinician without a result. Run scripts/dev/download_models.ps1, then restart the ml-service and the "

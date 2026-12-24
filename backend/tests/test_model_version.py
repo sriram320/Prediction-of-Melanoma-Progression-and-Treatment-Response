@@ -22,8 +22,8 @@ def model_folder(root, version="v2"):
         "classifier": {"metrics_test_int": {"auroc": 0.5, "ece": 0.1}},
         "segmentation": {"metrics_test": {"U-Net + 8-way TTA (automatic)": {"dice_mean": 0.5}}}}.items():
         (folder / f"{name}.json").write_text(json.dumps(content), encoding="utf-8")
-    from app.scripts.register_model import MODEL_FILES
-    for name in MODEL_FILES:
+    from app.scripts.register_model import required_files
+    for name in required_files(folder):
         (folder / name).touch()  # the weights themselves are never read by the backend
 
 
@@ -72,7 +72,11 @@ def test_an_answer_from_another_version_becomes_a_referral(client, monkeypatch, 
 def test_both_services_need_the_same_files():
     from app.scripts import register_model
 
-    assert _load_ml_service()[1].MODEL_FILES == register_model.MODEL_FILES
+    ml = _load_ml_service()[1]
+    assert ml.MODEL_FILES == register_model.MODEL_FILES
+    for folder in ("v2", "0.1.0"):
+        assert ml.required_files(folder) == register_model.required_files(folder)
+    assert "rejector.json" in register_model.required_files("v2")
 
 
 def test_missing_weights_force_a_referral_and_say_so_on_the_card_and_the_clinician_pdf(client, ml, monkeypatch, tmp_path, capsys, v2_active):
@@ -165,3 +169,51 @@ def test_the_clinician_pdf_names_the_model_and_says_what_the_risk_means(monkeypa
     assert b"AI model: melanotrack-longitudinal v2" in clinician and b"Risk = simulated progression, not a diagnosis" in clinician
     assert b"RESEARCH MODEL - NOT FOR CLINICAL USE" in clinician and b"RESEARCH MODEL - NOT FOR CLINICAL USE" in patient
     assert b"melanotrack-longitudinal" not in patient and b"Risk =" not in patient  # patients see no AI details
+
+
+def test_a_picture_that_is_not_dermoscopy_gives_no_result_on_the_card_or_the_pdf(client, monkeypatch, v2_active):
+    """Whatever else the answer holds, the backend keeps only the refusal."""
+    from app.services import ml_client, report_pdf
+
+    message = "This does not look like a dermoscopy image. It was not analysed. Please have any worrying spot checked by a doctor."
+    assert report_pdf.NOT_DERMOSCOPY == message
+    answer = {"model_name": NAME, "model_version": "v2", "is_mock": False, "risk_score": 0.1, "risk_category": "routine_monitoring",
+              "change_score": 0.1, "uncertainty_score": 0.1, "reason_codes": ["low_image_quality", "not_dermoscopy"],
+              "change_summary": ["Stable."], "treatment_response": "pending"}
+    monkeypatch.setattr(ml_client, "transport", httpx.MockTransport(lambda request: httpx.Response(200, json=answer)))
+    monkeypatch.setattr(report_pdf, "_fonts", lambda: (None, None))  # core font: text stays greppable
+    original = report_pdf._ReportPDF.__init__
+    monkeypatch.setattr(report_pdf._ReportPDF, "__init__",
+                        lambda self, ctx, variant: (original(self, ctx, variant), self.set_compression(False))[0])
+    tech, doctor = staff_login(client, "tech@demo.example"), staff_login(client, "doctor@demo.example")
+    for visits in (1, 2):
+        _, lesion, _ = lesion_with_visits(client, tech, visits)
+        analyse(client, tech, lesion["id"])
+        run_worker()
+        pred = client.get(f"{API}/lesions/{lesion['id']}/timeline", headers=auth(doctor)).json()["latest_prediction"]
+        assert pred["referral_flag"] is True and pred["reason_codes"] == ["not_dermoscopy"]
+        assert all(pred[k] is None for k in ("risk_category", "risk_score", "change_score", "uncertainty_score"))
+        exp = client.get(f"{API}/predictions/{pred['id']}/explanation", headers=auth(doctor)).json()
+        assert exp["change_summary"] == [] and exp["saliency_file_id"] is None and exp["difference_map_file_id"] is None
+        with db_conn() as conn:
+            raw = conn.execute("SELECT raw_output FROM predictions WHERE id = %s", (pred["id"],)).fetchone()[0]
+        assert raw["risk_score"] is None and raw["risk_category"] is None
+
+    client.post(f"{API}/predictions/{pred['id']}/review", headers=auth(doctor),
+                json={"final_category": "specialist_referral", "reason": "Reviewed clinically"})
+    report = client.post(f"{API}/reports", headers=auth(doctor), json={"lesion_id": lesion["id"]}).json()
+    client.patch(f"{API}/reports/{report['id']}", headers=auth(doctor), json={"patient_summary": "Plain.", "recommendation": "Visit."})
+    assert client.post(f"{API}/reports/{report['id']}/sign", headers=auth(doctor)).json()["status"] == "signed"
+    pdf = client.get(f"{API}/reports/{report['id']}/pdf?variant=clinician", headers=auth(doctor)).content
+    assert b"This does not look like a dermoscopy image" in pdf and b"risk score" not in pdf
+
+
+def test_the_website_shows_the_agreed_sentence():
+    from pathlib import Path
+
+    from app.services import report_pdf
+
+    source = Path(__file__).resolve().parents[2] / "frontend" / "src" / "utils" / "clinical.js"
+    if not source.exists():
+        pytest.skip("frontend source not in this image")
+    assert report_pdf.NOT_DERMOSCOPY in source.read_text(encoding="utf-8")

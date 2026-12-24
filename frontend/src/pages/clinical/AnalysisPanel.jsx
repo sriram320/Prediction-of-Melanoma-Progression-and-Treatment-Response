@@ -8,7 +8,7 @@ import ImageViewer from "../../components/ImageViewer.jsx";
 import SecureImage from "../../components/SecureImage.jsx";
 import { Alert } from "../../components/ui.jsx";
 import {
-  featureLabel, formatFeature, REASON_CODES, modelLabel, modelNotice, RISK_CATEGORIES, RISK_MEANING, riskThresholds,
+  featureLabel, formatFeature, NOT_DERMOSCOPY, REASON_CODES, modelLabel, modelNotice, RISK_CATEGORIES, RISK_MEANING, riskThresholds,
 } from "../../utils/clinical.js";
 import { useAppear } from "../../utils/motion.js";
 import { actionLabel } from "../../utils/audit.js";
@@ -45,6 +45,17 @@ function Verdict({ p }) {
         <div>
           <div className="verdict__title">Referred to clinician: trained model files not found</div>
           <p>The trained model did not run, so there is no risk score and no category. Run the analysis again once the files are installed.</p>
+        </div>
+      </div>
+    );
+  }
+  if (p.reason_codes.includes("not_dermoscopy")) {
+    return (
+      <div className="verdict verdict--none" role="status" ref={ref}>
+        <Icon name="alert" size={22} />
+        <div>
+          <div className="verdict__title">Not analysed</div>
+          <p>{NOT_DERMOSCOPY}</p>
         </div>
       </div>
     );

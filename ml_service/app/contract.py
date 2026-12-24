@@ -11,7 +11,8 @@ from pydantic import BaseModel, Field
 Modality = Literal["dermoscopic", "clinical_photo", "3d_tbp"]
 RiskCategory = Literal["routine_monitoring", "shortened_interval", "specialist_referral"]
 ReasonCode = Literal["low_image_quality", "registration_uncertain", "model_disagreement", "out_of_distribution",
-                     "model_error", "segmentation_low_confidence", "ambiguous_prediction", "model_files_missing"]
+                     "model_error", "segmentation_low_confidence", "ambiguous_prediction", "model_files_missing",
+                     "not_dermoscopy"]
 TreatmentResponse = Literal["favourable", "persistent", "progression", "pending"]
 
 

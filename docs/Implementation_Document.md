@@ -207,6 +207,7 @@ Selected with `MODEL_ADAPTER=mock`; the default is the trained model v2 (`MODEL_
 | Segmentation confidence below threshold | Visit marked `needs_mask_review`; no score until a doctor confirms the mask |
 | Registration uncertain | Difference map shown with a warning banner (M10) |
 | Mock or research model active | Watermark on the UI and PDF |
+| An image does not look like dermoscopy (v2) | Checked on every image before anything else. `referral_flag = true`, reason `not_dermoscopy`; no outline, score, category or map is made or kept |
 | Trained weights missing | `referral_flag = true`, reason `model_files_missing`; nothing of the mock's answer is kept |
 
 ### 7.4 Model handover checklist (give this to your teammates)

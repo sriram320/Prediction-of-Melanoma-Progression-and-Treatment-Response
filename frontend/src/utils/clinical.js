@@ -76,7 +76,11 @@ export const RISK_CATEGORIES = {
   specialist_referral: { label: "Specialist referral recommended", tone: "referral", icon: "alert" },
 };
 
+export const NOT_DERMOSCOPY =
+  "This does not look like a dermoscopy image. It was not analysed. Please have any worrying spot checked by a doctor.";
+
 export const REASON_CODES = {
+  not_dermoscopy: "Does not look like a dermoscopy image",
   low_image_quality: "Image quality too low",
   registration_uncertain: "Visits could not be aligned reliably",
   model_disagreement: "Model uncertainty is high",

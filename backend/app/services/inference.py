@@ -3,6 +3,7 @@
 Invariants enforced here, whatever the model returns:
 - fewer than two analysable visits  -> baseline only: no risk score, no category;
 - trained model files missing (the mock answered instead) -> referral with `model_files_missing`, nothing of the mock is kept;
+- an image that does not look like dermoscopy -> referral with `not_dermoscopy`, nothing else of the answer is kept;
 - any model error, timeout, unreachable service, invalid or inconsistent output -> referral with `model_error`;
 - an unconfirmed segmentation below the confidence threshold -> referral with `segmentation_low_confidence`;
 - referral -> no category (the database CHECK enforces this too).
@@ -136,6 +137,12 @@ def apply_safety_wrapper(output: PredictionOutput | None, error: str | None, *, 
                                  mock_reason=output.mock_reason, referral_flag=True, reason_codes=reasons)
         return SafeResult(is_baseline=baseline, risk_score=None, risk_category=None, change_score=None,
                           uncertainty_score=None, referral_flag=True, reason_codes=reasons, output=empty)
+
+    if "not_dermoscopy" in output.reason_codes:
+        empty = PredictionOutput(model_name=output.model_name, model_version=output.model_version, is_mock=output.is_mock,
+                                 referral_flag=True, reason_codes=["not_dermoscopy"])
+        return SafeResult(is_baseline=baseline, risk_score=None, risk_category=None, change_score=None,
+                          uncertainty_score=None, referral_flag=True, reason_codes=["not_dermoscopy"], output=empty)
 
     reasons = list(dict.fromkeys(output.reason_codes))
     tau_seg = settings.segmentation_confidence_threshold

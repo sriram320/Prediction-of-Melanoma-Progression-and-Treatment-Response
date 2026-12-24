@@ -38,7 +38,10 @@ PATIENT_LABEL = {
     "shortened_interval": "An earlier follow-up visit is recommended",
     "specialist_referral": "A specialist should examine this spot",
 }
+NOT_DERMOSCOPY = ("This does not look like a dermoscopy image. It was not analysed. "
+                  "Please have any worrying spot checked by a doctor.")
 REASONS = {
+    "not_dermoscopy": "does not look like a dermoscopy image",
     "low_image_quality": "image quality too low", "registration_uncertain": "visits could not be aligned reliably",
     "model_disagreement": "model uncertainty high", "out_of_distribution": "images unlike the training data",
     "model_error": "the model could not produce a result", "segmentation_low_confidence": "lesion outline uncertain",
@@ -262,6 +265,8 @@ def render(ctx: ReportContext, variant: str) -> bytes:
         if ctx.model_name:
             if "model_files_missing" in ctx.reason_codes:
                 ai = "Referred to clinician: trained model files not found"
+            elif "not_dermoscopy" in ctx.reason_codes:
+                ai = NOT_DERMOSCOPY
             elif ctx.is_baseline:
                 ai = "baseline only (one visit), no risk estimate"
             elif ctx.referral_flag:
