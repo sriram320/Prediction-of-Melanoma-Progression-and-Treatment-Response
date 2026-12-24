@@ -1,0 +1,52 @@
+{
+ "Liu 2019": {
+  "patients": 122,
+  "samples": 122,
+  "pre_treatment_patients": 121,
+  "missing_response": 0,
+  "missing_tmb": 0,
+  "missing_expression": 0,
+  "included": 121,
+  "responders": 48,
+  "non_responders": 73,
+  "best_response": {
+   "Progressive Disease": 55,
+   "Partial Response": 32,
+   "Stable Disease": 18,
+   "Complete Response": 16
+  }
+ },
+ "Riaz 2017": {
+  "patients": 64,
+  "samples": 107,
+  "pre_treatment_patients": 51,
+  "missing_response": 2,
+  "missing_tmb": 7,
+  "missing_expression": 0,
+  "included": 42,
+  "responders": 10,
+  "non_responders": 32,
+  "best_response": {
+   "Stable Disease": 14,
+   "Partial Response": 7,
+   "Progressive Disease": 18,
+   "Complete Response": 3
+  }
+ },
+ "Hugo 2016": {
+  "patients": 27,
+  "samples": 27,
+  "pre_treatment_patients": 26,
+  "missing_response": 0,
+  "missing_tmb": 0,
+  "missing_expression": 0,
+  "included": 26,
+  "responders": 14,
+  "non_responders": 12,
+  "best_response": {
+   "Progressive Disease": 12,
+   "Complete Response": 4,
+   "Partial Response": 10
+  }
+ }
+}
