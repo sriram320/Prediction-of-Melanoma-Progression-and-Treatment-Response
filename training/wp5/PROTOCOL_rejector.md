@@ -38,3 +38,17 @@ has not been read. The website, the existing models and every existing threshold
 - MILK10k has no patient ID, so one patient can be in both halves.
 - The classifier's near-duplicate merging cannot be checked for the dermoscopy sets (as in the v3 protocol).
 - Using the rejector on the website would be a later, separate decision.
+
+## Note added 24 Dec 2026: PAD-UFES-20, an independent "should reject" set
+Added after the test half had been scored (493 of 500 SCIN rejected) and **before any PAD-UFES-20 image was run through
+the classifier or the rejector**. PAD-UFES-20 was only downloaded, counted and hashed before (`datasets-audit`); it was
+not used to train, choose or check anything.
+- **Images:** all 2,298 PAD-UFES-20 images from the ISIC archive (smartphone close-up photos of skin lesions, CC-BY,
+  Federal University of Espirito Santo), 1,373 patients. All "should reject". No ISIC ID overlap with the classifier's
+  training files (`datasets-audit`).
+- **Same model and cut-off** as frozen in `frozen_rejector.json`; nothing is fitted or tuned. Images are processed as
+  above (upload cleaning, full decoding, submitted as dermoscopic).
+- **Scored once** (the script refuses to run if its results file exists). **Reported:** share rejected with a 95 %
+  interval by patient (cluster bootstrap; Wilson where 0 or all), the same split by diagnosis (`diagnosis_3`, else
+  `diagnosis_1`), and how many of the images that get through also pass every other per-image check.
+- Nothing is changed after scoring.
