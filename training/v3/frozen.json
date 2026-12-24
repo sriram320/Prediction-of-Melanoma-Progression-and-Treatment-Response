@@ -1,0 +1,283 @@
+{
+ "status": "frozen before any test lesion was scored",
+ "frozen_at": "2026-12-23T19:02:13",
+ "protocol": "training/v3/PROTOCOL.md",
+ "protocol_commit": "85447776c9dd322c8116bd6f302de77f1bd9dcb1",
+ "software": {
+  "python": "3.11.9",
+  "numpy": "2.2.6",
+  "pandas": "2.2.3",
+  "scikit_learn": "1.5.2"
+ },
+ "data": {
+  "training": {
+   "lesions": 6682,
+   "scored": 6648,
+   "melanomas_scored": 40,
+   "patients_scored": 599
+  },
+  "calibration": {
+   "lesions": 3117,
+   "scored": 3101,
+   "melanomas_scored": 22,
+   "patients_scored": 395,
+   "passing_image_outline_alignment": 2186,
+   "used_for_conformal_and_cutoffs": 2076,
+   "melanomas_used": 15
+  },
+  "scored_means": "2 or more visits with a lesion found (Vyshnavi's lesion_features); others get no score and are referred"
+ },
+ "stage1": {
+  "features": [
+   "months",
+   "n_visits",
+   "log_area_frac_change",
+   "chg_pattern_max_step",
+   "chg_pattern_change",
+   "chg_outline_iou",
+   "chg_new_area_frac",
+   "chg_lost_area_frac",
+   "chg_align_ncc",
+   "chg_align_ok",
+   "d_asymmetry",
+   "d_compactness",
+   "d_radial_cv",
+   "d_solidity",
+   "d_colour_heterogeneity",
+   "d_n_colours",
+   "d_dark_frac",
+   "d_blue_gray_frac",
+   "d_dE_skin",
+   "d_L_std",
+   "d_glcm_contrast",
+   "d_lbp_entropy",
+   "last_asymmetry",
+   "last_compactness",
+   "last_radial_cv",
+   "last_solidity",
+   "last_colour_heterogeneity",
+   "last_n_colours",
+   "last_dark_frac",
+   "last_blue_gray_frac",
+   "last_dE_skin",
+   "last_L_std",
+   "last_glcm_contrast",
+   "last_lbp_entropy"
+  ],
+  "family": "forest",
+  "setting": {
+   "max_depth": 6,
+   "min_samples_leaf": 20,
+   "max_features": 0.3
+  },
+  "cv_auroc": 0.8802991323648103,
+  "best_per_family": {
+   "logistic": {
+    "cv_auroc": 0.8424939467312349,
+    "setting": {
+     "C": 0.01
+    }
+   },
+   "boosting": {
+    "cv_auroc": 0.8740768765133172,
+    "setting": {
+     "max_depth": 2,
+     "learning_rate": 0.03,
+     "max_iter": 100,
+     "l2_regularization": 1
+    }
+   },
+   "forest": {
+    "cv_auroc": 0.8802991323648103,
+    "setting": {
+     "max_depth": 6,
+     "min_samples_leaf": 20,
+     "max_features": 0.3
+    }
+   }
+  },
+  "cv_table": "training/v3/cv_stage1.csv",
+  "cv": "3 x 5 patient-grouped folds (vyshnavi folds(), seeds [0, 1, 2]); AUROC of pooled out-of-fold scores per repeat, mean over repeats",
+  "tie_break": "within 0.005: logistic, then boosting, then forest",
+  "fixed": {
+   "class_weight": "balanced",
+   "boosting": {
+    "min_samples_leaf": 20,
+    "early_stopping": false
+   },
+   "forest": {
+    "n_estimators": 300
+   },
+   "logistic": "median imputation + missing indicators + standardising"
+  },
+  "members": [
+   {
+    "file": "stage1_member_0.json",
+    "sha256": "e8831504b8d318506c79ac5f156ebc8aec23ca76dd767960e7685f8182dd4f8f",
+    "bootstrap_seed": 0,
+    "rows": 7229,
+    "patients": 378,
+    "melanomas": 45,
+    "parity_max_abs_diff": 8.881784197001252e-16
+   },
+   {
+    "file": "stage1_member_1.json",
+    "sha256": "696d2b86ac7e006eb0140162981bdcf5d0e40e4078fdb3a8ef5ed98288fa31b3",
+    "bootstrap_seed": 1,
+    "rows": 6223,
+    "patients": 382,
+    "melanomas": 44,
+    "parity_max_abs_diff": 4.773959005888173e-15
+   },
+   {
+    "file": "stage1_member_2.json",
+    "sha256": "8ab84412668926adee9ca795c3c6345f80b70cc9ffaa1b7ea52cdb26ca21a73d",
+    "bootstrap_seed": 2,
+    "rows": 7088,
+    "patients": 373,
+    "melanomas": 25,
+    "parity_max_abs_diff": 3.1086244689504383e-15
+   },
+   {
+    "file": "stage1_member_3.json",
+    "sha256": "87abf3cada2ab4aacd985704994738cc4c96cbbefb9342d6f3d871cc90cff190",
+    "bootstrap_seed": 3,
+    "rows": 6600,
+    "patients": 387,
+    "melanomas": 48,
+    "parity_max_abs_diff": 3.774758283725532e-15
+   },
+   {
+    "file": "stage1_member_4.json",
+    "sha256": "5c54c8b0d8f33c0484202d71a2b123fb1a78c666c8fc3732e1f02e91edd9eb53",
+    "bootstrap_seed": 4,
+    "rows": 6347,
+    "patients": 383,
+    "melanomas": 40,
+    "parity_max_abs_diff": 3.3306690738754696e-16
+   }
+  ]
+ },
+ "stage2": {
+  "file": "stage2.json",
+  "sha256": "3b29cf7ba300492a06b9f4fe1a5eb348059cc525420bec233f61cdb935ae235b",
+  "C": 1.0,
+  "class_weight": null,
+  "logit_clip": 1e-06,
+  "inputs": [
+   "logit(p_last)",
+   "logit(p_max)",
+   "logit(mean of the 5 stage-1 member probabilities)"
+  ],
+  "cross_fit": "5 patient-grouped folds on scored calibration lesions (seed 0); scaler fitted inside each fold",
+  "refit": "all scored calibration lesions",
+  "parity_max_abs_diff": 5.551115123125783e-17
+ },
+ "risk": "stage 2 applied to the mean stage-1 probability",
+ "disagreement": {
+  "measure": "relative",
+  "limit": 0.08126368685753482,
+  "both_measures": {
+   "absolute": {
+    "limit": 0.001819397445444711,
+    "reaching_check": 2186,
+    "melanomas_reaching": 16,
+    "stopped": 110,
+    "stopped_melanomas": 15,
+    "stopped_benign": 95
+   },
+   "relative": {
+    "limit": 0.08126368685753482,
+    "reaching_check": 2186,
+    "melanomas_reaching": 16,
+    "stopped": 110,
+    "stopped_melanomas": 1,
+    "stopped_benign": 109
+   }
+  },
+  "absolute": "mutual information (bits) between the 5 final scores (each stage-1 member through stage 2)",
+  "relative": "mutual information / entropy of the mean of the 5 final scores",
+  "rule": "amendment of 23 Dec 2026: relative measure if it stops at most half of the calibration melanomas reaching the check, otherwise the absolute measure with option 1",
+  "fitted_on": "2186 scored calibration lesions passing the image, outline and alignment checks (out-of-fold)"
+ },
+ "conformal": {
+  "alpha": 0.1,
+  "score": "1 - probability of the true outcome",
+  "quantiles": {
+   "benign": 0.00397668459207565,
+   "melanoma": 0.9899524009778838
+  },
+  "n": {
+   "benign": 2061,
+   "melanoma": 15
+  },
+  "rule": "index ceil((n+1)(1-alpha)) of the sorted scores of each outcome"
+ },
+ "thresholds": {
+  "t1": 0.010047599022116155,
+  "t2": 0.010673530653802828,
+  "t1_rule": "largest cut-off with at least ceil(0.95 n) = 15 of 15 calibration melanomas at or above",
+  "t2_rule": "0.95 quantile (numpy, linear) of benign calibration scores; t2 = max(t2, t1)",
+  "categories": "risk < t1 routine monitoring; < t2 shortened interval; otherwise specialist referral"
+ },
+ "safety_limits": {
+  "sharpness_min": 11.059088973999023,
+  "glare_max": 0.11297777777777847,
+  "tau_ood": 15.442411422729492,
+  "mask_area_min": 30,
+  "mask_confidence_min": 0.85,
+  "align_ncc_min": 0.5
+ },
+ "calibration_summary": {
+  "outcome_by_label": {
+   "melanoma": {
+    "specialist": 14,
+    "shortened": 1,
+    "routine": 0,
+    "no category": 7
+   },
+   "benign": {
+    "specialist": 104,
+    "shortened": 3,
+    "routine": 1855,
+    "no category": 1117
+   }
+  },
+  "reasons": {
+   "analysis_failed": 0,
+   "low_image_quality": 280,
+   "out_of_distribution": 38,
+   "no_lesion_found": 47,
+   "outline_low_confidence": 740,
+   "registration_uncertain": 316,
+   "model_disagreement": 126,
+   "ambiguous_prediction": 179
+  },
+  "note": "out-of-fold calibration scores; in-sample for the disagreement limit, conformal quantiles and cut-offs"
+ },
+ "parity": {
+  "stage1_max_abs_diff_train_and_calibration": 4.773959005888173e-15,
+  "stage2_max_abs_diff": 5.551115123125783e-17,
+  "test_rows": "checked when the test set is scored, after approval"
+ },
+ "interpretations": [
+  "Safety checks are applied to every visit of a lesion (v3 uses every visit for its features).",
+  "Stage 2 is fitted on all scored calibration lesions; the safety checks select the lesions for the rules, not for stage 2.",
+  "Stage 2 is unweighted (no class weights), so its output is a calibrated probability.",
+  "Order of the rules: disagreement limit on lesions passing the image/outline/alignment checks; conformal quantiles and cut-offs on those that also pass the disagreement check (relative measure) or on all lesions reaching the disagreement check (absolute measure, option 1). The conformal set itself does not select lesions for the cut-offs.",
+  "Model outputs are named benign / melanoma here; the website mapping is decided in the adapter step.",
+  "Logits are clipped at 1e-06 (Vyshnavi's features keep her own 1e-5 clip inside logit_change_per_year, which stage 1 does not use)."
+ ],
+ "model_files": {
+  "folder": "training/data/v3/model (git-ignored)",
+  "files": [
+   "stage1_member_0.json",
+   "stage1_member_1.json",
+   "stage1_member_2.json",
+   "stage1_member_3.json",
+   "stage1_member_4.json",
+   "stage2.json"
+  ]
+ },
+ "run_minutes": 3.4
+}

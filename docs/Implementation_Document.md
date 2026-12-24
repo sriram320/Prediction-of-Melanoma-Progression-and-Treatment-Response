@@ -234,6 +234,17 @@ set and an out-of-distribution score, trained on simulated sequences until real 
 longitudinal dataset) is available; (4) the `longitudinal` adapter, test vectors and model card. The 430-image ISIC
 2017 test set of Weeks 5-9 is kept for final scores so results stay comparable with the weekly reports.
 
+### 7.6 Model v3 on real follow-up (WP1, branch `v3-full-system`, not in the website yet)
+v3 is trained on **real** serial dermoscopy from the ISIC archive (11,682 lesions, 1,135 patients, 82 melanomas), split
+by patient into training, calibration and test sets, following the committed protocol `training/v3/PROTOCOL.md`. A
+random forest scores 34 change features between aligned visits; a small logistic model then combines it with the
+latest and highest single-image melanoma probability. All v2 safety checks stay on, plus an alignment-quality check.
+The frozen model (`training/v3/frozen.json`) was scored once on 1,883 test lesions (20 melanomas): AUROC 0.897
+(0.781-0.977), not shown to be better than the latest image alone (+0.025, interval -0.011 to +0.066) or than v2
+(+0.100, -0.020 to +0.228). With every check on, 62% of lesions get a category (v2: 7.6%), and 3 of the 20 melanomas
+end in routine monitoring. Full results and methods: `results/v3_2026-12-23/`. The website still runs v2; v3 will be
+added beside it as `MODEL_VERSION=v3` only after the user agrees.
+
 ---
 
 ## 8. Core workflows
@@ -391,7 +402,9 @@ visits: on 415 ISIC 2017 test lesions AUROC 0.961 [0.942-0.977], against 0.743 f
 single image. This shows the method works on simulated change; it is not clinical performance. Its main weakness is
 melanoma without visible change: 6 of 17 such test lesions end in routine monitoring. Step 4, the `longitudinal`
 adapter, is verified end to end on the website (upload, analysis in about 8 s for 5 visits on CPU, review, PDF). The mock
-stays the default until the team switches. Next: real serial dermoscopy data and P7 (hardening).
+stays the default until the team switches. Since then (2026-12-14) model v2 is the website default, and on
+2026-12-23 model v3 was trained and tested on real ISIC serial dermoscopy (section 7.6; not in the website yet).
+Next: the v3 adapter beside v2, the remaining work packages in `docs/PROJECT_PLAN.md`, and P7 (hardening).
 
 | Phase | Deliverable | Done when |
 |---|---|---|
