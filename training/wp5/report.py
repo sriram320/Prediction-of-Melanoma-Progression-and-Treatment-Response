@@ -69,7 +69,7 @@ def main():
         res["distance"][f"auroc_scin_vs_{s}"] = float((r[:n1].sum() - n1 * (n1 + 1) / 2) / (n1 * n0))
     res["scin_by_shot"] = {str(k): share(~g.unfamiliar.astype(bool), g.unit.to_numpy()) for k, g in sc.groupby("shot")}
 
-    # B: near-copy upper bound, out of every development SCIN image
+    # B: near-copy upper bound, out of every sampled SCIN image
     b = sc.B if "B" in sc else pd.Series([None] * len(sc), index=sc.index)
     cat = b.map(lambda x: x.get("category") if isinstance(x, dict) else None)
     B = {"images": int(len(sc)), "passed_unfamiliar_and_run": int(b.map(lambda x: isinstance(x, dict)).sum()),

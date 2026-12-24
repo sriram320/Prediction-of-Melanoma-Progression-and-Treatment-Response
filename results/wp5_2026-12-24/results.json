@@ -1,0 +1,255 @@
+{
+ "protocol": "training/wp5/PROTOCOL.md",
+ "tau_ood": 15.442411422729492,
+ "upload_errors": 0,
+ "images": {
+  "scin": 500,
+  "serial": 250,
+  "milk": 250
+ },
+ "sets": {
+  "scin": {
+   "unfamiliar_rejected": {
+    "count": 8,
+    "of": 500,
+    "share": 0.016,
+    "ci": [
+     0.006,
+     0.028
+    ],
+    "interval": "cluster bootstrap"
+   },
+   "passes_unfamiliar": {
+    "count": 492,
+    "of": 500,
+    "share": 0.984,
+    "ci": [
+     0.972,
+     0.994
+    ],
+    "interval": "cluster bootstrap"
+   },
+   "low_quality": {
+    "count": 12,
+    "of": 500,
+    "share": 0.024,
+    "ci": [
+     0.012,
+     0.038
+    ],
+    "interval": "cluster bootstrap"
+   },
+   "outline_unsure": {
+    "count": 431,
+    "of": 500,
+    "share": 0.862,
+    "ci": [
+     0.832,
+     0.892
+    ],
+    "interval": "cluster bootstrap"
+   },
+   "passes_every_check": {
+    "count": 67,
+    "of": 500,
+    "share": 0.134,
+    "ci": [
+     0.104,
+     0.164
+    ],
+    "interval": "cluster bootstrap"
+   }
+  },
+  "serial": {
+   "unfamiliar_rejected": {
+    "count": 1,
+    "of": 250,
+    "share": 0.004,
+    "ci": [
+     0.0,
+     0.013333333333333334
+    ],
+    "interval": "cluster bootstrap"
+   },
+   "passes_unfamiliar": {
+    "count": 249,
+    "of": 250,
+    "share": 0.996,
+    "ci": [
+     0.9866666666666667,
+     1.0
+    ],
+    "interval": "cluster bootstrap"
+   },
+   "low_quality": {
+    "count": 20,
+    "of": 250,
+    "share": 0.08,
+    "ci": [
+     0.039366218928516286,
+     0.13365319770709222
+    ],
+    "interval": "cluster bootstrap"
+   },
+   "outline_unsure": {
+    "count": 37,
+    "of": 250,
+    "share": 0.148,
+    "ci": [
+     0.10082862141138983,
+     0.20512820512820512
+    ],
+    "interval": "cluster bootstrap"
+   },
+   "passes_every_check": {
+    "count": 196,
+    "of": 250,
+    "share": 0.784,
+    "ci": [
+     0.7109909542999228,
+     0.8432083848488254
+    ],
+    "interval": "cluster bootstrap"
+   }
+  },
+  "milk": {
+   "unfamiliar_rejected": {
+    "count": 0,
+    "of": 250,
+    "share": 0.0,
+    "ci": [
+     8.673617379884035e-19,
+     0.015133299730570739
+    ],
+    "interval": "Wilson"
+   },
+   "passes_unfamiliar": {
+    "count": 250,
+    "of": 250,
+    "share": 1.0,
+    "ci": [
+     0.9848667002694292,
+     0.9999999999999999
+    ],
+    "interval": "Wilson"
+   },
+   "low_quality": {
+    "count": 3,
+    "of": 250,
+    "share": 0.012,
+    "ci": [
+     0.0,
+     0.028
+    ],
+    "interval": "cluster bootstrap"
+   },
+   "outline_unsure": {
+    "count": 96,
+    "of": 250,
+    "share": 0.384,
+    "ci": [
+     0.324,
+     0.444
+    ],
+    "interval": "cluster bootstrap"
+   },
+   "passes_every_check": {
+    "count": 152,
+    "of": 250,
+    "share": 0.608,
+    "ci": [
+     0.548,
+     0.668
+    ],
+    "interval": "cluster bootstrap"
+   }
+  }
+ },
+ "distance": {
+  "scin": {
+   "p5": 8.49,
+   "p25": 9.65,
+   "p50": 10.57,
+   "p75": 11.81,
+   "p95": 13.81
+  },
+  "serial": {
+   "p5": 6.06,
+   "p25": 7.13,
+   "p50": 8.16,
+   "p75": 9.47,
+   "p95": 11.31
+  },
+  "milk": {
+   "p5": 6.76,
+   "p25": 7.51,
+   "p50": 8.55,
+   "p75": 9.65,
+   "p95": 11.55
+  },
+  "auroc_scin_vs_serial": 0.85136,
+  "auroc_scin_vs_milk": 0.828048
+ },
+ "scin_by_shot": {
+  "AT_AN_ANGLE": {
+   "count": 111,
+   "of": 113,
+   "share": 0.9823008849557522,
+   "ci": [
+    0.9557522123893806,
+    1.0
+   ],
+   "interval": "cluster bootstrap"
+  },
+  "AT_DISTANCE": {
+   "count": 77,
+   "of": 79,
+   "share": 0.9746835443037974,
+   "ci": [
+    0.9367088607594937,
+    1.0
+   ],
+   "interval": "cluster bootstrap"
+  },
+  "CLOSE_UP": {
+   "count": 304,
+   "of": 308,
+   "share": 0.987012987012987,
+   "ci": [
+    0.974025974025974,
+    0.9967532467532467
+   ],
+   "interval": "cluster bootstrap"
+  }
+ },
+ "category_B_near_copy": {
+  "images": 500,
+  "passed_unfamiliar_and_run": 492,
+  "any_category": {
+   "count": 54,
+   "of": 500,
+   "share": 0.108,
+   "ci": [
+    0.082,
+    0.136
+   ],
+   "interval": "cluster bootstrap"
+  },
+  "by_category": {
+   "routine_monitoring": 37,
+   "shortened_interval": 9,
+   "specialist_referral": 8
+  },
+  "reasons_among_images_run": {
+   "ambiguous_prediction": 44,
+   "segmentation_low_confidence": 424,
+   "low_image_quality": 11,
+   "model_disagreement": 53,
+   "registration_uncertain": 54
+  }
+ },
+ "full_path_check": {
+  "images": 30,
+  "clinical_label_rejected": 30
+ }
+}
