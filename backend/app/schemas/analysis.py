@@ -77,6 +77,7 @@ class PredictionOut(BaseModel):
     uncertainty_score: float | None
     referral_flag: bool
     reason_codes: list[str]
+    refused_visit_dates: list[date] = []  # with `not_dermoscopy`: the visits whose image was refused
     modality_mask: dict
     treatment_response: str | None
     inference_ms: int | None

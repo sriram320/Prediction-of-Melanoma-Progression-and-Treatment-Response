@@ -73,14 +73,12 @@ class LongitudinalAdapter:
                 self._cache.popitem(last=False)
         return a
 
-    def _refused(self, pictures: list[np.ndarray]) -> tuple[bool, list]:
-        """(is any picture not dermoscopy, encode() results to reuse). Runs the classifier only: no outline, no score."""
-        encoded = []
-        for rgb in pictures:
-            encoded.append(self.vision.encode(rgb))
-            if self.rejector.rejects(encoded[-1][1].mean(0)):
-                return True, []
-        return False, encoded
+    def _refused(self, pictures: list[np.ndarray]) -> tuple[list[int], list]:
+        """(positions of the pictures that are not dermoscopy, encode() results to reuse). Runs the classifier only: no
+        outline, no score. Pictures labelled clinical are included, because predict() outlines and aligns them too and
+        scores them in a visit without dermoscopy."""
+        encoded = [self.vision.encode(rgb) for rgb in pictures]
+        return [k for k, e in enumerate(encoded) if self.rejector.rejects(e[1].mean(0))], encoded
 
     def _quality(self, a) -> tuple[float, list[str]]:
         c = self.checks
@@ -110,7 +108,7 @@ class LongitudinalAdapter:
             refused, encoded = self._refused([images[i] for i in ids])
             if refused:
                 return PredictionOutput(model_name=self.name, model_version=self.version, is_mock=False, referral_flag=True,
-                                        reason_codes=["not_dermoscopy"])
+                                        reason_codes=["not_dermoscopy"], refused_image_ids=[ids[k] for k in refused])
         analyses = {i: self._analyse(images[i], e) for i, e in zip(ids, encoded)}
         chosen = [next((i for i in v.images if i.modality == "dermoscopic"), v.images[0]) for v in visits]
         main = [analyses[i.image_id] for i in chosen]

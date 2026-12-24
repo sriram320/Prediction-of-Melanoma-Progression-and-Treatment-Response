@@ -86,6 +86,7 @@ class ReportContext:
     referral_flag: bool = False
     is_baseline: bool = False
     reason_codes: list[str] = field(default_factory=list)
+    refused_visit_dates: list[date] = field(default_factory=list)
     review_decision: str | None = None
     review_reason: str | None = None
     change_summary: list[str] = field(default_factory=list)
@@ -267,6 +268,8 @@ def render(ctx: ReportContext, variant: str) -> bytes:
                 ai = "Referred to clinician: trained model files not found"
             elif "not_dermoscopy" in ctx.reason_codes:
                 ai = NOT_DERMOSCOPY
+                if ctx.refused_visit_dates:
+                    ai += " Refused image: visit of " + ", ".join(f"{d:%d %b %Y}" for d in ctx.refused_visit_dates) + "."
             elif ctx.is_baseline:
                 ai = "baseline only (one visit), no risk estimate"
             elif ctx.referral_flag:

@@ -140,7 +140,8 @@ def apply_safety_wrapper(output: PredictionOutput | None, error: str | None, *, 
 
     if "not_dermoscopy" in output.reason_codes:
         empty = PredictionOutput(model_name=output.model_name, model_version=output.model_version, is_mock=output.is_mock,
-                                 referral_flag=True, reason_codes=["not_dermoscopy"])
+                                 referral_flag=True, reason_codes=["not_dermoscopy"],
+                                 refused_image_ids=output.refused_image_ids)
         return SafeResult(is_baseline=baseline, risk_score=None, risk_category=None, change_score=None,
                           uncertainty_score=None, referral_flag=True, reason_codes=["not_dermoscopy"], output=empty)
 

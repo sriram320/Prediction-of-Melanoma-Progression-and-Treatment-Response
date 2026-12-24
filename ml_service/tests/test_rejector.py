@@ -60,16 +60,30 @@ def picture(value):
     return np.full((8, 8, 3), value, np.uint8)
 
 
-@pytest.mark.parametrize("values", [[200], [200, 10], [10, 200], [10, 20, 200]])
-def test_one_refused_picture_stops_the_whole_analysis(stub, values):
+@pytest.mark.parametrize("values,refused", [([200], ["i0"]), ([200, 10], ["i0"]), ([10, 200], ["i1"]), ([200, 10, 200], ["i0", "i2"])])
+def test_one_refused_picture_stops_the_whole_analysis_and_every_refused_one_is_named(stub, values, refused):
     out = predict(stub, [picture(v) for v in values])  # Analysed would be raised if anything were outlined or scored
-    assert out.referral_flag and out.reason_codes == ["not_dermoscopy"]
+    assert out.referral_flag and out.reason_codes == ["not_dermoscopy"] and out.refused_image_ids == refused
     assert (out.risk_score, out.risk_category, out.change_score, out.uncertainty_score) == (None,) * 4
     assert out.images == [] and out.visits == [] and out.saliency_png_b64 is None and out.difference_map_png_b64 is None
 
 
 def test_a_picture_labelled_clinical_is_checked_too(stub):
     assert predict(stub, [picture(10), picture(200)], ["dermoscopic", "clinical_photo"]).reason_codes == ["not_dermoscopy"]
+
+
+@needs_v2
+def test_clinical_pictures_are_outlined_and_aligned_so_they_must_stay_checked():
+    """If this fails because clinical pictures are no longer used, the rejector may skip them."""
+    import io
+
+    from PIL import Image
+    a = LongitudinalAdapter()
+    a.load(V2)
+    a.rejector = None  # look at what happens to pictures that get past it
+    rgb = [p if isinstance(p, np.ndarray) else np.asarray(Image.open(io.BytesIO(p)).convert("RGB")) for p in (lesion(60, seed=1), lesion(62, seed=2))]
+    out = predict(a, rgb, ["dermoscopic", "clinical_photo"])
+    assert out.images[1].image_id == "i1" and out.images[1].registration_transform is not None
 
 
 def test_accepted_pictures_go_on_to_the_analysis_after_all_were_checked(stub):

@@ -80,6 +80,7 @@ class PredictionOutput(BaseModel):
     uncertainty_score: Optional[float] = Field(None, ge=0, le=1)
     referral_flag: bool = False
     reason_codes: list[ReasonCode] = []
+    refused_image_ids: list[str] = []  # with `not_dermoscopy`: the images that do not look like dermoscopy
     attention_weights: dict[str, float] = {}  # visit_id -> weight (sum ~1)
     difference_map_png_b64: Optional[str] = None
     saliency_png_b64: Optional[str] = None

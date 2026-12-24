@@ -1,12 +1,13 @@
 """Reading predictions, explanations and jobs. AI results are for hospital admins and doctors only."""
 import uuid
+from datetime import date
 
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.deps import Scope
 from app.core.errors import not_found
-from app.models import (ClinicianReview, Explanation, InferenceJob, Lesion, ModelVersion, Patient, PatientIdentity,
+from app.models import (ClinicianReview, Explanation, Image, InferenceJob, Lesion, ModelVersion, Patient, PatientIdentity,
                         Prediction, User, Visit)
 from app.schemas.analysis import (ExplanationOut, JobBrief, JobDetailOut, JobListItem, JobOut, ModelInfo,
                                   PredictionOut, VisitFeatures)
@@ -43,6 +44,21 @@ async def latest_review(db: AsyncSession, prediction_id: uuid.UUID) -> ReviewOut
     return reviews[0] if reviews else None
 
 
+async def refused_visit_dates(db: AsyncSession, pred: Prediction) -> list[date]:
+    """Dates of the visits whose image the model refused as "not dermoscopy", oldest first."""
+    ids = []
+    for i in (pred.raw_output or {}).get("refused_image_ids") or []:
+        try:
+            ids.append(uuid.UUID(i))
+        except ValueError:
+            continue
+    if not ids:
+        return []
+    return list((await db.scalars(select(Visit.visit_date).join(Image, Image.visit_id == Visit.id)
+                                  .where(Image.id.in_(ids), Visit.lesion_id == pred.lesion_id)
+                                  .distinct().order_by(Visit.visit_date))).all())
+
+
 async def prediction_out(db: AsyncSession, pred: Prediction) -> PredictionOut:
     raw = pred.raw_output or {}
     visit_dates = dict((await db.execute(select(Visit.id, Visit.visit_date)
@@ -63,7 +79,8 @@ async def prediction_out(db: AsyncSession, pred: Prediction) -> PredictionOut:
         job_id=pred.job_id, model=await model_info(db, pred.model_version_id), is_baseline=pred.is_baseline,
         risk_score=_float(pred.risk_score), risk_category=pred.risk_category, change_score=_float(pred.change_score),
         uncertainty_score=_float(pred.uncertainty_score), referral_flag=pred.referral_flag,
-        reason_codes=list(pred.reason_codes or []), modality_mask=pred.modality_mask or {},
+        reason_codes=list(pred.reason_codes or []), refused_visit_dates=await refused_visit_dates(db, pred),
+        modality_mask=pred.modality_mask or {},
         treatment_response=pred.treatment_response, inference_ms=pred.inference_ms, created_at=pred.created_at,
         visit_features=features, mock_reason=raw.get("mock_reason"), model_error=raw.get("error"), reviewed=review is not None,
         latest_review=review)

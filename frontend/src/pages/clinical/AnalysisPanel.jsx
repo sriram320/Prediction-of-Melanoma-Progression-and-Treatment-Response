@@ -56,6 +56,9 @@ function Verdict({ p }) {
         <div>
           <div className="verdict__title">Not analysed</div>
           <p>{NOT_DERMOSCOPY}</p>
+          {p.refused_visit_dates?.length > 0 && (
+            <p>Refused image: visit of <strong>{p.refused_visit_dates.map(formatDate).join(", ")}</strong>.</p>
+          )}
         </div>
       </div>
     );

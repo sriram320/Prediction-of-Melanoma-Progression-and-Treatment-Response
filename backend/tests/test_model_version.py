@@ -180,18 +180,29 @@ def test_a_picture_that_is_not_dermoscopy_gives_no_result_on_the_card_or_the_pdf
     answer = {"model_name": NAME, "model_version": "v2", "is_mock": False, "risk_score": 0.1, "risk_category": "routine_monitoring",
               "change_score": 0.1, "uncertainty_score": 0.1, "reason_codes": ["low_image_quality", "not_dermoscopy"],
               "change_summary": ["Stable."], "treatment_response": "pending"}
-    monkeypatch.setattr(ml_client, "transport", httpx.MockTransport(lambda request: httpx.Response(200, json=answer)))
+    refuse = {}
+
+    def reply(request):
+        """The ml-service refuses the picture of the chosen visit; an id it made up must be ignored."""
+        body = request.read()
+        visits = json.JSONDecoder().raw_decode(body[body.index(b'{"lesion_ref"'):].decode("latin-1"))[0]["visits"]
+        ids = [visits[refuse["visit"]]["images"][0]["image_id"], "not-an-id", "00000000-0000-0000-0000-000000000000"]
+        refuse["date"] = visits[refuse["visit"]]["visit_date"]
+        return httpx.Response(200, json={**answer, "refused_image_ids": ids})
+
+    monkeypatch.setattr(ml_client, "transport", httpx.MockTransport(reply))
     monkeypatch.setattr(report_pdf, "_fonts", lambda: (None, None))  # core font: text stays greppable
     original = report_pdf._ReportPDF.__init__
     monkeypatch.setattr(report_pdf._ReportPDF, "__init__",
                         lambda self, ctx, variant: (original(self, ctx, variant), self.set_compression(False))[0])
     tech, doctor = staff_login(client, "tech@demo.example"), staff_login(client, "doctor@demo.example")
-    for visits in (1, 2):
+    for visits, refuse["visit"] in ((1, 0), (3, 1)):
         _, lesion, _ = lesion_with_visits(client, tech, visits)
         analyse(client, tech, lesion["id"])
         run_worker()
         pred = client.get(f"{API}/lesions/{lesion['id']}/timeline", headers=auth(doctor)).json()["latest_prediction"]
         assert pred["referral_flag"] is True and pred["reason_codes"] == ["not_dermoscopy"]
+        assert pred["refused_visit_dates"] == [refuse["date"]]  # only the refused visit is named
         assert all(pred[k] is None for k in ("risk_category", "risk_score", "change_score", "uncertainty_score"))
         exp = client.get(f"{API}/predictions/{pred['id']}/explanation", headers=auth(doctor)).json()
         assert exp["change_summary"] == [] and exp["saliency_file_id"] is None and exp["difference_map_file_id"] is None
@@ -206,6 +217,7 @@ def test_a_picture_that_is_not_dermoscopy_gives_no_result_on_the_card_or_the_pdf
     assert client.post(f"{API}/reports/{report['id']}/sign", headers=auth(doctor)).json()["status"] == "signed"
     pdf = client.get(f"{API}/reports/{report['id']}/pdf?variant=clinician", headers=auth(doctor)).content
     assert b"This does not look like a dermoscopy image" in pdf and b"risk score" not in pdf
+    assert b"Refused image" in pdf
 
 
 def test_the_website_shows_the_agreed_sentence():
