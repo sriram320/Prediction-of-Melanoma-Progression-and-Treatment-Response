@@ -4,6 +4,11 @@ Protocol: `training/wp6/PROTOCOL.md`. Trained on Liu only, frozen and committed,
 
 **The model was shown to be better than chance. It was not shown to be better than mutation burden alone.**
 
+**How to read this (added after the test; no number changed).** The first sentence follows the rule fixed in the protocol, but the
+evidence is weak. In cross-validation on Liu, the study it was trained on, the model was at chance (0.49). The heaviest
+regularisation was chosen, so its weights are close to zero. Neither test study alone excludes chance, and the pooled interval starts
+at 0.53. This does not show a useful predictor of response; it needs more patients to confirm or reject.
+
 | Test study | Patients | Responders | Model AUROC (95 %) | Mutation burden alone (95 %) | Difference (95 %) |
 |---|---|---|---|---|---|
 | Riaz 2017 | 42 | 10 | 0.66 (0.47 to 0.84) | 0.63 (0.44 to 0.81) | +0.03 (-0.15 to +0.25) |
