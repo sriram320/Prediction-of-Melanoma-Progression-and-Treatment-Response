@@ -73,16 +73,33 @@ def embed_one(row):
     return row["set"], row["name"], row["case"], row["unit"], emb.astype(np.float32)
 
 
-def embed(role, todo):
-    got, t0, last = [], time.time(), 0.0
+def embed(role, todo, parts=None):
+    """Embeddings in the order of `todo`. With `parts`, every 200 are saved there and a restarted run skips them."""
+    done = {}
+    if parts:
+        parts.mkdir(parents=True, exist_ok=True)
+        for f in sorted(parts.glob("part_*.npz")):
+            z = np.load(f)
+            done.update({(a, b, k): (a, b, k, u, e) for a, b, k, u, e in zip(z["set"], z["name"], z["case"], z["unit"], z["emb"])})
+    left_over = [r for r in todo if (r["set"], r["name"], r["case"]) not in done]
+    if done:
+        say(f"embeddings ({role}): {len(done):,} saved earlier, {len(left_over):,} to go")
+    got, t0, last, batch = [], time.time(), 0.0, []
     with Pool(PROCS, initializer=c.start, maxtasksperchild=500) as pool:
-        for r in pool.imap(embed_one, todo, chunksize=4):
+        for r in pool.imap(embed_one, left_over, chunksize=4):
             got.append(r)
-            if time.time() - last >= 10 or len(got) == len(todo):
-                left = (time.time() - t0) / len(got) * (len(todo) - len(got))
-                say(f"embeddings ({role}): {len(got):,}/{len(todo):,} | time left {int(left // 60)}m {int(left % 60):02d}s")
+            batch.append(r)
+            if parts and (len(batch) >= 200 or len(got) == len(left_over)):
+                n = len(list(parts.glob("part_*.npz")))
+                np.savez(parts / f"part_{n:03d}.npz", set=[g[0] for g in batch], name=[g[1] for g in batch],
+                         case=[g[2] for g in batch], unit=[g[3] for g in batch], emb=np.stack([g[4] for g in batch]))
+                batch = []
+            if time.time() - last >= 10 or len(got) == len(left_over):
+                left = (time.time() - t0) / len(got) * (len(left_over) - len(got))
+                say(f"embeddings ({role}): {len(done) + len(got):,}/{len(todo):,} | time left {int(left // 60)}m {int(left % 60):02d}s")
                 last = time.time()
-    return got
+    done.update({(g[0], g[1], g[2]): g for g in got})
+    return [done[(r["set"], r["name"], r["case"])] for r in todo]
 
 
 def embed_train():
@@ -90,7 +107,7 @@ def embed_train():
     if out.exists():
         say("training embeddings already saved")
         return
-    got = embed("train", rows("train"))
+    got = embed("train", rows("train"), parts=WORK / "rejector_parts")
     np.savez(out, set=[g[0] for g in got], name=[g[1] for g in got], unit=[g[3] for g in got], emb=np.stack([g[4] for g in got]))
 
 
