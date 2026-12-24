@@ -1,0 +1,60 @@
+{
+ "model": "L2 logistic regression, inputs standardised within the study",
+ "inputs": [
+  "log2(TMB + 1)",
+  "IglesiaVincent_CD8",
+  "Module3_IFN_Score",
+  "MHC_Class_II",
+  "TGFB_Score"
+ ],
+ "coef": [
+  0.007477453245146468,
+  0.0008519897570055855,
+  -0.0005069806263693973,
+  0.005658088248487685,
+  -0.003070615463303056
+ ],
+ "intercept": -1.014979637830935e-05,
+ "C": 0.001,
+ "cv_auroc_mean_sd": {
+  "0.001": [
+   0.48784246575342455,
+   0.034998103876830465
+  ],
+  "0.01": [
+   0.4905251141552511,
+   0.03328200702978929
+  ],
+  "0.1": [
+   0.48714326484018267,
+   0.03164264274467744
+  ],
+  "1.0": [
+   0.47728310502283094,
+   0.0301554660029572
+  ],
+  "10.0": [
+   0.47487157534246577,
+   0.030616237642099985
+  ]
+ },
+ "liu_tmb_auroc": 0.5906107305936074,
+ "trained_on": {
+  "patients": 122,
+  "samples": 122,
+  "pre_treatment_patients": 121,
+  "missing_response": 0,
+  "missing_tmb": 0,
+  "missing_expression": 0,
+  "included": 121,
+  "responders": 48,
+  "non_responders": 73,
+  "best_response": {
+   "Progressive Disease": 55,
+   "Partial Response": 32,
+   "Stable Disease": 18,
+   "Complete Response": 16
+  }
+ },
+ "sklearn": "1.5.2"
+}
