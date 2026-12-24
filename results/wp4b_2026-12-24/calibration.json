@@ -1,0 +1,103 @@
+{
+ "candidate": "B",
+ "all": {
+  "melanomas": 22,
+  "melanomas_flagged": 11,
+  "benign": 3079,
+  "benign_flagged": 262,
+  "melanoma_share": 0.5,
+  "melanoma_ci": [
+   0.266578947368421,
+   0.6842105263157895
+  ],
+  "benign_share": 0.0850925625202988,
+  "benign_ci": [
+   0.0705485869679984,
+   0.10146128246660659
+  ],
+  "difference": 0.4149074374797012,
+  "difference_ci": [
+   0.176041332220894,
+   0.5972287412781987
+  ],
+  "ratio": 5.875954198473282
+ },
+ "by_visits": {
+  "2": {
+   "melanomas": 19,
+   "melanomas_flagged": 10,
+   "benign": 1008,
+   "benign_flagged": 94,
+   "melanoma_share": 0.5263157894736842,
+   "melanoma_ci": [
+    0.26625000000000004,
+    0.7334210526315784
+   ],
+   "benign_share": 0.09325396825396826,
+   "benign_ci": [
+    0.06999717368961975,
+    0.11955369481357286
+   ],
+   "difference": 0.4330618212197159,
+   "difference_ci": [
+    0.1717218794017691,
+    0.6446823654136548
+   ],
+   "ratio": 5.643896976483762
+  },
+  "3": {
+   "melanomas": 1,
+   "melanomas_flagged": 0,
+   "benign": 664,
+   "benign_flagged": 37,
+   "melanoma_share": 0.0,
+   "melanoma_ci": [
+    0.0,
+    0.0
+   ],
+   "benign_share": 0.05572289156626506,
+   "benign_ci": [
+    0.03566793866057623,
+    0.07802796576433119
+   ],
+   "difference": -0.05572289156626506,
+   "difference_ci": [
+    -0.07685340022296544,
+    -0.035629813714255255
+   ],
+   "ratio": 0.0
+  },
+  "4+": {
+   "melanomas": 2,
+   "melanomas_flagged": 1,
+   "benign": 1407,
+   "benign_flagged": 131,
+   "melanoma_share": 0.5,
+   "melanoma_ci": [
+    0.0,
+    1.0
+   ],
+   "benign_share": 0.09310589907604833,
+   "benign_ci": [
+    0.06923586844005644,
+    0.11867985593716124
+   ],
+   "difference": 0.4068941009239517,
+   "difference_ci": [
+    -0.11137317813801814,
+    0.9228188581273447
+   ],
+   "ratio": 5.370229007633588
+  }
+ },
+ "not_judged": {
+  "melanoma": 2,
+  "benign": 314
+ },
+ "verdict": {
+  "at_least_twice": true,
+  "interval_above_zero": true,
+  "benign_limit_kept": true,
+  "passed": true
+ }
+}
