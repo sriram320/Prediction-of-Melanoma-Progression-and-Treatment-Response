@@ -1,0 +1,95 @@
+{
+ "frozen_sha256": "11d44e783bbb3d668b591caf27f8c541bf880125f00239855142848efc88458f",
+ "cutoff": 0.6521678167188427,
+ "images": 2298,
+ "patients": 1373,
+ "rejected": {
+  "count": 822,
+  "of": 2298,
+  "share": 0.3577023498694517,
+  "ci": [
+   0.3368481083204983,
+   0.3803824688841388
+  ],
+  "interval": "cluster bootstrap"
+ },
+ "by_diagnosis": {
+  "Basal cell carcinoma": {
+   "count": 230,
+   "of": 845,
+   "share": 0.27218934911242604,
+   "ci": [
+    0.24158032780764635,
+    0.3021471106235939
+   ],
+   "interval": "cluster bootstrap"
+  },
+  "Melanoma, NOS": {
+   "count": 9,
+   "of": 52,
+   "share": 0.17307692307692307,
+   "ci": [
+    0.07407407407407407,
+    0.2857142857142857
+   ],
+   "interval": "cluster bootstrap"
+  },
+  "Nevus": {
+   "count": 118,
+   "of": 244,
+   "share": 0.48360655737704916,
+   "ci": [
+    0.4180327868852459,
+    0.5523819124423963
+   ],
+   "interval": "cluster bootstrap"
+  },
+  "Seborrheic keratosis": {
+   "count": 59,
+   "of": 235,
+   "share": 0.251063829787234,
+   "ci": [
+    0.198442807732691,
+    0.30603448275862066
+   ],
+   "interval": "cluster bootstrap"
+  },
+  "Solar or actinic keratosis": {
+   "count": 350,
+   "of": 730,
+   "share": 0.4794520547945205,
+   "ci": [
+    0.4404334504870456,
+    0.5191489361702127
+   ],
+   "interval": "cluster bootstrap"
+  },
+  "Squamous cell carcinoma, NOS": {
+   "count": 56,
+   "of": 192,
+   "share": 0.2916666666666667,
+   "ci": [
+    0.22220720720720719,
+    0.36649214659685864
+   ],
+   "interval": "cluster bootstrap"
+  }
+ },
+ "got_through": {
+  "count": 1476,
+  "pass_every_other_check": 694,
+  "reasons": {
+   "segmentation_low_confidence": 750,
+   "low_image_quality": 40,
+   "out_of_distribution": 1
+  },
+  "passed_by_diagnosis": {
+   "Basal cell carcinoma": 295,
+   "Melanoma, NOS": 31,
+   "Nevus": 77,
+   "Seborrheic keratosis": 94,
+   "Solar or actinic keratosis": 127,
+   "Squamous cell carcinoma, NOS": 70
+  }
+ }
+}
