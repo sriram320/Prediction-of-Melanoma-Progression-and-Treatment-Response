@@ -1,8 +1,8 @@
-# Downloads the trained models v2 and v3 from GitHub Releases into ml_service\models (ignored by git). Uploads nothing.
+# Downloads the trained models v2, v3 and the 3D body scan model from GitHub Releases into ml_service\models (ignored by git). Uploads nothing.
 #   $env:MODEL_RELEASE_URL = "https://github.com/<owner>/<repo>/releases/download/<tag>"
 #   powershell -ExecutionPolicy Bypass -File scripts\dev\download_models.ps1
 # The URL may also stand in .env. A file is put in place only if its SHA-256 matches
-# model_checksums_v2.txt or model_checksums_v3.txt. -Destination is the v2 folder; v3 goes into the folder v3 beside it.
+# model_checksums_v2.txt, _v3.txt or _3d.txt. -Destination is the v2 folder; the others go into their own folders beside it.
 # An installed file with another checksum is never overwritten without -Force.
 param([string]$Url, [string]$Destination, [switch]$Force)
 $ErrorActionPreference = "Stop"
@@ -19,8 +19,9 @@ if (-not $Destination) { $Destination = Join-Path $root "ml_service\models\melan
 function Get-Sha256($path) { (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLower() }
 
 $todo = @()
-$folders = @{ v2 = $Destination; v3 = (Join-Path (Split-Path -Parent $Destination) "v3") }
-foreach ($version in "v2", "v3") { foreach ($line in Get-Content (Join-Path $PSScriptRoot "model_checksums_$version.txt")) {
+$folders = @{ v2 = $Destination; v3 = (Join-Path (Split-Path -Parent $Destination) "v3")
+    "3d" = (Join-Path (Split-Path -Parent (Split-Path -Parent $Destination)) "melanotrack-3d-tbp\v1") }
+foreach ($version in "v2", "v3", "3d") { foreach ($line in Get-Content (Join-Path $PSScriptRoot "model_checksums_$version.txt")) {
     if ($line -notmatch '^([0-9a-f]{64})\s+(\d+)\s+([A-Za-z0-9_.]+)(?:\s+([A-Za-z0-9_.-]+))?$') { continue }
     $f = [pscustomobject]@{ Sha = $Matches[1]; Bytes = [long]$Matches[2]; Name = $Matches[3]; Release = $Matches[4]; Path = (Join-Path $folders[$version] $Matches[3]) }
     if (Test-Path -LiteralPath $f.Path) {
@@ -29,11 +30,11 @@ foreach ($version in "v2", "v3") { foreach ($line in Get-Content (Join-Path $PSS
     }
     $todo += $f
 } }
-if (-not $todo) { Write-Host "All model files are installed in $($folders.v2) and $($folders.v3)"; exit 0 }
+if (-not $todo) { Write-Host "All model files are installed in $($folders.v2), $($folders.v3) and $($folders."3d")"; exit 0 }
 if (-not $Url) { throw "Set MODEL_RELEASE_URL to the address of the release files, https://github.com/<owner>/<repo>/releases/download/<tag>" }
 if ($Url -notmatch '^https://') { throw "MODEL_RELEASE_URL must start with https://" }
 
-New-Item -ItemType Directory -Force $folders.v2, $folders.v3 | Out-Null
+New-Item -ItemType Directory -Force $folders.v2, $folders.v3, $folders."3d" | Out-Null
 foreach ($f in $todo) {
     $part = "$($f.Path).part"
     $from = $Url.TrimEnd('/')
@@ -47,4 +48,4 @@ foreach ($f in $todo) {
     }
     finally { if (Test-Path -LiteralPath $part) { Remove-Item -LiteralPath $part -Force } }
 }
-Write-Host "Installed in $($folders.v2) and $($folders.v3). Restart the ml-service and the backend to use the trained model."
+Write-Host "Installed in $($folders.v2), $($folders.v3) and $($folders."3d"). Restart the ml-service and the backend to use the trained model."

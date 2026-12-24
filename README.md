@@ -29,7 +29,7 @@ internet connection for the first start.
    ```
    The files come from the release named in `MODEL_RELEASE_URL` (see `.env.example`) and are checked by SHA-256.
    The small `rejector.json` ("not a dermoscopy image") comes from the release `rejector-v2` of the same repository, and
-   the files of model v3 from the release `model-v3`.
+   the files of model v3 from the release `model-v3`. The 3D body scan model comes from the release `model-3d-tbp`.
 4. **Backend** (migrates, seeds, serves on :8000). The first start creates `backend\.venv` and installs the packages of both
    services, which takes a few minutes; let it finish before step 5.
    ```powershell
@@ -99,6 +99,9 @@ The image classifier and outline model were trained on images from the ISIC arch
 
 **Model v3** is trained on real follow-up photos and runs beside v2. The download in step 3 installs both. To use v3, set `MODEL_VERSION=v3` and restart both services. Its risk means something else: see [docs/MODEL_CARD_v3.md](docs/MODEL_CARD_v3.md) and
 the demo cases with both models in [docs/DEMO_V2_V3.md](docs/DEMO_V2_V3.md).
+
+**3D body scan lesion** (doctor and hospital admin menu) is a separate model for the measurements of a 3D total-body scan: upload a CSV file, one row per lesion. See
+[docs/MODEL_CARD_3D.md](docs/MODEL_CARD_3D.md). Example rows are not in git; with the SLICE-3D data, `training/wp3/export_website.py examples` makes them.
 
 Results, safety checks and known limits: [docs/MODEL_CARD_v2.md](docs/MODEL_CARD_v2.md). How to use the website:
 [docs/USER_GUIDE.md](docs/USER_GUIDE.md). A five-minute demonstration: [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md). Details: `.agents/skills/melanotrack-platform/references/model_integration.md`.

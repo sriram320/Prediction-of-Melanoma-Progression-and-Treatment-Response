@@ -12,9 +12,10 @@ from contextlib import asynccontextmanager
 import numpy as np
 from fastapi import FastAPI, HTTPException, Request
 from PIL import Image, UnidentifiedImageError
-from pydantic import ValidationError
+from pydantic import BaseModel, Field, ValidationError
 from starlette.concurrency import run_in_threadpool
 
+from . import tbp
 from .adapters import get_adapter
 from .contract import LesionSequenceInput, PredictionOutput
 
@@ -77,3 +78,27 @@ async def infer(request: Request) -> PredictionOutput:
     log.info("Inferred %d visits / %d images in %.0f ms", len(seq.visits), len(images),
              (time.perf_counter() - started) * 1000)
     return result
+
+
+@app.get("/tbp/info")
+def tbp_info() -> dict:
+    """The 3D body scan model (app/tbp.py): a model of its own, apart from /infer. A missing file is reported, not an error."""
+    out = dict(model_name=tbp.NAME, model_version=tbp.VERSION, max_lesions=tbp.MAX_LESIONS)
+    try:
+        m = tbp.get_model()
+    except FileNotFoundError:
+        return dict(out, installed=False)
+    return dict(out, installed=True, cutoff=m.cutoff, columns=m.required)
+
+
+class TbpRows(BaseModel):
+    rows: list[dict[str, str]] = Field(min_length=1, max_length=tbp.MAX_LESIONS)
+
+
+@app.post("/tbp/score")
+def tbp_score(body: TbpRows) -> dict:
+    try:
+        m = tbp.get_model()
+    except FileNotFoundError as exc:
+        raise HTTPException(503, "The 3D body scan model is not installed") from exc
+    return dict(model_name=tbp.NAME, model_version=tbp.VERSION, cutoff=m.cutoff, lesions=m.score_rows(body.rows))

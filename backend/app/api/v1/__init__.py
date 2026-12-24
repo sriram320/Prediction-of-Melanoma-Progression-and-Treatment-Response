@@ -2,6 +2,7 @@ from fastapi import APIRouter
 
 from app.api.v1 import (admin, analysis, audit, auth, files, health, hospital, me, monitoring, patients, records,
                         reports, reviews)
+from app.api.v1 import tbp
 
 api_router = APIRouter(prefix="/api/v1")
 api_router.include_router(health.router)
@@ -17,3 +18,4 @@ api_router.include_router(reviews.router)
 api_router.include_router(reports.router)
 api_router.include_router(me.router)
 api_router.include_router(audit.router)
+api_router.include_router(tbp.router)

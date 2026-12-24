@@ -23,6 +23,7 @@ import PatientActivate from "./pages/public/PatientActivate.jsx";
 import PatientLogin from "./pages/public/PatientLogin.jsx";
 import AccountPage from "./pages/shared/AccountPage.jsx";
 import AuditLog from "./pages/shared/AuditLog.jsx";
+import BodyScan from "./pages/shared/BodyScan.jsx";
 import FairnessReport from "./pages/shared/FairnessReport.jsx";
 import HospitalDetail from "./pages/super-admin/HospitalDetail.jsx";
 import Hospitals from "./pages/super-admin/Hospitals.jsx";
@@ -64,6 +65,7 @@ export default function App() {
       <Route path="/hospital" element={portal(["hospital_admin"])}>
         <Route index element={<Dashboard />} />
         <Route path="staff" element={<Staff />} />
+        <Route path="body-scan" element={<BodyScan />} />
         {recordRoutes}
         <Route path="reports" element={<ReportsList />} />
         <Route path="reports/:reportId" element={<ReportEditor />} />
@@ -74,6 +76,7 @@ export default function App() {
 
       <Route path="/doctor" element={portal(["doctor"])}>
         <Route index element={<Worklist />} />
+        <Route path="body-scan" element={<BodyScan />} />
         {recordRoutes}
         <Route path="reports" element={<ReportsList />} />
         <Route path="reports/:reportId" element={<ReportEditor />} />

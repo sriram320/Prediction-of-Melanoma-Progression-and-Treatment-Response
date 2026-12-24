@@ -1,0 +1,2 @@
+# SHA-256, bytes, file, release: 3D body scan model (melanotrack-3d-tbp/v1). Used by download_models.ps1.
+66d5c357fba51716a91ab539ef37b701baa40dfc1bad67d445a81dd3cd8e272d  162079  model.json  model-3d-tbp

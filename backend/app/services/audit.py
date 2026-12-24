@@ -17,7 +17,7 @@ ACTIONS = {
     "report.sign", "report.release", "report.amend", "report.download", "document.visibility", "model.activate",
     # additions (documented in api_contract.md)
     "hospital.create", "hospital.update", "lesion.create", "treatment.create", "treatment.update",
-    "audit.verify", "model.register",
+    "audit.verify", "model.register", "tbp.score",
 }
 
 

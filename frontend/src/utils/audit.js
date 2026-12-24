@@ -18,6 +18,7 @@ export const ACTION_LABELS = {
   "mask.update": "Confirmed or corrected an outline",
   "job.create": "Requested an AI analysis",
   "prediction.create": "AI result stored",
+  "tbp.score": "Scored lesions of a 3D body scan",
   "prediction.review": "Reviewed an AI result",
   "treatment.create": "Recorded a treatment",
   "treatment.update": "Recorded a histopathology result",

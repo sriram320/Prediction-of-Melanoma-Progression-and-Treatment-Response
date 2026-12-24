@@ -1,0 +1,144 @@
+{
+ "frozen": "a0b53e0311039531628a64f00015ea84e301591a2037ddba6fe43bb0f7f43460",
+ "cutoff": 0.16791736619395753,
+ "held_out": {
+  "patients": 207,
+  "lesions": 88516,
+  "malignant": 79,
+  "melanoma": 24,
+  "benign": 88437
+ },
+ "metrics": {
+  "auroc": {
+   "value": 0.9310426660013859,
+   "ci": [
+    0.9007384440524034,
+    0.9559139350585646
+   ]
+  },
+  "pauc80": {
+   "value": 0.14971676182845173,
+   "ci": [
+    0.12607860009623822,
+    0.1708962677447687
+   ]
+  },
+  "auprc": {
+   "value": 0.02775020227285682,
+   "ci": [
+    0.01577896762308995,
+    0.054509941267418725
+   ]
+  },
+  "sensitivity": {
+   "value": 0.8860759493670886,
+   "ci": [
+    0.8107991612301958,
+    0.952954856361149
+   ]
+  },
+  "specificity": {
+   "value": 0.7785768400104028,
+   "ci": [
+    0.7516923509574215,
+    0.8027671157689878
+   ]
+  },
+  "melanoma_vs_benign_auroc": {
+   "value": 0.9304340000979981,
+   "ci": [
+    0.8656351068836075,
+    0.9730728799506777
+   ]
+  },
+  "melanoma_sensitivity": {
+   "value": 0.9166666666666666,
+   "ci": [
+    0.782608695652174,
+    1.0
+   ]
+  }
+ },
+ "by_site": {
+  "anterior torso": {
+   "lesions": 20673,
+   "malignant": 13,
+   "auroc": 0.9630054359967235,
+   "specificity": 0.7296708615682478
+  },
+  "head/neck": {
+   "lesions": 2736,
+   "malignant": 15,
+   "auroc": 0.8117603822124219,
+   "specificity": 0.4314590224182286
+  },
+  "lower extremity": {
+   "lesions": 22220,
+   "malignant": 19,
+   "auroc": 0.9360744774417463,
+   "specificity": 0.8326201522453943
+  },
+  "missing": {
+   "lesions": 410,
+   "malignant": 0,
+   "auroc": null,
+   "specificity": 0.9121951219512195
+  },
+  "posterior torso": {
+   "lesions": 27315,
+   "malignant": 21,
+   "auroc": 0.901827368303517,
+   "specificity": 0.7778266285630542
+  },
+  "upper extremity": {
+   "lesions": 15162,
+   "malignant": 11,
+   "auroc": 0.9824734040957392,
+   "specificity": 0.8261500891030295
+  }
+ },
+ "by_source": {
+  "ACEMID MIA": {
+   "lesions": 5697,
+   "malignant": 6,
+   "auroc": 0.9393779652082235,
+   "specificity": 0.8219996485679143
+  },
+  "Department of Dermatology, Hospital Cl\u00ednic de Barcelona": {
+   "lesions": 27435,
+   "malignant": 11,
+   "auroc": 0.8896255436512146,
+   "specificity": 0.8160005834305718
+  },
+  "Department of Dermatology, University of Athens, Andreas Syggros Hospital of Skin and Venereal Diseases, Alexander Stratigos, Konstantinos Liopyris": {
+   "lesions": 574,
+   "malignant": 0,
+   "auroc": null,
+   "specificity": 0.8554006968641115
+  },
+  "Frazer Institute, The University of Queensland, Dermatology Research Centre": {
+   "lesions": 11422,
+   "malignant": 25,
+   "auroc": 0.9068175835746249,
+   "specificity": 0.7477406335000438
+  },
+  "Memorial Sloan Kettering Cancer Center": {
+   "lesions": 30276,
+   "malignant": 30,
+   "auroc": 0.9487601666336044,
+   "specificity": 0.7191364147325267
+  },
+  "University Hospital of Basel": {
+   "lesions": 9986,
+   "malignant": 0,
+   "auroc": null,
+   "specificity": 0.8493891448027238
+  },
+  "ViDIR Group, Department of Dermatology, Medical University of Vienna": {
+   "lesions": 3126,
+   "malignant": 7,
+   "auroc": 0.9672514084184491,
+   "specificity": 0.8185315806348189
+  }
+ }
+}
