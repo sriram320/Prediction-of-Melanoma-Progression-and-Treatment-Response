@@ -35,5 +35,7 @@ Real follow-up from the ISIC archive, split by patient: 6,682 lesions for traini
   50 gave the same category; one lost one of its reasons, and the largest change in a score was 0.039. The rejector refused none of them.
 
 ## Files
-`frozen.json`, five `stage1_member_*.json` and `stage2.json`, checked by SHA-256 on loading. They are not in git and not in a release yet:
-`scripts/dev/install_v3.ps1` installs them from the training output. The v2 files must be installed too.
+`frozen.json`, five `stage1_member_*.json` and `stage2.json`, checked by SHA-256 on loading. They are not in git. `scripts/dev/download_models.ps1` downloads
+them from the release `model-v3`, together with the v2 files, which v3 needs too.
+
+The image classifier and outline model were trained on images from the ISIC archive. All model files are shared for research use only. They are not a medical device and must not be used for clinical decisions. Check the licence of each ISIC dataset before any other use.

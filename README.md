@@ -28,7 +28,8 @@ internet connection for the first start.
    powershell -ExecutionPolicy Bypass -File scripts\dev\download_models.ps1
    ```
    The files come from the release named in `MODEL_RELEASE_URL` (see `.env.example`) and are checked by SHA-256.
-   The small `rejector.json` ("not a dermoscopy image") comes from the release `rejector-v2` of the same repository.
+   The small `rejector.json` ("not a dermoscopy image") comes from the release `rejector-v2` of the same repository, and
+   the files of model v3 from the release `model-v3`.
 4. **Backend** (migrates, seeds, serves on :8000). The first start creates `backend\.venv` and installs the packages of both
    services, which takes a few minutes; let it finish before step 5.
    ```powershell
@@ -96,8 +97,7 @@ marked "MOCK MODEL — trained weights not found".
 
 The image classifier and outline model were trained on images from the ISIC archive. All model files are shared for research use only. They are not a medical device and must not be used for clinical decisions. Check the licence of each ISIC dataset before any other use.
 
-**Model v3** is trained on real follow-up photos and runs beside v2. Install its files with `scripts\dev\install_v3.ps1` (they are not in a release yet; v2's files
-are needed too), set `MODEL_VERSION=v3` and restart both services. Its risk means something else: see [docs/MODEL_CARD_v3.md](docs/MODEL_CARD_v3.md) and
+**Model v3** is trained on real follow-up photos and runs beside v2. The download in step 3 installs both. To use v3, set `MODEL_VERSION=v3` and restart both services. Its risk means something else: see [docs/MODEL_CARD_v3.md](docs/MODEL_CARD_v3.md) and
 the demo cases with both models in [docs/DEMO_V2_V3.md](docs/DEMO_V2_V3.md).
 
 Results, safety checks and known limits: [docs/MODEL_CARD_v2.md](docs/MODEL_CARD_v2.md). How to use the website:

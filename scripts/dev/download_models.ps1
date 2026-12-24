@@ -1,7 +1,8 @@
-# Downloads the trained model v2 from a GitHub Release into ml_service\models (ignored by git). Uploads nothing.
+# Downloads the trained models v2 and v3 from GitHub Releases into ml_service\models (ignored by git). Uploads nothing.
 #   $env:MODEL_RELEASE_URL = "https://github.com/<owner>/<repo>/releases/download/<tag>"
 #   powershell -ExecutionPolicy Bypass -File scripts\dev\download_models.ps1
-# The URL may also stand in .env. A file is put in place only if its SHA-256 matches model_checksums_v2.txt.
+# The URL may also stand in .env. A file is put in place only if its SHA-256 matches
+# model_checksums_v2.txt or model_checksums_v3.txt. -Destination is the v2 folder; v3 goes into the folder v3 beside it.
 # An installed file with another checksum is never overwritten without -Force.
 param([string]$Url, [string]$Destination, [switch]$Force)
 $ErrorActionPreference = "Stop"
@@ -18,20 +19,21 @@ if (-not $Destination) { $Destination = Join-Path $root "ml_service\models\melan
 function Get-Sha256($path) { (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLower() }
 
 $todo = @()
-foreach ($line in Get-Content (Join-Path $PSScriptRoot "model_checksums_v2.txt")) {
+$folders = @{ v2 = $Destination; v3 = (Join-Path (Split-Path -Parent $Destination) "v3") }
+foreach ($version in "v2", "v3") { foreach ($line in Get-Content (Join-Path $PSScriptRoot "model_checksums_$version.txt")) {
     if ($line -notmatch '^([0-9a-f]{64})\s+(\d+)\s+([A-Za-z0-9_.]+)(?:\s+([A-Za-z0-9_.-]+))?$') { continue }
-    $f = [pscustomobject]@{ Sha = $Matches[1]; Bytes = [long]$Matches[2]; Name = $Matches[3]; Release = $Matches[4]; Path = (Join-Path $Destination $Matches[3]) }
+    $f = [pscustomobject]@{ Sha = $Matches[1]; Bytes = [long]$Matches[2]; Name = $Matches[3]; Release = $Matches[4]; Path = (Join-Path $folders[$version] $Matches[3]) }
     if (Test-Path -LiteralPath $f.Path) {
-        if ((Get-Sha256 $f.Path) -eq $f.Sha) { Write-Host "ok        $($f.Name)"; continue }
+        if ((Get-Sha256 $f.Path) -eq $f.Sha) { Write-Host "ok        $version  $($f.Name)"; continue }
         if (-not $Force) { throw "$($f.Path) has another checksum. Nothing was changed. Use -Force to replace it." }
     }
     $todo += $f
-}
-if (-not $todo) { Write-Host "All model files are installed in $Destination"; exit 0 }
+} }
+if (-not $todo) { Write-Host "All model files are installed in $($folders.v2) and $($folders.v3)"; exit 0 }
 if (-not $Url) { throw "Set MODEL_RELEASE_URL to the address of the release files, https://github.com/<owner>/<repo>/releases/download/<tag>" }
 if ($Url -notmatch '^https://') { throw "MODEL_RELEASE_URL must start with https://" }
 
-New-Item -ItemType Directory -Force $Destination | Out-Null
+New-Item -ItemType Directory -Force $folders.v2, $folders.v3 | Out-Null
 foreach ($f in $todo) {
     $part = "$($f.Path).part"
     $from = $Url.TrimEnd('/')
@@ -45,4 +47,4 @@ foreach ($f in $todo) {
     }
     finally { if (Test-Path -LiteralPath $part) { Remove-Item -LiteralPath $part -Force } }
 }
-Write-Host "Installed in $Destination. Restart the ml-service and the backend to use the trained model."
+Write-Host "Installed in $($folders.v2) and $($folders.v3). Restart the ml-service and the backend to use the trained model."
