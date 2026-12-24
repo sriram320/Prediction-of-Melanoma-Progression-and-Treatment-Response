@@ -29,8 +29,10 @@ Real follow-up from the ISIC archive, split by patient: 6,682 lesions for traini
   its own outline and the check is part of the frozen model.
 - Areas are measured against the whole photo, so a different zoom also changes them.
 - v3 has no attention weights, so none are shown.
-- It needs more computing than v2. An analysis that takes longer than `INFERENCE_TIMEOUT_S` ends as a referral.
-- Agreement with the stored test scores: `results/v3_2026-12-23/website_parity.json`, from `training/v3/website_parity.py`.
+- It needs about 4 seconds per visit on the development laptop (v2 less than half). An analysis longer than `INFERENCE_TIMEOUT_S` ends as a referral.
+- **Agreement with the stored test scores** (`training/v3/website_parity.py`; all 20 test melanomas and 30 benign lesions, drawn with seed 0): with the
+  archive files, all 50 lesions gave the same score, category and reasons. After the website's own cleaning of uploads, which saves each JPEG again, all
+  50 gave the same category; one lost one of its reasons, and the largest change in a score was 0.039. The rejector refused none of them.
 
 ## Files
 `frozen.json`, five `stage1_member_*.json` and `stage2.json`, checked by SHA-256 on loading. They are not in git and not in a release yet:

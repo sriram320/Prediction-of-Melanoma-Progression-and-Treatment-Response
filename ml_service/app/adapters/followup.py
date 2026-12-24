@@ -116,7 +116,9 @@ class FollowupAdapter:
                 reasons.append("out_of_distribution")  # as in v2: the model has only ever seen dermoscopy
         for k, m in enumerate(rec):
             for name, j in (("base", 0), ("prev", k - 1)):
-                if k > 0 and m["_crop"] is not None and rec[j]["_crop"] is not None:
+                if k == 1 and name == "prev" and "change_base" in m:
+                    m["change_prev"] = m["change_base"]  # the first visit is also the previous one
+                elif k > 0 and m["_crop"] is not None and rec[j]["_crop"] is not None:
                     al = align(rec[j]["_crop"], m["_crop"])
                     m[f"change_{name}"] = structure_change(rec[j]["_crop"], m["_crop"], al)
                     if name == "base":
