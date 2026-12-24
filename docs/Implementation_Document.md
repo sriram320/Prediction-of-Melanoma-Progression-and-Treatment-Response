@@ -244,6 +244,11 @@ The frozen model (`training/v3/frozen.json`) was scored once on 1,883 test lesio
 end in routine monitoring. Full results and methods: `results/v3_2026-12-23/`. The website still runs v2; v3 will be
 added beside it as `MODEL_VERSION=v3` only after the user agrees.
 
+False alarms were also measured once on 1,126 non-cancer lesions of 74 new patients from the UQ dataset (branch
+`wp7-uq`, `results/wp7_uq_2026-12-24/`): v3 0.4% with no answer for 45.2%, v2 0.8% with no answer for 94.9%. Visit
+times there are the published six-month plan, not real dates, and the set holds no cancer, so it says nothing about
+detection.
+
 ---
 
 ## 8. Core workflows
