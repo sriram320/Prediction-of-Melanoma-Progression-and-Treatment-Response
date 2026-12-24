@@ -56,17 +56,18 @@ async def infer(request: Request) -> PredictionOutput:
     wanted = [img.image_id for visit in seq.visits for img in visit.images]
     if not wanted:
         raise HTTPException(422, "The sequence contains no images")
-    images: dict[str, np.ndarray] = {}
+    adapter = get_adapter()
+    decode = getattr(adapter, "decode", _decode)  # v3 decodes large JPEGs as in its training
+    images = {}
     for image_id in wanted:
         part = form.get(image_id)
         if part is None or isinstance(part, str):
             raise HTTPException(422, f"Image part '{image_id}' is missing")
         try:
-            images[image_id] = await run_in_threadpool(_decode, await part.read())
+            images[image_id] = await run_in_threadpool(decode, await part.read())
         except (UnidentifiedImageError, OSError) as exc:
             raise HTTPException(422, f"Image '{image_id}' cannot be decoded") from exc
 
-    adapter = get_adapter()
     started = time.perf_counter()
     try:
         result = await run_in_threadpool(adapter.predict, seq, images)

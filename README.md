@@ -89,12 +89,16 @@ itself, so the ml-service (step 5) must be running; if it is not, the result is 
 produce a result", never a silent default. Doctors and hospital admins see the result and explanation maps; technicians
 see progress only.
 
-The model is chosen in `.env`: `MODEL_ADAPTER=trained` with `MODEL_VERSION=v2` (default) or `v0.1.0`, or `MODEL_ADAPTER=mock`.
-The trained model is a **research model, not for clinical use**, trained on simulated follow-up visits. Its weights are not
+The model is chosen in `.env`: `MODEL_ADAPTER=trained` with `MODEL_VERSION=v2` (default), `v3` or `v0.1.0`, or `MODEL_ADAPTER=mock`.
+The trained model is a **research model, not for clinical use**; v2 is trained on simulated follow-up visits. Its weights are not
 in git: download them as in step 3 above, then restart the ml-service and the backend. Without the weights no result is given: every analysis is referred to a clinician and
 marked "MOCK MODEL — trained weights not found".
 
 The image classifier and outline model were trained on images from the ISIC archive. All model files are shared for research use only. They are not a medical device and must not be used for clinical decisions. Check the licence of each ISIC dataset before any other use.
+
+**Model v3** is trained on real follow-up photos and runs beside v2. Install its files with `scripts\dev\install_v3.ps1` (they are not in a release yet; v2's files
+are needed too), set `MODEL_VERSION=v3` and restart both services. Its risk means something else: see [docs/MODEL_CARD_v3.md](docs/MODEL_CARD_v3.md) and
+the demo cases with both models in [docs/DEMO_V2_V3.md](docs/DEMO_V2_V3.md).
 
 Results, safety checks and known limits: [docs/MODEL_CARD_v2.md](docs/MODEL_CARD_v2.md). How to use the website:
 [docs/USER_GUIDE.md](docs/USER_GUIDE.md). A five-minute demonstration: [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md). Details: `.agents/skills/melanotrack-platform/references/model_integration.md`.

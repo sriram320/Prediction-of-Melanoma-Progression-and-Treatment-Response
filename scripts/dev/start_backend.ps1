@@ -1,7 +1,7 @@
 # Start the FastAPI backend locally (hot reload) against the local PostgreSQL from .env.
 # Applies migrations and the idempotent seed first, then makes the model in .env active (default: trained v2).
 #   powershell -ExecutionPolicy Bypass -File scripts\dev\start_backend.ps1 [-Model mock|trained] [-Version v2|v0.1.0]
-param([ValidateSet("mock", "trained")][string]$Model, [ValidateSet("v2", "v0.1.0")][string]$Version)
+param([ValidateSet("mock", "trained")][string]$Model, [ValidateSet("v2", "v3", "v0.1.0")][string]$Version)
 $ErrorActionPreference = "Stop"
 $backend = Resolve-Path (Join-Path $PSScriptRoot "..\..\backend")
 $py = Join-Path $backend ".venv\Scripts\python.exe"

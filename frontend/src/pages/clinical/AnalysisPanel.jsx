@@ -8,7 +8,8 @@ import ImageViewer from "../../components/ImageViewer.jsx";
 import SecureImage from "../../components/SecureImage.jsx";
 import { Alert } from "../../components/ui.jsx";
 import {
-  featureLabel, formatFeature, NOT_DERMOSCOPY, REASON_CODES, modelLabel, modelNotice, RISK_CATEGORIES, RISK_MEANING, riskThresholds,
+  featureLabel, formatFeature, NOT_DERMOSCOPY, REASON_CODES, modelLabel, modelNotice, RISK_CATEGORIES, formatRisk, riskDigits, riskMeaning,
+  riskThresholds,
 } from "../../utils/clinical.js";
 import { useAppear } from "../../utils/motion.js";
 import { actionLabel } from "../../utils/audit.js";
@@ -18,19 +19,26 @@ import ReviewBox from "./ReviewBox.jsx";
 const roleLabel = (r) => ROLE_LABELS[r] || r;
 
 /** Risk score on a 0-1 track, with the category thresholds marked. Value and category are also given as text. */
-function RiskMeter({ score, tone, thresholds }) {
+function RiskMeter({ score, tone, model }) {
+  const thresholds = riskThresholds(model);
+  const close = thresholds[1] < 0.05; // both cut-offs sit at the very start of the scale: say them in words
   return (
     <div className="risk-meter" role="img"
-      aria-label={`Risk score ${score.toFixed(2)} on a scale of 0 to 1; thresholds at ${thresholds.map((t) => t.toFixed(2)).join(" and ")}`}>
+      aria-label={`Risk score ${formatRisk(score, model)} on a scale of 0 to 1; thresholds at ${thresholds.map((t) => formatRisk(t, model)).join(" and ")}`}>
       <div className={`risk-meter__track risk-meter__track--${tone}`}>
         <div className={`risk-meter__fill risk-meter__fill--${tone}`} style={{ width: `${Math.max(score * 100, 2)}%` }} />
         {thresholds.map((t) => <span key={t} className="risk-meter__tick" style={{ left: `${t * 100}%` }} />)}
       </div>
       <div className="risk-meter__scale" aria-hidden="true">
         <span>0</span>
-        {thresholds.map((t) => <span key={t} style={{ left: `${t * 100}%` }}>{t.toFixed(2)}</span>)}
+        {!close && thresholds.map((t) => <span key={t} style={{ left: `${t * 100}%` }}>{t.toFixed(2)}</span>)}
         <span>1</span>
       </div>
+      {close && (
+        <p className="faint" style={{ fontSize: "0.82rem" }}>
+          Routine monitoring below {formatRisk(thresholds[0], model)}, specialist referral from {formatRisk(thresholds[1], model)}.
+        </p>
+      )}
     </div>
   );
 }
@@ -95,11 +103,11 @@ function Verdict({ p }) {
       <div style={{ flex: 1 }}>
         <div className="verdict__title">{cat.label}</div>
         <div className="row" style={{ gap: 18, marginTop: 4 }}>
-          <span>Risk score <strong>{p.risk_score.toFixed(2)}</strong></span>
+          <span>Risk score <strong>{formatRisk(p.risk_score, p.model)}</strong></span>
           {p.uncertainty_score != null && <span>Uncertainty <strong>{p.uncertainty_score.toFixed(2)}</strong></span>}
           {p.change_score != null && <span>Change <strong>{p.change_score.toFixed(2)}</strong></span>}
         </div>
-        <RiskMeter score={p.risk_score} tone={cat.tone} thresholds={riskThresholds(p.model)} />
+        <RiskMeter score={p.risk_score} tone={cat.tone} model={p.model} />
       </div>
     </div>
   );
@@ -108,15 +116,16 @@ function Verdict({ p }) {
 function Measurements({ features, attention }) {
   if (!features.length) return null;
   const keys = [...new Set(features.flatMap((f) => Object.keys(f.features)))];
+  const hasAttention = Object.keys(attention).length > 0; // v3 has no attention weights
   return (
     <div className="table-wrap">
       <table className="table table--compact">
-        <caption className="visually-hidden">Measurements per visit and the model's attention to each visit</caption>
+        <caption className="visually-hidden">Measurements per visit{hasAttention ? " and the model's attention to each visit" : ""}</caption>
         <thead>
           <tr>
             <th>Visit</th>
             {keys.map((k) => <th key={k} className="num">{featureLabel(k)}</th>)}
-            <th>Model attention</th>
+            {hasAttention && <th>Model attention</th>}
           </tr>
         </thead>
         <tbody>
@@ -126,12 +135,12 @@ function Measurements({ features, attention }) {
               <tr key={f.visit_id}>
                 <td>{formatDate(f.visit_date)}</td>
                 {keys.map((k) => <td key={k} className="num">{formatFeature(k, f.features[k])}</td>)}
-                <td>
+                {hasAttention && <td>
                   <div className="bar-cell" title={`${Math.round(weight * 100)}% of the model's attention`}>
                     <span className="bar-cell__track"><span className="bar-cell__bar" style={{ width: `${weight * 100}%` }} /></span>
                     <span className="bar-cell__value">{Math.round(weight * 100)}%</span>
                   </div>
-                </td>
+                </td>}
               </tr>
             );
           })}
@@ -160,7 +169,7 @@ function Trends({ prediction: p, lesionId }) {
   return (
     <div className="stack stack--sm">
       <h3 className="analysis-panel__h">Trend</h3>
-      {history && <RiskTrendChart history={history} thresholds={riskThresholds(p.model)} id="risk-trend-chart" />}
+      {history && <RiskTrendChart history={history} thresholds={riskThresholds(p.model)} digits={riskDigits(p.model)} id="risk-trend-chart" />}
       {history && scored === 1 && (
         <p className="faint" style={{ fontSize: "0.82rem" }}>One scored result so far. The trend fills in as later visits are analysed.</p>
       )}
@@ -231,12 +240,13 @@ export default function AnalysisPanel({ prediction: p, lesionId, onReviewed }) {
             {p.inference_ms != null && <span>{(p.inference_ms / 1000).toFixed(1)} s</span>}
           </div>
         </div>
+        {!p.model.is_mock && <span className="badge" id="research-prototype">Research prototype</span>}
         <span className="badge">{p.reviewed ? "Reviewed" : "Awaiting doctor review"}</span>
       </div>
 
       <div className="stack">
         <Verdict p={p} />
-        {!p.model.is_mock && <p className="muted" id="analysis-risk-meaning">{RISK_MEANING}</p>}
+        {!p.model.is_mock && <p className="muted" id="analysis-risk-meaning">{riskMeaning(p.model)}</p>}
         {p.model_error && <p className="faint" style={{ fontSize: "0.82rem" }}>Technical detail: {p.model_error}</p>}
         {exp?.registration_warning && (
           <Alert kind="warning">The visits could not be aligned reliably. Compare the images directly before relying on the change measurements.</Alert>

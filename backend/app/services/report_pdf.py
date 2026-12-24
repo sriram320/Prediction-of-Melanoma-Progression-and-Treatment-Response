@@ -20,6 +20,7 @@ from PIL import Image
 from app.core.config import settings
 
 RISK_MEANING = "Risk = simulated progression, not a diagnosis"
+RISK_MEANING_V3 = "Risk = estimated chance of melanoma, learned from archive photos. Not a diagnosis"
 DISCLAIMER = "AI decision support - final assessment by the signing clinician."
 INK, MUTED, FAINT, RULE = (26, 31, 44), (84, 92, 110), (130, 138, 155), (214, 219, 228)
 ACCENT = (14, 124, 140)
@@ -264,6 +265,7 @@ def render(ctx: ReportContext, variant: str) -> bytes:
     else:
         lines = [f"Doctor's category: {CLINICIAN_LABEL[ctx.final_category]}"]
         if ctx.model_name:
+            v3 = ctx.model_version == "v3" and ctx.is_research
             if "model_files_missing" in ctx.reason_codes:
                 ai = "Referred to clinician: trained model files not found"
             elif "not_dermoscopy" in ctx.reason_codes:
@@ -277,11 +279,11 @@ def render(ctx: ReportContext, variant: str) -> bytes:
             else:
                 ai = f"{CLINICIAN_LABEL.get(ctx.ai_category, ctx.ai_category)}"
             if ctx.risk_score is not None:
-                ai += f"; risk score {ctx.risk_score:.2f}"
+                ai += f"; risk score {ctx.risk_score:.{4 if v3 else 2}f}"  # v3's cut-offs are near 0.01
             if ctx.uncertainty_score is not None:
                 ai += f"; uncertainty {ctx.uncertainty_score:.2f}"
             lines.append(f"AI result: {ai}")
-            lines.append(f"AI model: {ctx.model_name} {ctx.model_version}" + (f". {RISK_MEANING}" if ctx.is_research else ""))
+            lines.append(f"AI model: {ctx.model_name} {ctx.model_version}" + (f" (research prototype). {RISK_MEANING_V3 if v3 else RISK_MEANING}" if ctx.is_research else ""))
             if ctx.review_decision:
                 lines.append(f"Review: {ctx.review_decision}" + (f" - {ctx.review_reason}" if ctx.review_reason else ""))
         pdf.result_box(CLINICIAN_LABEL[ctx.final_category], lines, ctx.final_category)

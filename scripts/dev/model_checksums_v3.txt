@@ -1,0 +1,8 @@
+# SHA-256, bytes, file: trained model v3 (melanotrack-longitudinal/v3). Used by install_v3.ps1. v3 also needs the v2 files.
+e098b4344f62a40673c3760e89c81f0aec64cc2c43c3e3ab4811d8fb107c2b55  8429  frozen.json
+e8831504b8d318506c79ac5f156ebc8aec23ca76dd767960e7685f8182dd4f8f  433665  stage1_member_0.json
+696d2b86ac7e006eb0140162981bdcf5d0e40e4078fdb3a8ef5ed98288fa31b3  418852  stage1_member_1.json
+8ab84412668926adee9ca795c3c6345f80b70cc9ffaa1b7ea52cdb26ca21a73d  339538  stage1_member_2.json
+87abf3cada2ab4aacd985704994738cc4c96cbbefb9342d6f3d871cc90cff190  388233  stage1_member_3.json
+5c54c8b0d8f33c0484202d71a2b123fb1a78c666c8fc3732e1f02e91edd9eb53  395997  stage1_member_4.json
+3b29cf7ba300492a06b9f4fe1a5eb348059cc525420bec233f61cdb935ae235b  339  stage2.json

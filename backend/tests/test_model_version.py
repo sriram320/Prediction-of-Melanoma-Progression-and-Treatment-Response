@@ -74,7 +74,7 @@ def test_both_services_need_the_same_files():
 
     ml = _load_ml_service()[1]
     assert ml.MODEL_FILES == register_model.MODEL_FILES
-    for folder in ("v2", "0.1.0"):
+    for folder in ("v2", "v3", "0.1.0"):
         assert ml.required_files(folder) == register_model.required_files(folder)
     assert "rejector.json" in register_model.required_files("v2")
 
@@ -229,3 +229,45 @@ def test_the_website_shows_the_agreed_sentence():
     if not source.exists():
         pytest.skip("frontend source not in this image")
     assert report_pdf.NOT_DERMOSCOPY in source.read_text(encoding="utf-8")
+
+
+def test_v3_is_registered_beside_v2_with_its_frozen_cutoffs(tmp_path):
+    import shutil
+    from pathlib import Path
+
+    from app.scripts.register_model import read_artifacts, required_files
+
+    frozen = Path(__file__).resolve().parents[2] / "training" / "v3" / "frozen.json"
+    if not frozen.exists():
+        pytest.skip("training folder not in this image")
+    folder = tmp_path / NAME / "v3"
+    folder.mkdir(parents=True)
+    shutil.copy(frozen, folder)
+    name, version, metrics, card = read_artifacts(folder)
+    assert (name, version) == (NAME, "v3") and metrics["thresholds"] == pytest.approx({"t1": 0.010047599, "t2": 0.010673531})
+    assert "prototype" in card and "../v2/rejector.json" in required_files(folder)
+
+
+def test_a_v3_result_is_explained_as_what_it_is(monkeypatch):
+    """v3's risk is a chance of melanoma, not simulated progression, and its cut-offs need four decimals."""
+    from datetime import date, datetime, timezone
+    from pathlib import Path
+
+    from app.services import report_pdf
+
+    monkeypatch.setattr(report_pdf, "_fonts", lambda: (None, None))  # core font: text stays greppable
+    original = report_pdf._ReportPDF.__init__
+    monkeypatch.setattr(report_pdf._ReportPDF, "__init__",
+                        lambda self, ctx, variant: (original(self, ctx, variant), self.set_compression(False))[0])
+    ctx = report_pdf.ReportContext(
+        hospital_name="H", hospital_address=None, report_number="MT-2026-000997", version=1, supersedes_number=None,
+        patient_name="Test Patient", mrn="T-3", date_of_birth=date(1980, 1, 1), lesion_label="L1", anatomical_site="unknown",
+        final_category="routine_monitoring", patient_summary="Plain words.", recommendation="Come back soon.", doctor_notes=None,
+        signed_by="Dr. A", signed_by_registration=None, signed_at=datetime.now(timezone.utc), model_name=NAME, model_version="v3",
+        is_research=True, ai_category="routine_monitoring", risk_score=0.0054)
+    pdf = report_pdf.render(ctx, "clinician")
+    assert b"risk score 0.0054" in pdf and b"research prototype" in pdf and b"estimated chance of melanoma" in pdf
+    assert b"simulated progression" not in pdf and b"RESEARCH MODEL - NOT FOR CLINICAL USE" in pdf
+    source = Path(__file__).resolve().parents[2] / "frontend" / "src" / "utils" / "clinical.js"
+    if source.exists():
+        assert report_pdf.RISK_MEANING_V3 in source.read_text(encoding="utf-8")

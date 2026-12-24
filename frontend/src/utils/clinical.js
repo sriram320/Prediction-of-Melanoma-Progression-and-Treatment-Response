@@ -117,6 +117,13 @@ export const modelLabel = (model) => (model?.is_mock ? `Stand-in model ${model.v
 
 /** Shown with every result of a trained model: what its risk score does and does not mean. */
 export const RISK_MEANING = "Risk = simulated progression, not a diagnosis";
+export const RISK_MEANING_V3 = "Risk = estimated chance of melanoma, learned from archive photos. Not a diagnosis";
+const isV3 = (model) => model?.version === "v3" && !model.is_mock;
+export const riskMeaning = (model) => (isV3(model) ? RISK_MEANING_V3 : RISK_MEANING);
+
+/** v3's cut-offs are near 0.01, so two decimals would show almost every score as the same number. */
+export const riskDigits = (model) => (isV3(model) ? 4 : 2);
+export const formatRisk = (score, model) => score.toFixed(riskDigits(model));
 
 const FEATURES = {
   area_relative_to_baseline: { label: "Area vs first visit", format: (v) => `${v.toFixed(2)}×` },

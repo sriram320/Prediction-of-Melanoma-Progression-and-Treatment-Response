@@ -242,8 +242,9 @@ latest and highest single-image melanoma probability. All v2 safety checks stay 
 The frozen model (`training/v3/frozen.json`) was scored once on 1,883 test lesions (20 melanomas): AUROC 0.897
 (0.781-0.977), not shown to be better than the latest image alone (+0.025, interval -0.011 to +0.066) or than v2
 (+0.100, -0.020 to +0.228). With every check on, 62% of lesions get a category (v2: 7.6%), and 3 of the 20 melanomas
-end in routine monitoring. Full results and methods: `results/v3_2026-12-23/`. The website still runs v2; v3 will be
-added beside it as `MODEL_VERSION=v3` only after the user agrees.
+end in routine monitoring. Full results and methods: `results/v3_2026-12-23/`. On branch `demo-latest`
+v3 runs in the website beside v2 (`MODEL_VERSION=v3`, `ml_service/app/adapters/followup.py`); v2 stays the default.
+See `docs/MODEL_CARD_v3.md`.
 
 ---
 

@@ -5,7 +5,7 @@ import { get, qs } from "../../api/client.js";
 import { useAuth } from "../../auth/AuthContext.jsx";
 import Icon from "../../components/Icon.jsx";
 import { Alert, Badge, EmptyState, PageHeader, Pagination, Spinner, StatCard } from "../../components/ui.jsx";
-import { modelLabel, REASON_CODES, RISK_CATEGORIES, siteLabel } from "../../utils/clinical.js";
+import { formatRisk, modelLabel, REASON_CODES, RISK_CATEGORIES, siteLabel } from "../../utils/clinical.js";
 import { errorMessage, formatDate, formatDateTime } from "../../utils/format.js";
 
 const PAGE_SIZE = 20;
@@ -98,7 +98,7 @@ export default function Worklist() {
                       </td>
                       <td className="faint">{formatDate(i.visit_date)}</td>
                       {state === "pending"
-                        ? <td className="num">{i.risk_score != null ? i.risk_score.toFixed(2) : "–"}</td>
+                        ? <td className="num">{i.risk_score != null ? formatRisk(i.risk_score, { version: i.model_version, is_mock: i.is_mock }) : "–"}</td>
                         : <td className="faint">{formatDateTime(i.reviewed_at)}<div className="table__secondary">{i.reviewer_name}</div></td>}
                       <td className="faint">{formatDateTime(i.analysed_at)}{i.is_mock && <div className="table__secondary">{modelLabel({ is_mock: true, version: "0.1.0" })}</div>}</td>
                     </tr>

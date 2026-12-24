@@ -1,7 +1,7 @@
 """Adapter registry (see model_integration.md §5).
 
 MODEL_ADAPTER  `trained` (the research model; `longitudinal` is the same) or `mock`
-MODEL_VERSION  version of the trained model: `v2` (default) or `v0.1.0`; the mock ignores it
+MODEL_VERSION  version of the trained model: `v2` (default), `v3` or `v0.1.0`; the mock ignores it
 MODELS_ROOT    folder that holds <model name>/<version>/ (default /models)
 MODEL_DIR      optional: the exact model folder, instead of the two settings above
 
@@ -26,13 +26,25 @@ MODEL_FILES = ("segmentation.onnx", "segmentation.json", "classifier.onnx", "cla
 
 
 def required_files(folder: Path) -> tuple[str, ...]:
-    """The rejector ("not a dermoscopy image") came with v2; the first version, 0.1.0, runs without it."""
-    return MODEL_FILES if Path(folder).name == "0.1.0" else (*MODEL_FILES, "rejector.json")
+    """The rejector ("not a dermoscopy image") came with v2; the first version, 0.1.0, runs without it. v3 has its own
+    model and uses the image models, limits and rejector in the v2 folder beside it."""
+    name = Path(folder).name
+    if name == "0.1.0":
+        return MODEL_FILES
+    if name == "v3":
+        return ("frozen.json", *(f"stage1_member_{i}.json" for i in range(5)), "stage2.json",
+                *(f"../v2/{f}" for f in MODEL_FILES if f not in ("sequence.onnx", "sequence_preprocess.npz")), "../v2/rejector.json")
+    return (*MODEL_FILES, "rejector.json")
 
 
 def _longitudinal() -> ModelAdapter:
     from .longitudinal import LongitudinalAdapter  # imported on use: needs OpenCV, SciPy and ONNX Runtime
     return LongitudinalAdapter()
+
+
+def _followup() -> ModelAdapter:
+    from .followup import FollowupAdapter
+    return FollowupAdapter()
 
 
 ADAPTERS: dict[str, Callable[[], ModelAdapter]] = {"mock": MockAdapter, "longitudinal": _longitudinal, "trained": _longitudinal}
@@ -62,6 +74,6 @@ def get_adapter() -> ModelAdapter:
                     "clinician without a result. Run scripts/dev/download_models.ps1, then restart the ml-service and the "
                     "backend.", folder, ", ".join(missing))
         return MockAdapter(mock_reason="weights_not_found")
-    adapter = ADAPTERS[name]()
+    adapter = _followup() if name != "mock" and folder.name == "v3" else ADAPTERS[name]()
     adapter.load(folder)
     return adapter
