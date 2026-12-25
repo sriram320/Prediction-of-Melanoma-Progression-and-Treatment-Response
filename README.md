@@ -29,7 +29,8 @@ internet connection for the first start.
    ```
    The files come from the release named in `MODEL_RELEASE_URL` (see `.env.example`) and are checked by SHA-256.
    The small `rejector.json` ("not a dermoscopy image") comes from the release `rejector-v2` of the same repository, and
-   the files of model v3 from the release `model-v3`. The 3D body scan model comes from the release `model-3d-tbp`.
+   the files of model v3 from the release `model-v3`. The 3D body scan model comes from the release `model-3d-tbp`
+   and the quick check model from `model-quickcheck`.
 4. **Backend** (migrates, seeds, serves on :8000). The first start creates `backend\.venv` and installs the packages of both
    services, which takes a few minutes; let it finish before step 5.
    ```powershell
@@ -104,7 +105,7 @@ the demo cases with both models in [docs/DEMO_V2_V3.md](docs/DEMO_V2_V3.md).
 [docs/MODEL_CARD_3D.md](docs/MODEL_CARD_3D.md). Example rows are not in git; with the SLICE-3D data, `training/wp3/export_website.py examples` makes them.
 
 **Quick check** (doctor and hospital admin menu) takes one photo and gives one careful answer, for example "See a dermatologist soon" or "Cannot tell - please see a doctor". It never says that a spot is harmless, and
-it gives no opinion on phone photos, because it failed its test on them. Its small model file is not in a release yet. To open the site on a phone on your own hotspot, start the backend and the ml-service and then run
+it gives no opinion on phone photos, because it failed its test on them. To open the site on a phone on your own hotspot, start the backend and the ml-service and then run
 `powershell -ExecutionPolicy Bypass -File scripts\dev\phone_access.ps1`; closing that window switches it off. See [docs/MODEL_CARD_QUICK.md](docs/MODEL_CARD_QUICK.md).
 
 Results, safety checks and known limits: [docs/MODEL_CARD_v2.md](docs/MODEL_CARD_v2.md). How to use the website:
