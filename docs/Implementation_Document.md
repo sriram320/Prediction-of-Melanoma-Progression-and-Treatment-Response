@@ -316,6 +316,7 @@ The full request/response spec is in [api_contract.md](file:///d:/MAJOR__PROJECT
 | Documents & files | `GET/POST /patients/{id}/documents`, `GET /files/{id}/content`, `GET /files/{id}/thumbnail` |
 | Analysis | `POST /lesions/{id}/analyze`, `GET /jobs/{id}`, `GET /predictions/{id}`, `GET /predictions/{id}/explanation`, `POST /predictions/{id}/review`, `PUT /images/{id}/mask` |
 | Treatment | `GET/POST /lesions/{id}/treatment-events` |
+| Treatment response on CT | `POST /ct-response`: outlines and lesion table of one patient, answers with volumes, lesions gone or new, and a label. A calculation, nothing stored. Rules: `CT_RESPONSE_RULES.md` |
 | Reports | `POST /reports`, `PATCH /reports/{id}`, `POST /reports/{id}/sign`, `POST /reports/{id}/release`, `GET /reports/{id}/pdf` |
 | Patient portal | `GET /me/overview`, `GET /me/lesions`, `GET /me/documents`, `GET /me/reports` |
 | Monitoring | `GET /reports/subgroup-performance`, `GET /hospital/activity`, `GET /lesions/{id}/predictions`, `GET /audit`, `GET /audit/{predictionId}`, `POST /audit/verify`, `GET /models`, `POST /models/{id}/activate`, `GET /health` |

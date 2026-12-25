@@ -318,6 +318,7 @@ function HistopathologyResult({ event, onChanged }) {
 
 function Treatments({ lesionId, events, onChanged }) {
   const can = useCan();
+  const base = usePortalBase();
   const [adding, setAdding] = useState(false);
   if (!events.length && !can.review) return null;
   return (
@@ -343,7 +344,8 @@ function Treatments({ lesionId, events, onChanged }) {
         </ul>
       )}
       <p className="treatment-note" id="treatment-response-note">
-        Treatment response assessment: Future work. The AI model does not assess it.
+        The AI model does not assess treatment response from skin photos.
+        {can.viewAiResults && <> For CT scans, see <Link to={`${base}/treatment-response`} id="treatment-response-link">Treatment response</Link>.</>}
       </p>
       {adding && <TreatmentModal lesionId={lesionId} onClose={() => setAdding(false)}
         onSaved={() => { setAdding(false); onChanged(); }} />}

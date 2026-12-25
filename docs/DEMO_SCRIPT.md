@@ -56,7 +56,8 @@ Uses model v2 and the patients `DEMO-SIM-1` and `DEMO-SIM-2`. Text in quotes is 
 |---|---|
 | Stay on the page. | "We tested on 415 lesions with simulated follow-up. 160 of them got no category, because the model was not sure. Those cases go to a clinician." |
 | | "Its weak point is a melanoma that does not change visibly: 4 of 17 were marked routine." |
-| Point to **Treatments**. | "Treatment response is future work. The next step for the model is testing on real repeat visits." |
+| Open **Treatment response** and upload the three files of `training/data/wp8/examples/example_1`. | "This compares tumour outlines drawn by radiologists on two CT scans. The total grew by 52% and there is one new lesion. It measures change. It does not predict response, and it is not skin imaging." |
+| Stay on the page. | "We also tried to predict shrinking from the first CT alone. It was no better than chance, so the website does not do it." |
 
 ## If something goes wrong
 

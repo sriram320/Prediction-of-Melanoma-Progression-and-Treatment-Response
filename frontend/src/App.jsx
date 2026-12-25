@@ -25,6 +25,7 @@ import AccountPage from "./pages/shared/AccountPage.jsx";
 import AuditLog from "./pages/shared/AuditLog.jsx";
 import BodyScan from "./pages/shared/BodyScan.jsx";
 import QuickCheck from "./pages/shared/QuickCheck.jsx";
+import TreatmentResponse from "./pages/shared/TreatmentResponse.jsx";
 import FairnessReport from "./pages/shared/FairnessReport.jsx";
 import HospitalDetail from "./pages/super-admin/HospitalDetail.jsx";
 import Hospitals from "./pages/super-admin/Hospitals.jsx";
@@ -68,6 +69,7 @@ export default function App() {
         <Route path="staff" element={<Staff />} />
         <Route path="body-scan" element={<BodyScan />} />
         <Route path="quick-check" element={<QuickCheck />} />
+        <Route path="treatment-response" element={<TreatmentResponse />} />
         {recordRoutes}
         <Route path="reports" element={<ReportsList />} />
         <Route path="reports/:reportId" element={<ReportEditor />} />
@@ -80,6 +82,7 @@ export default function App() {
         <Route index element={<Worklist />} />
         <Route path="body-scan" element={<BodyScan />} />
         <Route path="quick-check" element={<QuickCheck />} />
+        <Route path="treatment-response" element={<TreatmentResponse />} />
         {recordRoutes}
         <Route path="reports" element={<ReportsList />} />
         <Route path="reports/:reportId" element={<ReportEditor />} />

@@ -83,7 +83,9 @@ In our test, 160 of 415 simulated cases got no category.
 
 - Melanomas that do not change visibly can be missed: 4 of 17 were marked routine in our test.
 - Skin tone, age and body site were not evaluated for the sequence model.
-- The model does not assess treatment response. That is future work.
+- The model does not assess treatment response from skin photos. The separate page **Treatment response** (doctor and hospital admin menu)
+  measures how radiologists' tumour outlines changed between two CT scans. It does not predict response and it is not skin imaging. Upload all files of one
+  patient: the BL and FU outlines and the CSV table. Rules: [CT_RESPONSE_RULES.md](CT_RESPONSE_RULES.md).
 
 **Why the model gave this score** lists the visit and the measured changes that moved the score most. Each line is the model run again with one thing
 changed. It explains the model, not the lesion.

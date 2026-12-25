@@ -108,6 +108,10 @@ the demo cases with both models in [docs/DEMO_V2_V3.md](docs/DEMO_V2_V3.md).
 it gives no opinion on phone photos, because it failed its test on them. To open the site on a phone on your own hotspot, start the backend and the ml-service and then run
 `powershell -ExecutionPolicy Bypass -File scripts\dev\phone_access.ps1`; closing that window switches it off. See [docs/MODEL_CARD_QUICK.md](docs/MODEL_CARD_QUICK.md).
 
+**Treatment response** (doctor and hospital admin menu) compares radiologists' tumour outlines on two CT scans of one patient: total volume before and after, lesions gone or new, and shrinking, stable or growing.
+It measures change, does not predict response and is not skin imaging. Rules, licence and citation: [docs/CT_RESPONSE_RULES.md](docs/CT_RESPONSE_RULES.md). Example files are not in git (CC BY-NC 4.0); with the
+dataset, `python training/ctresponse/examples.py` makes them.
+
 Results, safety checks and known limits: [docs/MODEL_CARD_v2.md](docs/MODEL_CARD_v2.md). How to use the website:
 [docs/USER_GUIDE.md](docs/USER_GUIDE.md). A five-minute demonstration: [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md). Details: `.agents/skills/melanotrack-platform/references/model_integration.md`.
 

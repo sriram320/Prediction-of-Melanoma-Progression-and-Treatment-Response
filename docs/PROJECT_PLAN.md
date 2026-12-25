@@ -90,8 +90,10 @@ Missing:
 
 Done:
 - **The website records treatments.** Treatment events are in the backend (`backend/app/models/clinical.py`).
-  The lesion page says "Treatment response assessment: Future work. The AI model does not assess it"
+  The lesion page says that the AI model does not assess treatment response from skin photos
   (`frontend/src/pages/clinical/LesionTimeline.jsx`).
+- **Response assessment on CT** (page "Treatment response", `docs/CT_RESPONSE_RULES.md`): measures the change in tumour volume between two real CT scans
+  from radiologists' outlines. A calculation: it does not predict response and it is not skin imaging.
 - **A treatment-response model** (`vyshnavi/melanotrack_addons/treatment.py`, `vyshnavi/training/treatment/`):
   - L2 logistic and ridge regression, refitted at each visit, with a guard for pseudo-progression.
   - Results on a **synthetic** cohort of 160 patients: week-6 AUROC 0.928 against 0.836 for size alone
@@ -99,7 +101,7 @@ Done:
 
 Missing:
 - **Real treated lesions with serial images.** None is available.
-- **Treatment response in the ml-service and the website.**
+- **Predicting treatment response in the website.** The attempt on real CT outlines was no better than chance (branch `wp8-ctresponse`).
 
 ## Work packages
 

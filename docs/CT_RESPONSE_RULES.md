@@ -54,3 +54,7 @@ Five patients drawn at random with seed 0 from the 293 that are not on the corru
 - **Licence: CC BY-NC 4.0** (the university's DOI record; the mirror's label "CC BY 4.0" is not followed). No data goes into git.
 - **Citation:** Küstner T, Peisen F, Gatidis S, et al. *Longitudinal-CT*. University of Tübingen, 2025. doi:10.57754/FDAT.75kj1-64747.
   Gatidis S, et al. *A longitudinal whole-body CT dataset with manually annotated tumor lesions*. Scientific Data 13, 1139 (2026). doi:10.1038/s41597-026-07466-y.
+
+## Check after building (25 Dec 2026, no rule changed)
+- All 293 patients give a result; none is refused. 170 shrinking, 34 stable, 89 growing. These counts describe this dataset, not how well any treatment works.
+- The totals equal those of WP8 for 292 patients. In the other one a scan is 799 pixels wide and the WP8 code assumed 512, so WP8 left out 5 gone lesions too many. No outcome in WP8 changes.
