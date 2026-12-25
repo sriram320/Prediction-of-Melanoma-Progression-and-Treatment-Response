@@ -1,0 +1,134 @@
+{
+ "primary": {
+  "patients": 88,
+  "shrink": 51,
+  "model": {
+   "auroc": 0.5665,
+   "ci": [
+    0.4421,
+    0.6876
+   ],
+   "auprc": 0.6817,
+   "brier": 0.2527
+  },
+  "baseline": {
+   "auroc": 0.5702,
+   "ci": [
+    0.4533,
+    0.6889
+   ],
+   "auprc": 0.6599,
+   "brier": 0.242
+  },
+  "difference": {
+   "auroc": -0.0037,
+   "ci": [
+    -0.1638,
+    0.1568
+   ]
+  }
+ },
+ "strict_65_7_percent": {
+  "patients": 88,
+  "shrink": 43,
+  "model": {
+   "auroc": 0.5442,
+   "ci": [
+    0.4247,
+    0.6651
+   ],
+   "auprc": 0.5764,
+   "brier": 0.2648
+  },
+  "baseline": {
+   "auroc": 0.5695,
+   "ci": [
+    0.447,
+    0.6907
+   ],
+   "auprc": 0.5934,
+   "brier": 0.2568
+  },
+  "difference": {
+   "auroc": -0.0253,
+   "ci": [
+    -0.1902,
+    0.1374
+   ]
+  }
+ },
+ "all_lesions_counted": {
+  "patients": 88,
+  "shrink": 51,
+  "model": {
+   "auroc": 0.5665,
+   "ci": [
+    0.4421,
+    0.6876
+   ],
+   "auprc": 0.6817,
+   "brier": 0.2527
+  },
+  "baseline": {
+   "auroc": 0.5702,
+   "ci": [
+    0.4533,
+    0.6889
+   ],
+   "auprc": 0.6599,
+   "brier": 0.242
+  },
+  "difference": {
+   "auroc": -0.0037,
+   "ci": [
+    -0.1638,
+    0.1568
+   ]
+  }
+ },
+ "without_blank_lesions": {
+  "patients": 86,
+  "shrink": 49,
+  "model": {
+   "auroc": 0.5521,
+   "ci": [
+    0.4316,
+    0.6733
+   ],
+   "auprc": 0.6582,
+   "brier": 0.2569
+  },
+  "baseline": {
+   "auroc": 0.5814,
+   "ci": [
+    0.4528,
+    0.6958
+   ],
+   "auprc": 0.6597,
+   "brier": 0.2433
+  },
+  "difference": {
+   "auroc": -0.0292,
+   "ci": [
+    -0.1864,
+    0.135
+   ]
+  }
+ },
+ "brier_of_always_the_training_share": 0.2437,
+ "better_than_chance": false,
+ "better_than_baseline": false,
+ "counts": {
+  "patients": 293,
+  "without_outcome": 0,
+  "baseline_lesions": 3993,
+  "followup_lesions": 3058,
+  "not_assessable_gone": 21,
+  "not_assessable_new": 8,
+  "blank_followup_volume": 356,
+  "site_unclear": 80,
+  "missing_inputs": 0
+ },
+ "chosen": "logistic C=10",
+ "commit": "0b2d41e3049fee085dd2d222dd03d760be4e72b0"
+}
