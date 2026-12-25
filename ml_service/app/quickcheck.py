@@ -17,8 +17,8 @@ CANCERS = ("MEL", "BCC", "SCC")
 CLASSES = ("doctor", "benign", "other")  # columns of the phone model
 SHA256 = "56f61384c9c38f718e8f4785a6dbd11a387e5ff8711e7a894c78d84152493eff"  # training/quickcheck/frozen.json
 # What the page may show: fixed by the rules of the protocol from the one test, never by hand. False = "cannot tell".
-SHOWN = {"phone": False, "other": False, "dermoscopy": False}
-MIN_SIDE = 200  # pixels; the classifier looks at 300 x 300
+SHOWN = {"phone": False, "other": False, "dermoscopy": True}
+MIN_SIDE = 32  # pixels; only guards against an empty picture. Everything larger goes through the tested rules
 
 
 def _linear(m: dict, embedding: np.ndarray) -> np.ndarray:

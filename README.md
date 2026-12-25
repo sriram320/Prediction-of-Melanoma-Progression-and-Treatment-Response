@@ -103,6 +103,10 @@ the demo cases with both models in [docs/DEMO_V2_V3.md](docs/DEMO_V2_V3.md).
 **3D body scan lesion** (doctor and hospital admin menu) is a separate model for the measurements of a 3D total-body scan: upload a CSV file, one row per lesion. See
 [docs/MODEL_CARD_3D.md](docs/MODEL_CARD_3D.md). Example rows are not in git; with the SLICE-3D data, `training/wp3/export_website.py examples` makes them.
 
+**Quick check** (doctor and hospital admin menu) takes one photo and gives one careful answer, for example "See a dermatologist soon" or "Cannot tell - please see a doctor". It never says that a spot is harmless, and
+it gives no opinion on phone photos, because it failed its test on them. Its small model file is not in a release yet. To open the site on a phone on your own hotspot, start the backend and the ml-service and then run
+`powershell -ExecutionPolicy Bypass -File scripts\dev\phone_access.ps1`; closing that window switches it off. See [docs/MODEL_CARD_QUICK.md](docs/MODEL_CARD_QUICK.md).
+
 Results, safety checks and known limits: [docs/MODEL_CARD_v2.md](docs/MODEL_CARD_v2.md). How to use the website:
 [docs/USER_GUIDE.md](docs/USER_GUIDE.md). A five-minute demonstration: [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md). Details: `.agents/skills/melanotrack-platform/references/model_integration.md`.
 

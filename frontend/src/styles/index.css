@@ -674,6 +674,7 @@ code, .mono { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; f
 .quick__buttons { display: flex; flex-wrap: wrap; gap: 10px; }
 .quick__buttons .btn { min-height: 44px; }
 .quick__photo { display: block; max-width: 100%; max-height: 380px; border: 1px solid var(--rule); }
-.quick__answer { border-left: 4px solid var(--ink); }
+.quick__answer { border-left: 4px solid var(--ink); padding: 14px 16px; }
+.quick__answer p { margin: 10px 0 0; }
 .quick__answer h2 { font-size: 1.6rem; }
 @media (max-width: 480px) { .quick__buttons .btn { flex: 1 1 100%; justify-content: center; } }

@@ -31,7 +31,12 @@ test("the numbers on the page are those of the one test", () => {
   const r = JSON.parse(readFileSync(file, "utf8"));
   const text = quickLimits().join(" ");
   const pct = (x) => `${Math.round(100 * x.share)}%`;
-  const d = r.dermoscopy_milk10k_test, p = r.phone_ddi.All;
-  for (const [x, words] of [[d.cancers_caught, "of the skin cancers"], [d.false_alarms, "of the other lesions"], [p.cancers_caught, "of the skin cancers"]])
-    assert.ok(text.includes(`${pct(x)} ${words}`), `${pct(x)} ${words}`);
+  const d = r.dermoscopy_milk10k_test, p = r.phone_ddi, other = r.not_skin_coco["chosen as phone photo"].refused;
+  for (const words of [`found only ${pct(p.All.cancers_caught)} of the skin cancers`, `false alarm for ${pct(p.All.false_alarms)} of the other photos`,
+    `${pct(p["Skin tone V-VI"].cancers_caught)} of the cancers on dark skin and ${pct(p["Skin tone I-II"].cancers_caught)} on light skin`,
+    `found ${pct(d.cancers_caught)} of the skin cancers, and ${pct(d.by_diagnosis.melanoma)} of the melanomas`, `about ${pct(d.false_alarms)} of the other lesions`,
+    `wrong for ${pct(p.All.wrongly_not_skin)} of real phone photos of skin, and ${pct({ share: 1 - other.share })} of pictures`])
+    assert.ok(text.includes(words), words);
+  assert.ok(quickAnswer({ answer: "not_skin", reason: "not_skin" }, "phone").text.includes(`${pct(p.All.wrongly_not_skin)} of real phone photos of skin`));
+  assert.equal(r.shown.phone, false); // the first sentence above holds only while this is false
 });

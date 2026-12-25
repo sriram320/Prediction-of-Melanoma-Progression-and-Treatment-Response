@@ -118,4 +118,4 @@ def test_pictures_that_are_not_skin(client):
 def test_bad_requests(client):
     assert client.post("/quick/check?kind=phone", content=b"not a picture").status_code == 422
     assert client.post("/quick/check?kind=xray", content=png(np.zeros((300, 300, 3)))).status_code == 422
-    assert client.post("/quick/check?kind=phone", content=png(np.full((50, 50, 3), 120))).json()["reason"] == "too_small"
+    assert client.post("/quick/check?kind=phone", content=png(np.full((20, 20, 3), 120))).json()["reason"] == "too_small"
