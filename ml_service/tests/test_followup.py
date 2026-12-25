@@ -17,6 +17,7 @@ from app.adapters.followup import FollowupAdapter  # noqa: E402
 from app.contract import LesionSequenceInput  # noqa: E402
 from app.longitudinal import followup  # noqa: E402
 
+from .test_longitudinal import growing_photo  # noqa: E402
 from .test_mock import lesion  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
@@ -131,6 +132,25 @@ def test_one_visit_or_one_day_gives_no_score(v3, monkeypatch):
 def test_clinical_photos_are_never_given_a_category(v3):
     out = run(v3, [jpeg(lesion(60, seed=1)), jpeg(lesion(62, seed=2))], [0, 180], "clinical_photo")
     assert out.referral_flag and out.risk_category is None and {"out_of_distribution", "not_dermoscopy"} & set(out.reason_codes)
+
+
+@needs_v3
+@pytest.mark.parametrize("ok,missing", [(True, None), (False, "alignment")])
+def test_no_difference_map_when_alignment_fails(v3, monkeypatch, ok, missing):
+    """The same photo twice, larger the second time, with the alignment accepted and refused."""
+    monkeypatch.setattr(v3, "rejector", type("R", (), {"rejects": staticmethod(lambda e: False)})())
+    align = followup.align
+
+    def judged(base, follow):
+        a = align(base, follow)
+        a.ok = ok
+        return a
+    monkeypatch.setattr(followup, "align", judged)
+    out = run(v3, [jpeg(p) for p in growing_photo(1.0, 1.2)], [0, 180])
+    assert out.difference_map_missing == missing and (out.difference_map_png_b64 is None) == (out.difference_map_share is None) == (not ok)
+    assert ("registration_uncertain" in out.reason_codes) == (not ok)
+    drawing = run(v3, [jpeg(lesion(60, seed=1)), jpeg(lesion(75, seed=2, dots=3))], [0, 180])  # no lesion found in it
+    assert drawing.difference_map_missing == "outline" and drawing.difference_map_png_b64 is None
 
 
 @needs_v3

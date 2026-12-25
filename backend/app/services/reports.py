@@ -26,7 +26,7 @@ from app.schemas.reports import MyReport, ReportCreate, ReportOut, ReportUpdate
 from app.services import files as files_svc
 from app.services import imaging
 from app.services.audit import write_audit
-from app.services.predictions import AI_RESULT_ROLES, latest_review, model_info, refused_visit_dates
+from app.services.predictions import AI_RESULT_ROLES, difference_map, latest_review, model_info, refused_visit_dates
 from app.services.records import lesion_in_scope
 from app.services.report_pdf import ReportContext, render
 
@@ -217,8 +217,9 @@ async def _context(db: AsyncSession, report: Report, signer: User, signed_at: da
             ctx.review_decision, ctx.review_reason = review.decision, review.reason
         if exp is not None:
             ctx.change_summary = list(exp.change_summary or [])
-            if exp.difference_map_file_id:
-                stored = await db.get(StoredFile, exp.difference_map_file_id)
+            file_id, ctx.difference_map_share, ctx.difference_map_missing = difference_map(pred, exp)
+            if file_id:
+                stored = await db.get(StoredFile, file_id)
                 ctx.difference_map_png = await asyncio.to_thread(storage.decrypt_from_disk, stored)
     else:
         active = await db.scalar(select(ModelVersion).where(ModelVersion.is_active.is_(True)))

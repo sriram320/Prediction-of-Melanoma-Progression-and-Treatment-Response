@@ -441,7 +441,6 @@ code, .mono { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; f
 .modal--wide { width: min(1280px, 100%); }
 .viewer { display: grid; grid-template-columns: 1fr; gap: 14px; }
 .viewer--compare { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.viewer--with-aside { grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 0.8fr); }
 .viewer__figure { margin: 0; min-width: 0; }
 .viewer__caption { font-size: 0.92rem; color: var(--ink-2); margin-bottom: 6px; }
 .viewer__pane { position: relative; height: min(64vh, 700px); overflow: auto; border: 1px solid var(--rule); background: var(--paper); }
@@ -449,7 +448,10 @@ code, .mono { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; f
 .viewer__img { display: block; width: 100%; height: auto; max-width: none; }
 .viewer__outline { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .viewer__pane .skeleton { height: 100%; }
-.viewer__aside-img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); background: var(--paper); }
+.difference-map { max-width: 980px; }
+.viewer + .difference-map { margin-top: 20px; }
+.difference-map__figure { margin: 0; }
+.difference-map__img { display: block; width: 100%; height: auto; aspect-ratio: 976 / 480; border: 1px solid var(--rule); background: var(--paper); margin-bottom: 6px; }
 .compare-picker { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
 
 /* ---------- Patient portal ---------- */
@@ -629,8 +631,6 @@ code, .mono { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; f
 @media (max-width: 1024px) {
   .landing__body { grid-template-columns: 1fr; gap: 32px; }
   .scrubber { grid-template-columns: 1fr; }
-  .viewer--with-aside { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .viewer--with-aside > :last-child { grid-column: 1 / -1; max-width: 420px; }
 }
 @media (max-width: 860px) {
   .portal { grid-template-columns: 1fr; }
@@ -648,8 +648,7 @@ code, .mono { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; f
   .auth__visual { display: none; }
   .auth__foot { display: none; }
   .form-grid { grid-template-columns: 1fr; }
-  .viewer--compare, .viewer--with-aside, .compare-picker { grid-template-columns: 1fr; }
-  .viewer--with-aside > :last-child { max-width: none; }
+  .viewer--compare, .compare-picker { grid-template-columns: 1fr; }
   .viewer__pane { height: 42vh; }
   .dl-grid__row { grid-template-columns: 1fr; gap: 2px; }
   .dashboard-grid { grid-template-columns: 1fr; }

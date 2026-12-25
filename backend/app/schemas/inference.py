@@ -92,7 +92,9 @@ class PredictionOutput(BaseModel):
     reason_image_ids: dict[str, list[str]] = {}  # reason code -> the images that raised it, when it is about single images
     score_effects: list[ScoreEffect] = []  # only with a category
     attention_weights: dict[str, float] = {}  # visit_id -> weight (sum ~1)
-    difference_map_png_b64: Optional[str] = None
+    difference_map_png_b64: Optional[str] = None  # first and latest photo side by side, aligned, changed areas marked
+    difference_map_share: Optional[float] = Field(None, ge=0, le=1)  # with a map: marked share of the compared area
+    difference_map_missing: Optional[Literal["alignment", "outline", "skin"]] = None  # two visits, but no map: why
     saliency_png_b64: Optional[str] = None
     saliency_passed_check: bool = True
     registration_warning: bool = False

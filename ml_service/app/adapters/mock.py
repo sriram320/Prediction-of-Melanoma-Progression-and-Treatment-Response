@@ -244,20 +244,6 @@ def _registration(base: Analysis, other: Analysis) -> tuple[list[list[float]], f
     return [[c, -s, bx - (c * ox - s * oy)], [s, c, by - (s * ox + c * oy)], [0.0, 0.0, 1.0]], round(best, 4)
 
 
-def _warp_to(base: Analysis, other: Analysis, matrix: list[list[float]]) -> tuple[np.ndarray, np.ndarray]:
-    """Resamples `other` (small image and mask) into the baseline's small-image frame."""
-    a = np.array(matrix)
-    inv = np.linalg.inv(a)
-    sb, so = base.scale, other.scale
-    # output small px -> original baseline px -> original other px -> small other px
-    m = np.diag([1 / so, 1 / so, 1]) @ inv @ np.diag([sb, sb, 1])
-    coeffs = (m[0, 0], m[0, 1], m[0, 2], m[1, 0], m[1, 1], m[1, 2])
-    size = (base.small.shape[1], base.small.shape[0])
-    img = Image.fromarray(other.small.astype(np.uint8)).transform(size, Image.AFFINE, coeffs, Image.BILINEAR)
-    msk = Image.fromarray((other.mask * 255).astype(np.uint8)).transform(size, Image.AFFINE, coeffs, Image.NEAREST)
-    return np.asarray(img, dtype=np.float32), np.asarray(msk) > 127
-
-
 def _sigmoid(z: float) -> float:
     return 1 / (1 + math.exp(-z))
 
@@ -336,7 +322,7 @@ class MockAdapter:
         unsegmented = [v for v in visits if not rep[v.visit_id][1].ok]
         if unsegmented:  # no lesion found in a visit: measuring change would be meaningless
             out.update(referral_flag=True, reason_codes=["segmentation_low_confidence"],
-                       attention_weights={v.visit_id: round(1 / len(visits), 4) for v in visits},
+                       attention_weights={v.visit_id: round(1 / len(visits), 4) for v in visits}, difference_map_missing="outline",
                        change_summary=[f"No lesion could be outlined in the visit of {v.visit_date:%d %b %Y}."
                                        for v in unsegmented])
             return PredictionOutput(**out)
@@ -400,16 +386,20 @@ class MockAdapter:
         if min_reg < REGISTRATION_MIN:
             summary.append("The visits could not be aligned reliably; compare the images directly.")
 
-        warped, warped_mask = _warp_to(base, last, [[*r] for r in next(
-            x.registration_transform for x in image_results if x.image_id == last_id)])
-        region = np.asarray(Image.fromarray(((base.mask | warped_mask) * 255).astype(np.uint8)).filter(
-            ImageFilter.MaxFilter(9)), dtype=bool)
-        delta = np.linalg.norm(_lab(warped) - _lab(base.small), axis=-1) * region
+        if reg_quality[last_id] < REGISTRATION_MIN:
+            out["difference_map_missing"] = "alignment"
+        else:
+            from ..longitudinal.explain import difference_map  # the same map as with the trained models
+            full = [np.asarray(Image.fromarray((a.mask * 255).astype(np.uint8)).resize((a.width, a.height), Image.NEAREST)) > 127
+                    for a in (base, last)]
+            matrix = np.array(next(x.registration_transform for x in image_results if x.image_id == last_id), float)
+            picture, share = difference_map(images[base_id], full[0], images[last_id], full[1], matrix)
+            out.update({"difference_map_missing": "skin"} if picture is None else
+                       {"difference_map_png_b64": _png_b64(picture), "difference_map_share": round(share, 4)})
         out.update(
             risk_score=round(risk, 4), risk_category=None if reasons else category, change_score=round(change, 4),
             uncertainty_score=round(uncertainty, 4), referral_flag=bool(reasons), reason_codes=reasons,
             registration_warning=min_reg < REGISTRATION_MIN, change_summary=summary,
-            difference_map_png_b64=_png_b64(_overlay(base.small, delta / 40.0)),
             treatment_response="pending" if seq.treatments else None,
         )
         return PredictionOutput(**out)

@@ -127,6 +127,16 @@ async def get_prediction(db: AsyncSession, scope: Scope, prediction_id: uuid.UUI
     return await prediction_out(db, await _prediction_in_scope(db, scope, prediction_id))
 
 
+def difference_map(pred: Prediction, exp: Explanation) -> tuple[uuid.UUID | None, float | None, str | None]:
+    """(file, marked share, why there is no map). Results made before the side-by-side map have another picture, drawn even
+    where the alignment had failed: it is not shown any more."""
+    raw = pred.raw_output or {}
+    share, missing = raw.get("difference_map_share"), raw.get("difference_map_missing")
+    if exp.difference_map_file_id is None or missing:
+        return None, None, missing
+    return (exp.difference_map_file_id, share, None) if share is not None else (None, None, "old")
+
+
 async def get_explanation(db: AsyncSession, scope: Scope, prediction_id: uuid.UUID) -> ExplanationOut:
     pred = await _prediction_in_scope(db, scope, prediction_id)
     exp = await db.scalar(select(Explanation).where(Explanation.prediction_id == pred.id))
@@ -134,8 +144,10 @@ async def get_explanation(db: AsyncSession, scope: Scope, prediction_id: uuid.UU
         return ExplanationOut(prediction_id=pred.id, attention_weights={}, difference_map_file_id=None,
                               saliency_file_id=None, change_summary=[], registration_warning=False,
                               saliency_passed_check=True)
+    file_id, share, missing = difference_map(pred, exp)
     return ExplanationOut(prediction_id=pred.id, attention_weights=exp.attention_weights or {},
-                          difference_map_file_id=exp.difference_map_file_id, saliency_file_id=exp.saliency_file_id,
+                          difference_map_file_id=file_id, difference_map_share=share, difference_map_missing=missing,
+                          saliency_file_id=exp.saliency_file_id,
                           change_summary=list(exp.change_summary or []), registration_warning=exp.registration_warning,
                           saliency_passed_check=exp.saliency_passed_check)
 

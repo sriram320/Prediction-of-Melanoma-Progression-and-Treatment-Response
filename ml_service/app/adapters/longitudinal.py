@@ -114,7 +114,7 @@ class LongitudinalAdapter:
         main = [analyses[i.image_id] for i in chosen]
         base, base_id = main[0], chosen[0].image_id
 
-        aligned, results = {}, []
+        aligned, results, outlines = {}, [], {}
         for v in visits:
             for img in v.images:
                 a = analyses[img.image_id]
@@ -125,6 +125,7 @@ class LongitudinalAdapter:
                 mask = cv2.warpAffine(a.mask * 255, cv2.invertAffineTransform(a.to_frame), (w, h), flags=cv2.INTER_LINEAR)
                 score, flags = self._quality(a)
                 original = np.linalg.inv(_h(base.to_frame)) @ _h(matrix) @ _h(a.to_frame)  # original px -> baseline px
+                outlines[img.image_id] = (mask > 127, original)
                 results.append(ImageResult(
                     image_id=img.image_id, mask_png_b64=_png_b64(((mask > 127) * 255).astype(np.uint8)) if found else None,
                     mask_confidence=round(a.mask_confidence, 4) if found else 0.0, quality_score=score, quality_flags=flags,
@@ -163,7 +164,7 @@ class LongitudinalAdapter:
         if unseen:  # no lesion outlined in a visit: measuring change would be meaningless
             reasons.append("segmentation_low_confidence")
             return PredictionOutput(**out, referral_flag=True, reason_codes=list(dict.fromkeys(reasons)), registration_warning=bool(failed),
-                                    attention_weights={v.visit_id: round(1 / len(visits), 4) for v in visits},
+                                    attention_weights={v.visit_id: round(1 / len(visits), 4) for v in visits}, difference_map_missing="outline",
                                     change_summary=[f"No lesion could be outlined in the visit of {v.visit_date:%d %b %Y}." for v in unseen])
 
         months = np.array([v.days_since_baseline for v in visits]) / DAYS_PER_MONTH
@@ -181,7 +182,13 @@ class LongitudinalAdapter:
         summary = change_summary(named[0], named[-1], span)
         if failed:
             summary.append("The visits could not be aligned reliably; compare the images directly.")
-        out["difference_map_png_b64"] = _png_b64(difference_map(base, main[-1], aligned[chosen[-1].image_id][0]))
+        last_id = chosen[-1].image_id
+        if not aligned[last_id][1]:
+            out["difference_map_missing"] = "alignment"
+        else:
+            picture, share = difference_map(images[base_id], outlines[base_id][0], images[last_id], *outlines[last_id])
+            out.update({"difference_map_missing": "skin"} if picture is None else
+                       {"difference_map_png_b64": _png_b64(picture), "difference_map_share": round(share, 4)})
         codes = list(dict.fromkeys(decision.reasons))
         if not codes:  # a withheld result shows no score, so there is nothing to explain
             out["score_effects"] = self._effects([v.visit_id for v in visits], main, feats, inputs, months)

@@ -275,3 +275,30 @@ def test_patient_copy_never_contains_ai_details(monkeypatch):
         assert marker not in patient and marker in clinician, marker
     for both in (b"Plain words.", b"MOCK MODEL - NOT FOR CLINICAL USE", b"final assessment by the signing clinician"):
         assert both in patient and both in clinician, both
+
+
+def test_difference_map_in_the_clinician_copy_only(monkeypatch):
+    from app.services import report_pdf
+
+    written = []
+    for name in ("heading", "paragraph"):
+        original = getattr(report_pdf._ReportPDF, name)
+        monkeypatch.setattr(report_pdf._ReportPDF, name,
+                            lambda self, s, *a, original=original, **k: (written.append(s), original(self, s, *a, **k))[1])
+    buf = io.BytesIO()
+    PILImage.new("RGB", (976, 480), (200, 160, 140)).save(buf, "PNG")
+    base = dict(hospital_name="H", hospital_address=None, report_number="MT-1", version=1, supersedes_number=None, patient_name="T",
+                mrn="T-1", date_of_birth=date(1980, 1, 1), lesion_label="L1", anatomical_site="posterior_torso",
+                final_category="shortened_interval", patient_summary="Plain.", recommendation="Come back.", doctor_notes=None,
+                signed_by="Dr. A", signed_by_registration=None, signed_at=datetime.now(timezone.utc))
+
+    def text(variant, **kw):
+        written.clear()
+        assert report_pdf.render(report_pdf.ReportContext(**base, **kw), variant).startswith(b"%PDF")
+        return " ".join(written)
+    shown = dict(difference_map_png=buf.getvalue(), difference_map_share=0.123)
+    assert "image change, not proof of cancer" in text("clinician", **shown) and "About 12% of the compared area" in text("clinician", **shown)
+    for why, words in report_pdf.NO_DIFFERENCE_MAP.items():
+        assert words in text("clinician", difference_map_missing=why)
+        assert "ifference map" not in text("patient", difference_map_missing=why)
+    assert "ifference map" not in text("patient", **shown) and "ifference map" not in text("clinician")

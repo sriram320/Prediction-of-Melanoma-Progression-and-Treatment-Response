@@ -5,7 +5,11 @@ import numpy as np
 from .features import FEATURE_GROUPS  # noqa: F401  (documents where the measurement names come from)
 from .texture import rgb2lab
 
-DELTA_E_SHOWN = 10  # smaller colour differences are not highlighted (Week 6, Table 5)
+DELTA_E_SHOWN = 10  # smaller colour differences are not marked (Week 6, Table 5)
+PANEL = 480         # pixels per photo in the difference map
+OUTSIDE = (238, 239, 234)  # outside the photo
+MIN_SKIN = 0.02     # of the panel: less skin than this around the lesion cannot even out the lighting
+MIN_SPOT = 0.002    # of the compared area: smaller specks are not marked
 
 
 def ciede2000(lab1: np.ndarray, lab2: np.ndarray) -> np.ndarray:
@@ -49,27 +53,66 @@ def overlay(rgb: np.ndarray, heat: np.ndarray, size: int = 600) -> np.ndarray:
     return cv2.resize(out, (size, size), interpolation=cv2.INTER_LINEAR)
 
 
-def difference_map(base, latest, matrix) -> np.ndarray:
-    """Colour change between the first and the latest visit inside both outlines, after alignment.
+def difference_map(first: np.ndarray, first_mask: np.ndarray, last: np.ndarray, last_mask: np.ndarray,
+                   to_first: np.ndarray) -> tuple[np.ndarray | None, float]:
+    """Two real photos of a lesion side by side, the later one turned and scaled onto the first, with a line around the
+    areas inside the outlines whose colour differs clearly. Returns (picture, share of the compared area that is marked);
+    no picture if too little skin is visible around the lesion to even out the lighting. Only call it for photos that
+    could be aligned.
 
-    The skin around the lesion is brought to the same average colour first, so different lighting is not shown as
-    a change of the lesion.
+    The masks are 0/1 in the pixels of their photo; `to_first` (3x3) maps pixels of `last` to pixels of `first`.
+    The skin around the lesion is brought to the same typical colour first, so different lighting is not shown as a
+    change of the lesion. Hair, glare and pressure can still be marked: this shows image change, nothing more.
     """
-    side = base.frame.shape[0]
-    warped = cv2.warpAffine(latest.frame, matrix, (side, side), flags=cv2.INTER_LINEAR, borderValue=(0, 0, 0))
-    inside = cv2.warpAffine(np.full((side, side), 255, np.uint8), matrix, (side, side)) > 250
-    w_mask = cv2.warpAffine(latest.mask, matrix, (side, side), flags=cv2.INTER_NEAREST) > 0
-    union = (base.mask > 0) | w_mask
-    region = cv2.dilate(union.astype(np.uint8), np.ones((9, 9), np.uint8)) > 0
-    valid = inside & (base.frame.max(2) > 35) & (warped.max(2) > 35)
-    skin = valid & ~(cv2.dilate(union.astype(np.uint8), np.ones((15, 15), np.uint8)) > 0)
-    lab0 = rgb2lab(cv2.GaussianBlur(base.frame, (0, 0), 1.2) / 255.0)
-    lab1 = rgb2lab(cv2.GaussianBlur(warped, (0, 0), 1.2) / 255.0)
-    if skin.sum() > 200:
-        lab1 = lab1 - lab1[skin].mean(0) + lab0[skin].mean(0)
-    delta = ciede2000(lab0, lab1) * (region & valid)
-    heat = np.where(delta > DELTA_E_SHOWN, np.clip(delta / 40, 0, 1), 0)
-    return overlay(base.frame, cv2.GaussianBlur(heat.astype(np.float32), (0, 0), 1.5))
+    def place(picture, m, nearest=False):
+        shrink = np.sqrt(abs(np.linalg.det(m[:2, :2])))
+        if shrink < 0.67 and not nearest:  # shrink large photos properly, without jagged edges
+            h, w = picture.shape[:2]
+            small = cv2.resize(picture, (max(1, round(w * shrink)), max(1, round(h * shrink))), interpolation=cv2.INTER_AREA)
+            m, picture = m @ np.diag([w / small.shape[1], h / small.shape[0], 1.0]), small
+        return cv2.warpAffine(picture, m[:2], (PANEL, PANEL), flags=cv2.INTER_NEAREST if nearest else cv2.INTER_LINEAR,
+                              borderValue=OUTSIDE)
+
+    # a square around both outlines, in pixels of the first photo
+    def edge(mask, m):
+        lines, _ = cv2.findContours((mask > 0).astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        xy = np.concatenate(lines)[:, 0].T
+        return (m @ np.vstack([xy, np.ones(xy.shape[1])]))[:2]
+    box = np.hstack([edge(first_mask, np.eye(3)), edge(last_mask, to_first)])
+    centre, side = (box.min(1) + box.max(1)) / 2, max(16.0, 1.5 * (box.max(1) - box.min(1)).max())
+    k = PANEL / side
+    crop = np.array([[k, 0, PANEL / 2 - k * centre[0]], [0, k, PANEL / 2 - k * centre[1]], [0, 0, 1]])
+
+    pictures, outlines, seen = [], [], np.ones((PANEL, PANEL), bool)
+    for rgb, mask, m in ((first, first_mask, crop), (last, last_mask, crop @ to_first)):
+        p = place(rgb, m)
+        inside = place(np.full(rgb.shape[:2], 255, np.uint8), m, nearest=True) == 255
+        # the black ring of the dermoscope: dark areas that reach the edge (a dark lesion does not; thin hairs are ignored)
+        dark = cv2.morphologyEx(((p.max(2) <= 35) | ~inside).astype(np.uint8), cv2.MORPH_OPEN, np.ones((15, 15), np.uint8))
+        _, labels = cv2.connectedComponents(np.pad(dark, 1, constant_values=1))
+        ring = cv2.dilate(((labels == labels[0, 0]) & (labels > 0)).astype(np.uint8), np.ones((9, 9), np.uint8))[1:-1, 1:-1] > 0
+        seen &= inside & ~ring
+        pictures.append(p)
+        outlines.append(place((mask > 0).astype(np.uint8), m, nearest=True) == 1)
+    union = (outlines[0] | outlines[1]).astype(np.uint8)
+    region = (cv2.dilate(union, np.ones((15, 15), np.uint8)) > 0) & seen
+    skin = seen & ~(cv2.dilate(union, np.ones((41, 41), np.uint8)) > 0)
+    if skin.sum() < MIN_SKIN * PANEL ** 2 or not region.any():
+        return None, 0.0
+    # light multiplies the colours, so the later photo is scaled per colour channel (in linear light) until its skin matches
+    light = [(cv2.GaussianBlur(p, (0, 0), 3) / 255.0) ** 2.2 for p in pictures]
+    gain = np.median(light[0][skin], 0) / np.maximum(np.median(light[1][skin], 0), 1e-4)
+    delta = ciede2000(rgb2lab(light[0] ** (1 / 2.2)), rgb2lab(np.clip(light[1] * gain, 0, 1) ** (1 / 2.2)))
+    n, labels, stats, _ = cv2.connectedComponentsWithStats(((delta > DELTA_E_SHOWN) & region).astype(np.uint8))
+    big = [c for c in range(1, n) if stats[c, cv2.CC_STAT_AREA] >= MIN_SPOT * region.sum()]
+    marked = np.isin(labels, big)
+
+    lines, _ = cv2.findContours(marked.astype(np.uint8), cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE)
+    for p in pictures:
+        cv2.drawContours(p, lines, -1, (20, 20, 20), 4, cv2.LINE_AA)
+        cv2.drawContours(p, lines, -1, (255, 214, 0), 2, cv2.LINE_AA)
+    gap = np.full((PANEL, 16, 3), 255, np.uint8)
+    return np.hstack([pictures[0], gap, pictures[1]]), float(marked.sum() / region.sum())
 
 
 def saliency_map(vision, analysis, rgb: np.ndarray) -> tuple[np.ndarray, bool]:

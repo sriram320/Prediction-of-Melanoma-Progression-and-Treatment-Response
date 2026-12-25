@@ -38,8 +38,8 @@ export default function ModelFigure({ mrn = "DEMO-SIM-1", withMaps = true, id })
         {withMaps && f.difference_map && (
           <div>
             <img src={BASE + f.difference_map} className="model-figure__img" draggable={false}
-              alt={`Difference map of ${lesion.mrn}: colour change between the first and the latest visit`} />
-            <span className="model-figure__label">Difference map: colour change, first vs latest visit</span>
+              alt={`Difference map of ${lesion.mrn}: first and latest visit side by side, areas of colour change marked`} />
+            <span className="model-figure__label">Difference map: first and latest visit, colour changes marked. Shows image change, not proof of cancer.</span>
           </div>
         )}
       </div>

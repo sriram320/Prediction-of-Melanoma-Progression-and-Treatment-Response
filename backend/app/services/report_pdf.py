@@ -92,6 +92,8 @@ class ReportContext:
     review_reason: str | None = None
     change_summary: list[str] = field(default_factory=list)
     difference_map_png: bytes | None = None
+    difference_map_share: float | None = None
+    difference_map_missing: str | None = None  # why there is no map
 
 
 @lru_cache(maxsize=1)
@@ -106,6 +108,24 @@ def _fonts() -> tuple[str | None, str | None]:
         if regular and Path(regular).exists():
             return regular, bold if bold and Path(bold).exists() else regular
     return None, None
+
+
+# The same words as on the page (frontend/src/utils/difference.js)
+DIFFERENCE_MAP_TEXT = ("Left: first visit. Right: latest visit, turned and scaled to match the first. Yellow lines mark areas of the lesion "
+                       "whose colour clearly differs between the two photos. Hair, glare, pressure or lighting can also be marked. "
+                       "Scaling can hide growth: see the measurements for size.")
+NO_DIFFERENCE_MAP = {
+    "alignment": "No difference map: the two photos could not be aligned reliably, so marked areas could be wrong.",
+    "outline": "No difference map: the lesion could not be outlined in every photo needed.",
+    "skin": "No difference map: too little skin is visible around the lesion to even out the lighting.",
+    "old": "No difference map: this result was made by an earlier version. Run the analysis again to get one.",
+}
+
+
+def marked_share(share: float | None) -> str:
+    if not share:
+        return "No area differs clearly. This does not mean that the lesion is harmless."
+    return f"{'Less than 1%' if share < 0.01 else f'About {round(share * 100)}%'} of the compared area is marked."
 
 
 def picture_ratio(data: bytes) -> float:
@@ -302,11 +322,16 @@ def render(ctx: ReportContext, variant: str) -> bytes:
             for s in ctx.change_summary:
                 pdf.paragraph(f"-  {s}", 10)
         if ctx.difference_map_png:
-            if pdf.get_y() + 10 + 95 * picture_ratio(ctx.difference_map_png) > 297 - 22:
+            if pdf.get_y() + 42 + 150 * picture_ratio(ctx.difference_map_png) > 297 - 22:
                 pdf.add_page()  # before the heading, so it stays with its picture
-            pdf.heading("Difference map (first vs latest visit, after alignment)")
-            pdf.image(io.BytesIO(ctx.difference_map_png), x=16, w=95)
+            pdf.heading("Difference map: image change, not proof of cancer")
+            pdf.image(io.BytesIO(ctx.difference_map_png), x=16, w=150)
             pdf.ln(2)
+            pdf.paragraph(DIFFERENCE_MAP_TEXT, 9.5, MUTED)
+            pdf.paragraph(marked_share(ctx.difference_map_share), 9.5, MUTED)
+        elif ctx.difference_map_missing in NO_DIFFERENCE_MAP:
+            pdf.heading("Difference map")
+            pdf.paragraph(NO_DIFFERENCE_MAP[ctx.difference_map_missing], 10)
         if ctx.doctor_notes:
             pdf.heading("Doctor's notes")
             pdf.paragraph(ctx.doctor_notes, 10)

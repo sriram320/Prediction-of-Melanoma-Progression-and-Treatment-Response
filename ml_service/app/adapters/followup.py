@@ -193,16 +193,21 @@ class FollowupAdapter:
             reasons.append("registration_uncertain")
         if f is None:  # fewer than two visits with a lesion: nothing to compare
             return PredictionOutput(**out, referral_flag=True, reason_codes=list(dict.fromkeys(["segmentation_low_confidence", *reasons])),
-                                    registration_warning=True, change_summary=["A lesion could be outlined in fewer than two visits."])
+                                    registration_warning=True, difference_map_missing="outline", change_summary=["A lesion could be outlined in fewer than two visits."])
         d = self.model.decide(f)
         codes = list(dict.fromkeys([*reasons, *d.reasons]))
         first, last = found[0], found[-1]
         if not codes:  # a withheld result shows no score, so there is nothing to explain
             out["score_effects"] = self._effects([v.visit_id for v, _ in chosen], rec, f, pairs)
-        if first is rec[0] and "_to_base" in last:
-            m = last["_a"].to_frame, first["_a"].to_frame
-            matrix = (_h(m[1]) @ last["_to_base"] @ np.linalg.inv(_h(m[0])))[:2]
-            out["difference_map_png_b64"] = _png_b64(difference_map(first["_a"], last["_a"], matrix))
+        if first is not rec[0] or last is not rec[-1]:
+            out["difference_map_missing"] = "outline"
+        elif not aligned:
+            out["difference_map_missing"] = "alignment"
+        else:
+            a, b = (images[chosen[k][1].image_id][1] for k in (0, -1))
+            picture, share = difference_map(a, first["_mask"], b, last["_mask"], last["_to_base"])
+            out.update({"difference_map_missing": "skin"} if picture is None else
+                       {"difference_map_png_b64": _png_b64(picture), "difference_map_share": round(share, 4)})
 
         def sizes(m):  # a lesion-centred crop has no size of its own: use the share of the picture
             return {**m["feats"], "area": m["area_frac"], "max_diameter": m["feats"]["max_diameter"] * np.sqrt(m["area_frac"])}

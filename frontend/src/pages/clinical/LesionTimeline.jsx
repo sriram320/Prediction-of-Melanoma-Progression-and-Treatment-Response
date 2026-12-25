@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, get, patch, post, postForm } from "../../api/client.js";
+import DifferenceMap from "../../components/DifferenceMap.jsx";
 import FileDrop from "../../components/FileDrop.jsx";
 import Icon from "../../components/Icon.jsx";
 import ImageViewer from "../../components/ImageViewer.jsx";
@@ -418,15 +419,9 @@ function CompareModal({ visits, prediction, canViewAi, onClose }) {
   const options = usable.map((v) => ({
     value: v.id, label: `Visit ${visits.indexOf(v) + 1}, ${formatDate(v.visit_date)}${v.excluded ? " (excluded)" : ""}`,
   }));
-  const diffCaption = "Difference map: colour change, first vs latest visit";
-  const aside = exp?.difference_map_file_id ? (
-    <figure className="viewer__figure">
-      <figcaption className="viewer__caption">{diffCaption}</figcaption>
-      <SecureImage fileId={exp.difference_map_file_id} full alt={diffCaption} className="viewer__aside-img" />
-    </figure>
-  ) : null;
   return (
-    <ImageViewer id="compare-viewer" title="Compare visits" items={items} onClose={onClose} aside={aside} showOutlines={outlines}
+    <ImageViewer id="compare-viewer" title="Compare visits" items={items} onClose={onClose} showOutlines={outlines}
+      below={<DifferenceMap explanation={exp} id="compare-difference-map" />}
       controls={(
         <div className="stack stack--sm" style={{ marginBottom: 14 }}>
           <div className="compare-picker" role="group" aria-label="Choose visits to compare" style={{ marginBottom: 0 }}>

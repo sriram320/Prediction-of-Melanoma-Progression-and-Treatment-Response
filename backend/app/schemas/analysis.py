@@ -1,6 +1,7 @@
 """API schemas for analysis jobs, predictions and explanations (P3)."""
 import uuid
 from datetime import date, datetime
+from typing import Literal
 
 from pydantic import BaseModel
 
@@ -103,7 +104,10 @@ class PredictionOut(BaseModel):
 class ExplanationOut(BaseModel):
     prediction_id: uuid.UUID
     attention_weights: dict[str, float]
-    difference_map_file_id: uuid.UUID | None
+    difference_map_file_id: uuid.UUID | None  # first and latest photo side by side, aligned, changed areas marked
+    difference_map_share: float | None = None  # with a map: marked share of the compared area
+    # why there is no map; "old" = the result was made before this kind of map existed
+    difference_map_missing: Literal["alignment", "outline", "skin", "old"] | None = None
     saliency_file_id: uuid.UUID | None
     change_summary: list[str]
     registration_warning: bool

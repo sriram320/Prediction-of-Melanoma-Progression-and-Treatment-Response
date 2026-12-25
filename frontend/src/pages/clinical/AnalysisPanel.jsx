@@ -4,6 +4,7 @@ import { get } from "../../api/client.js";
 import { ROLE_LABELS } from "../../auth/roles.js";
 import { dateToTime, MiniLine, RiskTrendChart } from "../../components/charts.jsx";
 import Icon from "../../components/Icon.jsx";
+import DifferenceMap from "../../components/DifferenceMap.jsx";
 import ImageViewer from "../../components/ImageViewer.jsx";
 import SecureImage from "../../components/SecureImage.jsx";
 import { Alert } from "../../components/ui.jsx";
@@ -256,7 +257,6 @@ export default function AnalysisPanel({ prediction: p, lesionId, onReviewed }) {
     queryFn: () => get(`/predictions/${p.id}/explanation`),
   });
   const maps = exp ? [
-    exp.difference_map_file_id && { fileId: exp.difference_map_file_id, caption: "Difference map: colour change, first vs latest visit" },
     exp.saliency_file_id && { fileId: exp.saliency_file_id, caption: "Highlight map: areas the image model focused on, not the reason for the risk score" },
   ].filter(Boolean) : [];
 
@@ -293,6 +293,8 @@ export default function AnalysisPanel({ prediction: p, lesionId, onReviewed }) {
           </div>
         )}
 
+        <DifferenceMap explanation={exp} id="analysis-difference-map" />
+
         <Trends prediction={p} lesionId={lesionId} />
 
         {p.visit_features.length > 0 && (
@@ -304,7 +306,7 @@ export default function AnalysisPanel({ prediction: p, lesionId, onReviewed }) {
 
         {maps.length > 0 && (
           <div>
-            <h3 className="analysis-panel__h">Explanation maps</h3>
+            <h3 className="analysis-panel__h">Highlight map</h3>
             <div className="map-grid">
               {maps.map((m) => (
                 <button key={m.fileId} type="button" className="map-tile" id={`map-${m.fileId}`} onClick={() => setViewing(true)}>
@@ -326,7 +328,7 @@ export default function AnalysisPanel({ prediction: p, lesionId, onReviewed }) {
         </p>
       </div>
 
-      {viewing && <ImageViewer id="maps-viewer" title="Explanation maps" items={maps} onClose={() => setViewing(false)} />}
+      {viewing && <ImageViewer id="maps-viewer" title="Highlight map" items={maps} onClose={() => setViewing(false)} />}
     </section>
   );
 }

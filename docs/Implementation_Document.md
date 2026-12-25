@@ -205,7 +205,7 @@ Selected with `MODEL_ADAPTER=mock`; the default is the trained model v2 (`MODEL_
 | Adapter raises an error, times out (>60 s) or returns invalid output | `referral_flag = true`, reason `model_error` (NFR-03) |
 | `referral_flag = true` | `risk_category` forced to `NULL`; the UI shows "Refer to dermatologist" |
 | Segmentation confidence below threshold | Visit marked `needs_mask_review`; no score until a doctor confirms the mask |
-| Registration uncertain | Difference map shown with a warning banner (M10) |
+| Registration uncertain | Warning banner (M10). **No difference map** if the first and the latest photo could not be aligned; the page and the clinician PDF say why |
 | Mock or research model active | Watermark on the UI and PDF |
 | An image does not look like dermoscopy (v2) | Checked on every image before anything else. `referral_flag = true`, reason `not_dermoscopy`; no outline, score, category or map is made or kept |
 | Trained weights missing | `referral_flag = true`, reason `model_files_missing`; nothing of the mock's answer is kept |
