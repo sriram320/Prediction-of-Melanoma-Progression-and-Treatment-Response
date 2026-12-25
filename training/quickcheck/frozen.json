@@ -1,0 +1,144 @@
+{
+ "model_file": "ml_service/models/melanotrack-quickcheck/v1/quickcheck.json (git-ignored)",
+ "model_sha256": "56f61384c9c38f718e8f4785a6dbd11a387e5ff8711e7a894c78d84152493eff",
+ "cutoffs": {
+  "doctor": 0.24915678008220116,
+  "other": 0.5908875100973014,
+  "not_skin": 0.6786207463369862,
+  "dermoscopy": 0.13995183084544158
+ },
+ "phone": {
+  "C": 0.1,
+  "training_photos": {
+   "milk_clinicalbenign": 1433,
+   "milk_clinicaldoctor": 3634,
+   "milk_clinicalother": 50,
+   "padbenign": 479,
+   "paddoctor": 1089,
+   "scinother": 2000
+  },
+  "within_source_auroc": {
+   "0.001": {
+    "pad": 0.9360036117485349,
+    "milk_clinical": 0.8224723774570708
+   },
+   "0.01": {
+    "pad": 0.9448451108158833,
+    "milk_clinical": 0.8298528551583652
+   },
+   "0.1": {
+    "pad": 0.9467295847064304,
+    "milk_clinical": 0.8361118781639328
+   },
+   "1.0": {
+    "pad": 0.9420308608959207,
+    "milk_clinical": 0.8374873884354209
+   }
+  },
+  "leave_one_source_out_auroc": {
+   "trained without pad, tested on it": 0.878637389265592,
+   "trained without milk_clinical, tested on it": 0.7938994784851605
+  },
+  "out_of_fold": {
+   "pad doctor": {
+    "n": 1089,
+    "see_a_dermatologist": 0.945821854912764,
+    "other_skin_problem": 0.009182736455463728
+   },
+   "pad benign": {
+    "n": 479,
+    "see_a_dermatologist": 0.2964509394572025,
+    "other_skin_problem": 0.020876826722338204
+   },
+   "milk_clinical doctor": {
+    "n": 3634,
+    "see_a_dermatologist": 0.9001100715465052,
+    "other_skin_problem": 0.005778756191524491
+   },
+   "milk_clinical benign": {
+    "n": 1433,
+    "see_a_dermatologist": 0.4047452896022331,
+    "other_skin_problem": 0.016050244242847175
+   },
+   "milk_clinical other": {
+    "n": 50,
+    "see_a_dermatologist": 0.68,
+    "other_skin_problem": 0.06
+   },
+   "scin other": {
+    "n": 2000,
+    "see_a_dermatologist": 0.0195,
+    "other_skin_problem": 0.963
+   }
+  }
+ },
+ "not_skin": {
+  "C": 0.1,
+  "cv_auroc": {
+   "0.001": 0.9940885906040269,
+   "0.01": 0.9979729478575116,
+   "0.1": 0.9990837377387713,
+   "1.0": 0.9993418688693857
+  },
+  "out_of_fold_refused": {
+   "milk_clinical": 0.0019542700801250734,
+   "pad": 0.00510204081632653,
+   "scin": 0.0095,
+   "skin_milk": 0.008,
+   "skin_serial": 0.002,
+   "caltech": 0.973
+  }
+ },
+ "dermoscopy": {
+  "development_half": {
+   "doctor": {
+    "n": 1828,
+    "at_or_above": 0.9004376367614879
+   },
+   "benign": {
+    "n": 708,
+    "at_or_above": 0.3771186440677966
+   },
+   "ak": {
+    "n": 62,
+    "at_or_above": 0.8064516129032258
+   },
+   "other": {
+    "n": 21,
+    "at_or_above": 0.7142857142857143
+   }
+  },
+  "auroc": 0.8586542978649755
+ },
+ "kept_out_of_training": {
+  "SCIN cases with a possible cancer or pre-cancer": {
+   "see_dermatologist": 10,
+   "other_skin_problem": 90,
+   "cannot_tell": 21,
+   "not_skin": 2
+  },
+  "SCIN cases with a possible benign lesion": {
+   "see_dermatologist": 3,
+   "other_skin_problem": 53,
+   "cannot_tell": 22,
+   "not_skin": 0
+  },
+  "PAD actinic keratosis": {
+   "see_dermatologist": 657,
+   "other_skin_problem": 13,
+   "cannot_tell": 55,
+   "not_skin": 5
+  },
+  "MILK10k actinic keratosis": {
+   "see_dermatologist": 105,
+   "other_skin_problem": 0,
+   "cannot_tell": 17,
+   "not_skin": 1
+  }
+ },
+ "source_check": {
+  "answered_other": 0.7317073170731707,
+  "limit": 0.1,
+  "other_answer_stays_on": false
+ }
+}

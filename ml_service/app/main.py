@@ -8,6 +8,7 @@ import io
 import logging
 import time
 from contextlib import asynccontextmanager
+from typing import Literal
 
 import numpy as np
 from fastapi import FastAPI, HTTPException, Request
@@ -15,7 +16,7 @@ from PIL import Image, UnidentifiedImageError
 from pydantic import BaseModel, Field, ValidationError
 from starlette.concurrency import run_in_threadpool
 
-from . import tbp
+from . import quickcheck, tbp
 from .adapters import get_adapter
 from .contract import LesionSequenceInput, PredictionOutput
 
@@ -102,3 +103,29 @@ def tbp_score(body: TbpRows) -> dict:
     except FileNotFoundError as exc:
         raise HTTPException(503, "The 3D body scan model is not installed") from exc
     return dict(model_name=tbp.NAME, model_version=tbp.VERSION, cutoff=m.cutoff, lesions=m.score_rows(body.rows))
+
+
+@app.get("/quick/info")
+def quick_info() -> dict:
+    """The quick check of one photo (app/quickcheck.py). A missing file is reported, not an error."""
+    out = dict(model_name=quickcheck.NAME, model_version=quickcheck.VERSION, shown=quickcheck.SHOWN)
+    try:
+        quickcheck.get_model()
+    except FileNotFoundError:
+        return dict(out, installed=False)
+    return dict(out, installed=True)
+
+
+@app.post("/quick/check")
+async def quick_check(request: Request, kind: Literal["phone", "dermoscopy"], quality_warning: bool = False) -> dict:
+    """The photo is the raw request body: it stays in memory and is never written to disk or logged."""
+    try:
+        model = await run_in_threadpool(quickcheck.get_model)
+    except FileNotFoundError as exc:
+        raise HTTPException(503, "The quick check model is not installed") from exc
+    try:
+        rgb = await run_in_threadpool(_decode, await request.body())
+    except (UnidentifiedImageError, OSError) as exc:
+        raise HTTPException(422, "The photo cannot be decoded") from exc
+    answer, reason = await run_in_threadpool(model.check, rgb, kind, quality_warning)
+    return dict(model_name=quickcheck.NAME, model_version=quickcheck.VERSION, answer=answer, reason=reason)

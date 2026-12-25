@@ -45,7 +45,7 @@ async function send(path, { method = "GET", body, headers = {} } = {}) {
   const h = { Accept: "application/json", ...headers };
   if (accessToken) h.Authorization = `Bearer ${accessToken}`;
   let payload = body;
-  if (body !== undefined && !(body instanceof FormData)) {
+  if (body !== undefined && !(body instanceof FormData) && !(body instanceof Blob)) {
     h["Content-Type"] = "application/json";
     payload = JSON.stringify(body);
   }
@@ -119,6 +119,9 @@ export const get = (path) => api(path);
 export const post = (path, body) => api(path, { method: "POST", body });
 export const patch = (path, body) => api(path, { method: "PATCH", body });
 export const postForm = (path, formData) => api(path, { method: "POST", body: formData });
+
+/** A photo as the raw request body, so that the server never spools it to a temporary file. */
+export const postPhoto = (path, blob) => api(path, { method: "POST", body: blob });
 
 export function qs(params) {
   const s = new URLSearchParams();

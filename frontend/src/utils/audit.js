@@ -19,6 +19,7 @@ export const ACTION_LABELS = {
   "job.create": "Requested an AI analysis",
   "prediction.create": "AI result stored",
   "tbp.score": "Scored lesions of a 3D body scan",
+  "quick.check": "Made a quick check of one photo",
   "prediction.review": "Reviewed an AI result",
   "treatment.create": "Recorded a treatment",
   "treatment.update": "Recorded a histopathology result",
