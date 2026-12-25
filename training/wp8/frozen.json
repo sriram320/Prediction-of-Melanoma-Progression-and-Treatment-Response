@@ -1,0 +1,122 @@
+{
+ "chosen": "logistic C=10",
+ "inputs": [
+  "log_total_volume",
+  "log_lesions",
+  "log_largest_volume",
+  "sites",
+  "liver",
+  "lung",
+  "lymph_node",
+  "soft_tissue",
+  "other_site"
+ ],
+ "shrinks_at_ratio": 0.7,
+ "counts": {
+  "patients": 293,
+  "without_outcome": 0,
+  "baseline_lesions": 3993,
+  "followup_lesions": 3058,
+  "not_assessable_gone": 21,
+  "not_assessable_new": 8,
+  "blank_followup_volume": 356,
+  "site_unclear": 80,
+  "missing_inputs": 0
+ },
+ "training": {
+  "patients": 205,
+  "shrink": 119,
+  "ids_sha256": "96da8935f2e25438f950bff7be5ede46c32c7baa0bee00deac27ad7702c41d81"
+ },
+ "held_out": {
+  "patients": 88,
+  "shrink": 51,
+  "ids_sha256": "59ea389f24c2efe3143ccf52263ffef15afa1350ccf550e5f0250e147019e889"
+ },
+ "cross_validation": {
+  "logistic C=0.01": {
+   "auroc": 0.5047684189955052,
+   "sd": 0.013874478033103156
+  },
+  "logistic C=0.1": {
+   "auroc": 0.5229138166894665,
+   "sd": 0.016251976593008446
+  },
+  "logistic C=1": {
+   "auroc": 0.5407269884698065,
+   "sd": 0.014250689648555746
+  },
+  "logistic C=10": {
+   "auroc": 0.5605335157318743,
+   "sd": 0.011841348805728744
+  },
+  "boosting depth=1 rounds=50": {
+   "auroc": 0.41059214383427795,
+   "sd": 0.02891630525190766
+  },
+  "boosting depth=1 rounds=100": {
+   "auroc": 0.41691909321868287,
+   "sd": 0.03471787920777847
+  },
+  "boosting depth=2 rounds=50": {
+   "auroc": 0.44678522571819423,
+   "sd": 0.026401890432762563
+  },
+  "boosting depth=2 rounds=100": {
+   "auroc": 0.4613982802423295,
+   "sd": 0.021863475128769554
+  }
+ },
+ "baseline_cross_validation": 0.46112956810631234,
+ "model": {
+  "mean": [
+   9.768978779053278,
+   2.032183997992535,
+   9.07484773909986,
+   2.4048780487804877,
+   0.2975609756097561,
+   0.551219512195122,
+   0.6146341463414634,
+   0.3902439024390244,
+   0.3951219512195122
+  ],
+  "scale": [
+   1.8646515592030701,
+   1.0973103333564498,
+   1.9621875608828356,
+   1.3639882732333675,
+   0.4571853468823407,
+   0.4973696427914492,
+   0.48668163360924555,
+   0.4878048780487805,
+   0.4888768708826361
+  ],
+  "coef": [
+   1.760308254156603,
+   -0.6823549618008778,
+   -1.5083313339874114,
+   0.11704096505925385,
+   -0.2597140373230541,
+   0.21819864903027839,
+   0.19717813065337264,
+   -0.12263359101601376,
+   -0.01577823401707152
+  ],
+  "intercept": 0.34382490450651687
+ },
+ "baseline": {
+  "mean": [
+   9.768978779053278
+  ],
+  "scale": [
+   1.8646515592030701
+  ],
+  "coef": [
+   0.05326375937195045
+  ],
+  "intercept": 0.32495974326210453
+ },
+ "training_scores_sha256": "9d0c4a3ecd2c4610c32c868c5f0c35dcd7ef9f9c9a420f710b4f1ce0f1f688aa",
+ "sklearn": "1.5.2",
+ "data_sha256": "5dff4cc4da76572e7e475f376ab51c3ca5f88c3f0df5b92c945ac760460fc184"
+}
