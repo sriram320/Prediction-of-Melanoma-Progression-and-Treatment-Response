@@ -14,7 +14,7 @@ The design is in [docs/Implementation_Document.md](docs/Implementation_Document.
 | Aaditya Rajvinod Gowda | Temporal change flags, a real-follow-up evaluation and a treatment-response experiment, on a branch that was not merged (pull request 1, closed, "off by default") |
 | Trinakhi | Not recorded in this repository. To be added by the member |
 | Vyshnavi Reddy (`vyshnavireddy12`) | `vyshnavi/`: real follow-up evaluation, a real-data risk model and a treatment-response model (research, not wired into the website). Merged on 21 Dec 2026 (pull requests 2 and 3) |
-| Ayman | Not recorded in this repository. To be added by the member |
+| Ayman Khan | Explainable AI: Grad-CAM visual explanations, temporal lesion change analysis, uncertainty estimation, confidence assessment and identification of low-confidence predictions (standalone demonstration). |
 | Sriram Kundapur | The website, the v2 and v3 model integration, the paper evaluation (`results/paper_v2_2026-12-13`), the 3D body scan, quick check, difference map and CT treatment-response pages, and the experiments below |
 
 **Tag `phase1-v2`** marks the state of `main` before the demo merge (`0b4b372`).
