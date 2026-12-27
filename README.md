@@ -1,11 +1,46 @@
 # MelanoTrack
 
 Web platform for the project *Longitudinal Multimodal AI for Early Prediction of Melanoma Progression and
-Treatment Response* (Aaditya Rajvinod, Sriram · mentor Dr. Satheesha T.Y.).
+Treatment Response* (team: Aaditya Rajvinod, Trinakhi, Vyshnavi Reddy, Ayman, Sriram Kundapur · mentor Dr. Satheesha T.Y.).
 
 Hospital staff upload a patient's serial lesion scans, an AI model estimates progression risk, a doctor reviews and
 signs a report, and the patient sees the released report. **AI decision support only, not a diagnosis.**
 The design is in [docs/Implementation_Document.md](docs/Implementation_Document.md).
+
+## Team and status
+
+| Member | Contribution in this repository |
+|---|---|
+| Aaditya Rajvinod | Temporal change flags, a real-follow-up evaluation and a treatment-response experiment, on a branch that was not merged (pull request 1, closed, "off by default") |
+| Trinakhi | Not recorded in this repository. To be added by the member |
+| Vyshnavi Reddy (`vyshnavireddy12`) | `vyshnavi/`: real follow-up evaluation, a real-data risk model and a treatment-response model (research, not wired into the website). Merged on 21 Dec 2026 (pull requests 2 and 3) |
+| Ayman | Not recorded in this repository. To be added by the member |
+| Sriram Kundapur | The website, the v2 and v3 model integration, the paper evaluation (`results/paper_v2_2026-12-13`), the 3D body scan, quick check, difference map and CT treatment-response pages, and the experiments below |
+
+**Tag `phase1-v2`** marks the state of `main` before the demo merge (`0b4b372`).
+
+**Done and in `main`:** the web platform (patients, visits, analysis, doctor review, reports, patient portal, audit log, fairness
+report), model v2 (the grouped-split sequence model, with its paper evaluation), model v3 (beside v2, set with `MODEL_VERSION=v3`),
+the 3D body scan page, the quick check of one photo, the difference map between two visits, and the CT treatment-response page.
+
+**Did not work, or is not shown on the website:**
+
+| Experiment | Branch | Result |
+|---|---|---|
+| Treatment response from skin photos | `wp6-response` | Trained on Liu 2019 (at chance there, 0.49), tested once on Riaz and Hugo: AUROC 0.67 (0.53 to 0.80), not better than mutation burden alone (0.63). Not shown on the website |
+| Treatment response from CT outlines (predicting shrinkage) | `wp8-ctresponse` | 0.566 (0.442 to 0.688) against 0.570 for total volume alone. Not better than chance. Only the measurement page (merged) is shown |
+| Change warnings (wp4b) | `wp4b-flags` | Passed its rule on calibration, but on lesions already used. Among Memorial Sloan Kettering patients it also flagged 25% of benign lesions. Not shown on the website |
+| Phone photos cancer check (quick check) | `demo-quickcheck` | Failed the 0.70 rule on DDI (AUROC 0.595). Phone photos of skin get "Cannot tell - please see a doctor" |
+| Predicting shrinkage in 3D body scans | `wp3-3dtbp` | Works as a scan score (AUROC 0.931), but flags 22% of benign lesions; shown on the 3D page with its limits |
+| Unfamiliar-image check on UQ photos (false alarms) | `wp7-uq` | v3 gives no answer for 45% of non-cancer lesions; the change warning fires for 10.8% |
+
+Full details, numbers and intervals are in each branch's `results/` folder and its protocol under `training/`.
+
+**Other branches:** `wp2-clinical` (clinical data and SHAP, with an overnight summary), `wp4-flags`, `wp5-reject` (rejector,
+tested on PAD-UFES-20: 35.8% rejected, all should be rejected), `datasets-audit` (MILK10k, PAD-UFES-20 and SCIN overlap checks).
+`frontend-redesign` and all `demo-*` branches are already in `main`.
+
+**Not in git, on purpose:** patient images, datasets, model weights, `.env`, storage keys, generated reports and personal documents.
 
 ## Run locally (Windows, native PostgreSQL)
 
@@ -102,7 +137,7 @@ The image classifier and outline model were trained on images from the ISIC arch
 the demo cases with both models in [docs/DEMO_V2_V3.md](docs/DEMO_V2_V3.md).
 
 **3D body scan lesion** (doctor and hospital admin menu) is a separate model for the measurements of a 3D total-body scan: upload a CSV file, one row per lesion. See
-[docs/MODEL_CARD_3D.md](docs/MODEL_CARD_3D.md). Example rows are not in git; with the SLICE-3D data, `training/wp3/export_website.py examples` makes them.
+[docs/MODEL_CARD_3D.md](docs/MODEL_CARD_3D.md). Example rows are not in git; with the SLICE-3D data, `training/wp3/export_website.py examples` makes them. The five benign example lesions score 3 not flagged and 2 flagged (both false alarms).
 
 **Quick check** (doctor and hospital admin menu) takes one photo and gives one careful answer, for example "See a dermatologist soon" or "Cannot tell - please see a doctor". It never says that a spot is harmless, and
 it gives no opinion on phone photos, because it failed its test on them. To open the site on a phone on your own hotspot, start the backend and the ml-service and then run
