@@ -23,16 +23,17 @@ The design is in [docs/Implementation_Document.md](docs/Implementation_Document.
 report), model v2 (the grouped-split sequence model, with its paper evaluation), model v3 (beside v2, set with `MODEL_VERSION=v3`),
 the 3D body scan page, the quick check of one photo, the difference map between two visits, and the CT treatment-response page.
 
-**Did not work, or is not shown on the website:**
+**Did not work, has clear limits, or is not shown on the website:**
 
 | Experiment | Branch | Result |
 |---|---|---|
-| Treatment response from skin photos | `wp6-response` | Trained on Liu 2019 (at chance there, 0.49), tested once on Riaz and Hugo: AUROC 0.67 (0.53 to 0.80), not better than mutation burden alone (0.63). Not shown on the website |
+| Model v3: does follow-up add anything over the latest photo? | `v3-full-system` | Not shown: AUROC 0.897, +0.025 over the latest photo alone (-0.011 to +0.066). 3 of 20 test melanomas were marked routine monitoring |
+| Response to anti-PD-1 treatment, from tumour gene data taken before treatment (not photos) | `wp6-response` | Trained on Liu 2019 (at chance there, 0.49), tested once on Riaz and Hugo: AUROC 0.67 (0.53 to 0.80), not better than mutation burden alone (0.63). Not shown on the website |
 | Treatment response from CT outlines (predicting shrinkage) | `wp8-ctresponse` | 0.566 (0.442 to 0.688) against 0.570 for total volume alone. Not better than chance. Only the measurement page (merged) is shown |
 | Change warnings (wp4b) | `wp4b-flags` | Passed its rule on calibration, but on lesions already used. Among Memorial Sloan Kettering patients it also flagged 25% of benign lesions. Not shown on the website |
 | Phone photos cancer check (quick check) | `demo-quickcheck` | Failed the 0.70 rule on DDI (AUROC 0.595). Phone photos of skin get "Cannot tell - please see a doctor" |
-| Predicting shrinkage in 3D body scans | `wp3-3dtbp` | Works as a scan score (AUROC 0.931), but flags 22% of benign lesions; shown on the 3D page with its limits |
-| Unfamiliar-image check on UQ photos (false alarms) | `wp7-uq` | v3 gives no answer for 45% of non-cancer lesions; the change warning fires for 10.8% |
+| Malignant or benign from 3D body scan measurements | `wp3-3dtbp` | Works as a scan score (AUROC 0.931), but flags 22% of benign lesions; shown on the 3D page with its limits |
+| False alarms of v2, v3 and the change warning on new UQ patients | `wp7-uq` | v3 gives no answer for 45% of non-cancer lesions; the change warning fires for 10.8% |
 
 Full details, numbers and intervals are in each branch's `results/` folder and its protocol under `training/`.
 
