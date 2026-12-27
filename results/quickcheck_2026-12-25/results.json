@@ -1,0 +1,497 @@
+{
+ "model_sha256": "56f61384c9c38f718e8f4785a6dbd11a387e5ff8711e7a894c78d84152493eff",
+ "cutoffs": {
+  "doctor": 0.24915678008220116,
+  "other": 0.5908875100973014,
+  "not_skin": 0.6786207463369862,
+  "dermoscopy": 0.13995183084544158
+ },
+ "phone_ddi": {
+  "All": {
+   "malignant_vs_benign": {
+    "auroc": 0.5945981792970398,
+    "ci": [
+     0.5433046280487536,
+     0.6460937530133861
+    ],
+    "n": [
+     171,
+     485
+    ]
+   },
+   "melanoma_vs_benign": {
+    "auroc": 0.5565046637211586,
+    "ci": [
+     0.4428274404070063,
+     0.6685544933260821
+    ],
+    "n": [
+     21,
+     485
+    ]
+   },
+   "cancers_caught": {
+    "count": 61,
+    "of": 171,
+    "share": 0.3567251461988304,
+    "ci": [
+     0.28654970760233917,
+     0.4269005847953216
+    ]
+   },
+   "melanomas_caught": {
+    "count": 8,
+    "of": 21,
+    "share": 0.38095238095238093,
+    "ci": [
+     0.19047619047619047,
+     0.5714285714285714
+    ]
+   },
+   "false_alarms": {
+    "count": 88,
+    "of": 485,
+    "share": 0.18144329896907216,
+    "ci": [
+     0.14845360824742268,
+     0.21649484536082475
+    ]
+   },
+   "answers_cancer": {
+    "see_dermatologist": 61,
+    "other_skin_problem": 0,
+    "cannot_tell": 82,
+    "not_skin": 28
+   },
+   "answers_benign": {
+    "see_dermatologist": 88,
+    "other_skin_problem": 0,
+    "cannot_tell": 267,
+    "not_skin": 130
+   },
+   "wrongly_not_skin": {
+    "count": 158,
+    "of": 656,
+    "share": 0.24085365853658536,
+    "ci": [
+     0.20884146341463414,
+     0.27439024390243905
+    ]
+   }
+  },
+  "Skin tone I-II": {
+   "malignant_vs_benign": {
+    "auroc": 0.5734822230779104,
+    "ci": [
+     0.478378948185051,
+     0.6694893540835646
+    ],
+    "n": [
+     49,
+     159
+    ]
+   },
+   "melanoma_vs_benign": {
+    "auroc": 0.5175202156334232,
+    "ci": [
+     0.28298864246796107,
+     0.7282257928475033
+    ],
+    "n": [
+     7,
+     159
+    ]
+   },
+   "cancers_caught": {
+    "count": 21,
+    "of": 49,
+    "share": 0.42857142857142855,
+    "ci": [
+     0.2857142857142857,
+     0.5714285714285714
+    ]
+   },
+   "melanomas_caught": {
+    "count": 3,
+    "of": 7,
+    "share": 0.42857142857142855,
+    "ci": [
+     0.0,
+     0.8571428571428571
+    ]
+   },
+   "false_alarms": {
+    "count": 41,
+    "of": 159,
+    "share": 0.2578616352201258,
+    "ci": [
+     0.18867924528301888,
+     0.3209119496855337
+    ]
+   },
+   "answers_cancer": {
+    "see_dermatologist": 21,
+    "other_skin_problem": 0,
+    "cannot_tell": 22,
+    "not_skin": 6
+   },
+   "answers_benign": {
+    "see_dermatologist": 41,
+    "other_skin_problem": 0,
+    "cannot_tell": 88,
+    "not_skin": 30
+   },
+   "wrongly_not_skin": {
+    "count": 36,
+    "of": 208,
+    "share": 0.17307692307692307,
+    "ci": [
+     0.1201923076923077,
+     0.22115384615384615
+    ]
+   }
+  },
+  "Skin tone III-IV": {
+   "malignant_vs_benign": {
+    "auroc": 0.6057614500728273,
+    "ci": [
+     0.5255982278756252,
+     0.6860768708973944
+    ],
+    "n": [
+     74,
+     167
+    ]
+   },
+   "melanoma_vs_benign": {
+    "auroc": 0.5500427715996579,
+    "ci": [
+     0.2750567300916138,
+     0.8009157818532818
+    ],
+    "n": [
+     7,
+     167
+    ]
+   },
+   "cancers_caught": {
+    "count": 27,
+    "of": 74,
+    "share": 0.36486486486486486,
+    "ci": [
+     0.25675675675675674,
+     0.47297297297297297
+    ]
+   },
+   "melanomas_caught": {
+    "count": 3,
+    "of": 7,
+    "share": 0.42857142857142855,
+    "ci": [
+     0.14285714285714285,
+     0.8571428571428571
+    ]
+   },
+   "false_alarms": {
+    "count": 26,
+    "of": 167,
+    "share": 0.15568862275449102,
+    "ci": [
+     0.10179640718562874,
+     0.2155688622754491
+    ]
+   },
+   "answers_cancer": {
+    "see_dermatologist": 27,
+    "other_skin_problem": 0,
+    "cannot_tell": 32,
+    "not_skin": 15
+   },
+   "answers_benign": {
+    "see_dermatologist": 26,
+    "other_skin_problem": 0,
+    "cannot_tell": 85,
+    "not_skin": 56
+   },
+   "wrongly_not_skin": {
+    "count": 71,
+    "of": 241,
+    "share": 0.2946058091286307,
+    "ci": [
+     0.24066390041493776,
+     0.35269709543568467
+    ]
+   }
+  },
+  "Skin tone V-VI": {
+   "malignant_vs_benign": {
+    "auroc": 0.5966981132075472,
+    "ci": [
+     0.4971055215748612,
+     0.6919654510718872
+    ],
+    "n": [
+     48,
+     159
+    ]
+   },
+   "melanoma_vs_benign": {
+    "auroc": 0.6154537286612758,
+    "ci": [
+     0.45557668826899594,
+     0.7685211390635919
+    ],
+    "n": [
+     7,
+     159
+    ]
+   },
+   "cancers_caught": {
+    "count": 13,
+    "of": 48,
+    "share": 0.2708333333333333,
+    "ci": [
+     0.14583333333333334,
+     0.3958333333333333
+    ]
+   },
+   "melanomas_caught": {
+    "count": 2,
+    "of": 7,
+    "share": 0.2857142857142857,
+    "ci": [
+     0.0,
+     0.7142857142857143
+    ]
+   },
+   "false_alarms": {
+    "count": 21,
+    "of": 159,
+    "share": 0.1320754716981132,
+    "ci": [
+     0.08176100628930817,
+     0.18254716981131988
+    ]
+   },
+   "answers_cancer": {
+    "see_dermatologist": 13,
+    "other_skin_problem": 0,
+    "cannot_tell": 28,
+    "not_skin": 7
+   },
+   "answers_benign": {
+    "see_dermatologist": 21,
+    "other_skin_problem": 0,
+    "cannot_tell": 94,
+    "not_skin": 44
+   },
+   "wrongly_not_skin": {
+    "count": 51,
+    "of": 207,
+    "share": 0.2463768115942029,
+    "ci": [
+     0.18357487922705315,
+     0.30917874396135264
+    ]
+   }
+  }
+ },
+ "ddi_cancers_answered_other": 0.0,
+ "dermoscopy_milk10k_test": {
+  "cancer_vs_benign": {
+   "auroc": 0.8598701645854814,
+   "ci": [
+    0.8432760597537127,
+    0.8753451081472607
+   ],
+   "n": [
+    1806,
+    725
+   ]
+  },
+  "cancers_caught": {
+   "count": 1599,
+   "of": 1806,
+   "share": 0.8853820598006644,
+   "ci": [
+    0.8698781838316723,
+    0.9003322259136213
+   ]
+  },
+  "false_alarms": {
+   "count": 270,
+   "of": 725,
+   "share": 0.3724137931034483,
+   "ci": [
+    0.33789655172413796,
+    0.40827586206896554
+   ]
+  },
+  "by_diagnosis": {
+   "melanoma": {
+    "count": 181,
+    "of": 222,
+    "share": 0.8153153153153153,
+    "ci": [
+     0.7657657657657657,
+     0.8648648648648649
+    ]
+   },
+   "basal cell carcinoma": {
+    "count": 1150,
+    "of": 1253,
+    "share": 0.9177972865123704,
+    "ci": [
+     0.902633679169992,
+     0.9329608938547486
+    ]
+   },
+   "squamous cell carcinoma, keratoacanthoma, Bowen's disease": {
+    "count": 264,
+    "of": 324,
+    "share": 0.8148148148148148,
+    "ci": [
+     0.7716049382716049,
+     0.8580246913580247
+    ]
+   },
+   "other malignant": {
+    "count": 4,
+    "of": 7,
+    "share": 0.5714285714285714,
+    "ci": [
+     0.14285714285714285,
+     0.8571428571428571
+    ]
+   },
+   "nevus": {
+    "count": 106,
+    "of": 381,
+    "share": 0.2782152230971129,
+    "ci": [
+     0.2335958005249344,
+     0.32545931758530183
+    ]
+   },
+   "benign keratosis": {
+    "count": 129,
+    "of": 263,
+    "share": 0.49049429657794674,
+    "ci": [
+     0.4296577946768061,
+     0.5513307984790875
+    ]
+   },
+   "dermatofibroma": {
+    "count": 15,
+    "of": 31,
+    "share": 0.4838709677419355,
+    "ci": [
+     0.3225806451612903,
+     0.6451612903225806
+    ]
+   },
+   "vascular": {
+    "count": 7,
+    "of": 26,
+    "share": 0.2692307692307692,
+    "ci": [
+     0.11538461538461539,
+     0.4230769230769231
+    ]
+   },
+   "other benign": {
+    "count": 13,
+    "of": 24,
+    "share": 0.5416666666666666,
+    "ci": [
+     0.3333333333333333,
+     0.75
+    ]
+   },
+   "actinic keratosis": {
+    "count": 48,
+    "of": 61,
+    "share": 0.7868852459016393,
+    "ci": [
+     0.6721311475409836,
+     0.8852459016393442
+    ]
+   },
+   "inflammatory or infectious": {
+    "count": 17,
+    "of": 29,
+    "share": 0.5862068965517241,
+    "ci": [
+     0.41379310344827586,
+     0.7586206896551724
+    ]
+   }
+  },
+  "answers": {
+   "cancer": {
+    "see_dermatologist": 1599,
+    "other_skin_problem": 0,
+    "cannot_tell": 197,
+    "not_skin": 10
+   },
+   "benign lesion": {
+    "see_dermatologist": 270,
+    "other_skin_problem": 0,
+    "cannot_tell": 446,
+    "not_skin": 9
+   }
+  },
+  "refused_as_not_dermoscopy": 25,
+  "ordinary_moles_false_alarms": {
+   "count": 21,
+   "of": 500,
+   "share": 0.042,
+   "ci": [
+    0.02399782608695652,
+    0.06397006315554901
+   ]
+  }
+ },
+ "not_skin_coco": {
+  "chosen as phone photo": {
+   "refused": {
+    "count": 436,
+    "of": 500,
+    "share": 0.872,
+    "ci": [
+     0.844,
+     0.9
+    ]
+   },
+   "answers": {
+    "see_dermatologist": 10,
+    "other_skin_problem": 2,
+    "cannot_tell": 52,
+    "not_skin": 436
+   }
+  },
+  "chosen as dermoscopy": {
+   "refused": {
+    "count": 436,
+    "of": 500,
+    "share": 0.872,
+    "ci": [
+     0.844,
+     0.9
+    ]
+   },
+   "answers": {
+    "see_dermatologist": 1,
+    "other_skin_problem": 0,
+    "cannot_tell": 63,
+    "not_skin": 436
+   }
+  }
+ },
+ "shown": {
+  "phone": false,
+  "other": false,
+  "dermoscopy": true
+ }
+}

@@ -8,13 +8,15 @@ import io
 import logging
 import time
 from contextlib import asynccontextmanager
+from typing import Literal
 
 import numpy as np
 from fastapi import FastAPI, HTTPException, Request
 from PIL import Image, UnidentifiedImageError
-from pydantic import ValidationError
+from pydantic import BaseModel, Field, ValidationError
 from starlette.concurrency import run_in_threadpool
 
+from . import quickcheck, tbp
 from .adapters import get_adapter
 from .contract import LesionSequenceInput, PredictionOutput
 
@@ -56,17 +58,18 @@ async def infer(request: Request) -> PredictionOutput:
     wanted = [img.image_id for visit in seq.visits for img in visit.images]
     if not wanted:
         raise HTTPException(422, "The sequence contains no images")
-    images: dict[str, np.ndarray] = {}
+    adapter = get_adapter()
+    decode = getattr(adapter, "decode", _decode)  # v3 decodes large JPEGs as in its training
+    images = {}
     for image_id in wanted:
         part = form.get(image_id)
         if part is None or isinstance(part, str):
             raise HTTPException(422, f"Image part '{image_id}' is missing")
         try:
-            images[image_id] = await run_in_threadpool(_decode, await part.read())
+            images[image_id] = await run_in_threadpool(decode, await part.read())
         except (UnidentifiedImageError, OSError) as exc:
             raise HTTPException(422, f"Image '{image_id}' cannot be decoded") from exc
 
-    adapter = get_adapter()
     started = time.perf_counter()
     try:
         result = await run_in_threadpool(adapter.predict, seq, images)
@@ -76,3 +79,53 @@ async def infer(request: Request) -> PredictionOutput:
     log.info("Inferred %d visits / %d images in %.0f ms", len(seq.visits), len(images),
              (time.perf_counter() - started) * 1000)
     return result
+
+
+@app.get("/tbp/info")
+def tbp_info() -> dict:
+    """The 3D body scan model (app/tbp.py): a model of its own, apart from /infer. A missing file is reported, not an error."""
+    out = dict(model_name=tbp.NAME, model_version=tbp.VERSION, max_lesions=tbp.MAX_LESIONS)
+    try:
+        m = tbp.get_model()
+    except FileNotFoundError:
+        return dict(out, installed=False)
+    return dict(out, installed=True, cutoff=m.cutoff, columns=m.required)
+
+
+class TbpRows(BaseModel):
+    rows: list[dict[str, str]] = Field(min_length=1, max_length=tbp.MAX_LESIONS)
+
+
+@app.post("/tbp/score")
+def tbp_score(body: TbpRows) -> dict:
+    try:
+        m = tbp.get_model()
+    except FileNotFoundError as exc:
+        raise HTTPException(503, "The 3D body scan model is not installed") from exc
+    return dict(model_name=tbp.NAME, model_version=tbp.VERSION, cutoff=m.cutoff, lesions=m.score_rows(body.rows))
+
+
+@app.get("/quick/info")
+def quick_info() -> dict:
+    """The quick check of one photo (app/quickcheck.py). A missing file is reported, not an error."""
+    out = dict(model_name=quickcheck.NAME, model_version=quickcheck.VERSION, shown=quickcheck.SHOWN)
+    try:
+        quickcheck.get_model()
+    except FileNotFoundError:
+        return dict(out, installed=False)
+    return dict(out, installed=True)
+
+
+@app.post("/quick/check")
+async def quick_check(request: Request, kind: Literal["phone", "dermoscopy"], quality_warning: bool = False) -> dict:
+    """The photo is the raw request body: it stays in memory and is never written to disk or logged."""
+    try:
+        model = await run_in_threadpool(quickcheck.get_model)
+    except FileNotFoundError as exc:
+        raise HTTPException(503, "The quick check model is not installed") from exc
+    try:
+        rgb = await run_in_threadpool(_decode, await request.body())
+    except (UnidentifiedImageError, OSError) as exc:
+        raise HTTPException(422, "The photo cannot be decoded") from exc
+    answer, reason = await run_in_threadpool(model.check, rgb, kind, quality_warning)
+    return dict(model_name=quickcheck.NAME, model_version=quickcheck.VERSION, answer=answer, reason=reason)

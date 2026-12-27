@@ -1,0 +1,2 @@
+# SHA-256, bytes, file, release: quick check model (melanotrack-quickcheck/v1). Used by download_models.ps1.
+56f61384c9c38f718e8f4785a6dbd11a387e5ff8711e7a894c78d84152493eff  42901  quickcheck.json  model-quickcheck

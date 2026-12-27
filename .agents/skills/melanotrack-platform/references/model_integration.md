@@ -117,8 +117,8 @@ The registry is in `adapters/__init__.py`: `ADAPTERS = {"mock": MockAdapter, ...
 - Registration: centroid + principal-axis rotation onto the baseline (3x3, original pixels); quality = IoU of the
   **size-normalised** shapes, so genuine growth is not mistaken for misalignment.
 - Features per visit: area vs baseline, Lab colour variation, mirror asymmetry, border irregularity (perimeter²/4πA).
-- Difference map: ΔE (Lab) between the baseline and the aligned latest image inside the union of masks, colour-mapped
-  over the baseline. Saliency: blurred pigment-darkness inside the latest mask (a stand-in for Grad-CAM++).
+- Difference map: the same function as the trained models (`longitudinal/explain.py`, needs OpenCV): first and aligned
+  latest photo side by side, changed areas outlined; none below the registration limit (`difference_map_missing`). Saliency: blurred pigment-darkness inside the latest mask (a stand-in for Grad-CAM++).
 - risk_score = sigmoid(-2 + 5·growth per 90 days + 1.5·colour-variation change + 2·asymmetry change) ± 0.03 seeded by
   the image hashes (reproducible). ~0 %/yr growth → ~0.12, ~100 %/yr → ~0.3, ~200 %/yr → ~0.6. Category thresholds 0.35 / 0.65.
 - Attention: softmax of visit-to-visit change magnitude.
@@ -186,6 +186,7 @@ the probability alone as a "routine" signal.
 ```text
 if visits_with_valid_images < 2      -> is_baseline=True, risk_score=None, risk_category=None
 on exception / timeout / unreachable / validation error -> referral_flag=True, reason_codes=['model_error'], category=None
+if 'not_dermoscopy' in reason_codes (the v2 rejector refused an image) -> referral_flag=True, reason_codes=['not_dermoscopy'], rest of the answer discarded
 if output.mock_reason is set (trained files missing) -> referral_flag=True, reason_codes=['model_files_missing'], answer discarded
 if output model name/version/is_mock != the active model_versions row -> model_error (watermark must never lie)
 if not baseline and no referral and (risk_score or risk_category missing) -> model_error

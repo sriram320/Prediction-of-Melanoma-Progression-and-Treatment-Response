@@ -20,6 +20,7 @@ from PIL import Image
 from app.core.config import settings
 
 RISK_MEANING = "Risk = simulated progression, not a diagnosis"
+RISK_MEANING_V3 = "Risk = estimated chance of melanoma, learned from archive photos. Not a diagnosis"
 DISCLAIMER = "AI decision support - final assessment by the signing clinician."
 INK, MUTED, FAINT, RULE = (26, 31, 44), (84, 92, 110), (130, 138, 155), (214, 219, 228)
 ACCENT = (14, 124, 140)
@@ -38,7 +39,10 @@ PATIENT_LABEL = {
     "shortened_interval": "An earlier follow-up visit is recommended",
     "specialist_referral": "A specialist should examine this spot",
 }
+NOT_DERMOSCOPY = ("This does not look like a dermoscopy image. It was not analysed. "
+                  "Please have any worrying spot checked by a doctor.")
 REASONS = {
+    "not_dermoscopy": "does not look like a dermoscopy image",
     "low_image_quality": "image quality too low", "registration_uncertain": "visits could not be aligned reliably",
     "model_disagreement": "model uncertainty high", "out_of_distribution": "images unlike the training data",
     "model_error": "the model could not produce a result", "segmentation_low_confidence": "lesion outline uncertain",
@@ -83,10 +87,13 @@ class ReportContext:
     referral_flag: bool = False
     is_baseline: bool = False
     reason_codes: list[str] = field(default_factory=list)
+    refused_visit_dates: list[date] = field(default_factory=list)
     review_decision: str | None = None
     review_reason: str | None = None
     change_summary: list[str] = field(default_factory=list)
     difference_map_png: bytes | None = None
+    difference_map_share: float | None = None
+    difference_map_missing: str | None = None  # why there is no map
 
 
 @lru_cache(maxsize=1)
@@ -101,6 +108,24 @@ def _fonts() -> tuple[str | None, str | None]:
         if regular and Path(regular).exists():
             return regular, bold if bold and Path(bold).exists() else regular
     return None, None
+
+
+# The same words as on the page (frontend/src/utils/difference.js)
+DIFFERENCE_MAP_TEXT = ("Left: first visit. Right: latest visit, turned and scaled to match the first. Yellow lines mark areas of the lesion "
+                       "whose colour clearly differs between the two photos. Hair, glare, pressure or lighting can also be marked. "
+                       "Scaling can hide growth: see the measurements for size.")
+NO_DIFFERENCE_MAP = {
+    "alignment": "No difference map: the two photos could not be aligned reliably, so marked areas could be wrong.",
+    "outline": "No difference map: the lesion could not be outlined in every photo needed.",
+    "skin": "No difference map: too little skin is visible around the lesion to even out the lighting.",
+    "old": "No difference map: this result was made by an earlier version. Run the analysis again to get one.",
+}
+
+
+def marked_share(share: float | None) -> str:
+    if not share:
+        return "No area differs clearly. This does not mean that the lesion is harmless."
+    return f"{'Less than 1%' if share < 0.01 else f'About {round(share * 100)}%'} of the compared area is marked."
 
 
 def picture_ratio(data: bytes) -> float:
@@ -260,8 +285,13 @@ def render(ctx: ReportContext, variant: str) -> bytes:
     else:
         lines = [f"Doctor's category: {CLINICIAN_LABEL[ctx.final_category]}"]
         if ctx.model_name:
+            v3 = ctx.model_version == "v3" and ctx.is_research
             if "model_files_missing" in ctx.reason_codes:
                 ai = "Referred to clinician: trained model files not found"
+            elif "not_dermoscopy" in ctx.reason_codes:
+                ai = NOT_DERMOSCOPY
+                if ctx.refused_visit_dates:
+                    ai += " Refused image: visit of " + ", ".join(f"{d:%d %b %Y}" for d in ctx.refused_visit_dates) + "."
             elif ctx.is_baseline:
                 ai = "baseline only (one visit), no risk estimate"
             elif ctx.referral_flag:
@@ -269,11 +299,11 @@ def render(ctx: ReportContext, variant: str) -> bytes:
             else:
                 ai = f"{CLINICIAN_LABEL.get(ctx.ai_category, ctx.ai_category)}"
             if ctx.risk_score is not None:
-                ai += f"; risk score {ctx.risk_score:.2f}"
+                ai += f"; risk score {ctx.risk_score:.{4 if v3 else 2}f}"  # v3's cut-offs are near 0.01
             if ctx.uncertainty_score is not None:
                 ai += f"; uncertainty {ctx.uncertainty_score:.2f}"
             lines.append(f"AI result: {ai}")
-            lines.append(f"AI model: {ctx.model_name} {ctx.model_version}" + (f". {RISK_MEANING}" if ctx.is_research else ""))
+            lines.append(f"AI model: {ctx.model_name} {ctx.model_version}" + (f" (research prototype). {RISK_MEANING_V3 if v3 else RISK_MEANING}" if ctx.is_research else ""))
             if ctx.review_decision:
                 lines.append(f"Review: {ctx.review_decision}" + (f" - {ctx.review_reason}" if ctx.review_reason else ""))
         pdf.result_box(CLINICIAN_LABEL[ctx.final_category], lines, ctx.final_category)
@@ -292,11 +322,16 @@ def render(ctx: ReportContext, variant: str) -> bytes:
             for s in ctx.change_summary:
                 pdf.paragraph(f"-  {s}", 10)
         if ctx.difference_map_png:
-            if pdf.get_y() + 10 + 95 * picture_ratio(ctx.difference_map_png) > 297 - 22:
+            if pdf.get_y() + 42 + 150 * picture_ratio(ctx.difference_map_png) > 297 - 22:
                 pdf.add_page()  # before the heading, so it stays with its picture
-            pdf.heading("Difference map (first vs latest visit, after alignment)")
-            pdf.image(io.BytesIO(ctx.difference_map_png), x=16, w=95)
+            pdf.heading("Difference map: image change, not proof of cancer")
+            pdf.image(io.BytesIO(ctx.difference_map_png), x=16, w=150)
             pdf.ln(2)
+            pdf.paragraph(DIFFERENCE_MAP_TEXT, 9.5, MUTED)
+            pdf.paragraph(marked_share(ctx.difference_map_share), 9.5, MUTED)
+        elif ctx.difference_map_missing in NO_DIFFERENCE_MAP:
+            pdf.heading("Difference map")
+            pdf.paragraph(NO_DIFFERENCE_MAP[ctx.difference_map_missing], 10)
         if ctx.doctor_notes:
             pdf.heading("Doctor's notes")
             pdf.paragraph(ctx.doctor_notes, 10)

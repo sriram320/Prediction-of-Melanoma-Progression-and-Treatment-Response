@@ -119,3 +119,9 @@ evaluation. No changing melanoma is marked routine in either.
 - **Skin tone, age and body site** were not evaluated for the sequence model.
 - **Dermoscopic photos only.** Phone photos are always referred.
 - **Treatment response** is not predicted.
+
+## Why the model gave its score
+Beside each result with a category, the website says which visit and which measured changes moved the score most. Every sentence is a fixed text with
+the score of a real rerun of this model (`ml_service/app/longitudinal/why.py`): one visit left out, or one property set back to its value at the first
+visit. The effects do not add up, and they explain the model, not the lesion. A withheld result shows no score, so its reasons are shown instead,
+with the visits that raised them.

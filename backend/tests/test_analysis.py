@@ -53,6 +53,7 @@ def test_full_analysis_flow(client, ml):
     exp = client.get(f"{API}/predictions/{pred['id']}/explanation", headers=auth(doctor)).json()
     assert set(exp["attention_weights"]) == {v["id"] for v in visits}
     assert exp["change_summary"] and exp["difference_map_file_id"] and exp["saliency_file_id"]
+    assert 0 <= exp["difference_map_share"] <= 1 and exp["difference_map_missing"] is None
     assert client.get(f"{API}/files/{exp['difference_map_file_id']}/content", headers=auth(doctor)).status_code == 200
     assert client.get(f"{API}/files/{exp['saliency_file_id']}/content", headers=auth(admin)).status_code == 200
 
@@ -274,3 +275,21 @@ def test_model_input_is_deidentified(client, monkeypatch):
                                    "fitzpatrick_type": 3, "history": {"prior_melanoma": True}}
     for secret in (b"Zaheer", b"9812345678", b"MG Road", p["mrn"].encode(), p["id"].encode()):
         assert secret not in seen["raw"]
+
+
+def test_difference_map_is_replaced_by_its_reason(client, ml):
+    """No map where the alignment failed, and none from results made before the side-by-side map existed."""
+    doctor = staff_login(client, "doctor@demo.example")
+    _, lesion, _ = lesion_with_visits(client, doctor, 2)
+    job = analyse(client, doctor, lesion["id"])
+    run_worker()
+    pid = client.get(f"{API}/jobs/{job}", headers=auth(doctor)).json()["prediction_id"]
+    url = f"{API}/predictions/{pid}/explanation"
+    assert client.get(url, headers=auth(doctor)).json()["difference_map_file_id"]
+    for change, missing in (("raw_output - 'difference_map_share'", "old"),
+                            ("raw_output || '{\"difference_map_missing\": \"alignment\"}'", "alignment")):
+        with db_conn() as conn:
+            conn.execute(f"UPDATE predictions SET raw_output = {change} WHERE id = %s", (pid,))
+            conn.commit()
+        exp = client.get(url, headers=auth(doctor)).json()
+        assert (exp["difference_map_file_id"], exp["difference_map_share"], exp["difference_map_missing"]) == (None, None, missing)

@@ -21,9 +21,9 @@ function Outline({ maskFileId }) {
 /**
  * Full-size viewer for one image, or two side by side for comparing visits.
  * `items`: [{fileId, caption, maskFileId?}]. In compare mode zoom and scrolling are linked so both panes show the same
- * region. `aside` is shown next to the panes (the difference map in the compare window).
+ * region. `below` is shown under the panes (the difference map in the compare window).
  */
-export default function ImageViewer({ id, title, items, onClose, controls, aside, showOutlines = true }) {
+export default function ImageViewer({ id, title, items, onClose, controls, below, showOutlines = true }) {
   const [zoom, setZoom] = useState(1);
   const panes = useRef([]);
   const syncing = useRef(false);
@@ -57,7 +57,7 @@ export default function ImageViewer({ id, title, items, onClose, controls, aside
           ))}
         </div>
       </div>
-      <div className={["viewer", items.length > 1 && "viewer--compare", aside && "viewer--with-aside"].filter(Boolean).join(" ")}>
+      <div className={["viewer", items.length > 1 && "viewer--compare"].filter(Boolean).join(" ")}>
         {items.map((item, i) => (
           <figure key={`${i}-${item.fileId}`} className="viewer__figure">
             <figcaption className="viewer__caption">{item.caption}</figcaption>
@@ -70,8 +70,8 @@ export default function ImageViewer({ id, title, items, onClose, controls, aside
             </div>
           </figure>
         ))}
-        {aside}
       </div>
+      {below}
     </Modal>
   );
 }

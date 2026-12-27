@@ -28,6 +28,9 @@ internet connection for the first start.
    powershell -ExecutionPolicy Bypass -File scripts\dev\download_models.ps1
    ```
    The files come from the release named in `MODEL_RELEASE_URL` (see `.env.example`) and are checked by SHA-256.
+   The small `rejector.json` ("not a dermoscopy image") comes from the release `rejector-v2` of the same repository, and
+   the files of model v3 from the release `model-v3`. The 3D body scan model comes from the release `model-3d-tbp`
+   and the quick check model from `model-quickcheck`.
 4. **Backend** (migrates, seeds, serves on :8000). The first start creates `backend\.venv` and installs the packages of both
    services, which takes a few minutes; let it finish before step 5.
    ```powershell
@@ -88,12 +91,26 @@ itself, so the ml-service (step 5) must be running; if it is not, the result is 
 produce a result", never a silent default. Doctors and hospital admins see the result and explanation maps; technicians
 see progress only.
 
-The model is chosen in `.env`: `MODEL_ADAPTER=trained` with `MODEL_VERSION=v2` (default) or `v0.1.0`, or `MODEL_ADAPTER=mock`.
-The trained model is a **research model, not for clinical use**, trained on simulated follow-up visits. Its weights are not
+The model is chosen in `.env`: `MODEL_ADAPTER=trained` with `MODEL_VERSION=v2` (default), `v3` or `v0.1.0`, or `MODEL_ADAPTER=mock`.
+The trained model is a **research model, not for clinical use**; v2 is trained on simulated follow-up visits. Its weights are not
 in git: download them as in step 3 above, then restart the ml-service and the backend. Without the weights no result is given: every analysis is referred to a clinician and
 marked "MOCK MODEL — trained weights not found".
 
 The image classifier and outline model were trained on images from the ISIC archive. All model files are shared for research use only. They are not a medical device and must not be used for clinical decisions. Check the licence of each ISIC dataset before any other use.
+
+**Model v3** is trained on real follow-up photos and runs beside v2. The download in step 3 installs both. To use v3, set `MODEL_VERSION=v3` and restart both services. Its risk means something else: see [docs/MODEL_CARD_v3.md](docs/MODEL_CARD_v3.md) and
+the demo cases with both models in [docs/DEMO_V2_V3.md](docs/DEMO_V2_V3.md).
+
+**3D body scan lesion** (doctor and hospital admin menu) is a separate model for the measurements of a 3D total-body scan: upload a CSV file, one row per lesion. See
+[docs/MODEL_CARD_3D.md](docs/MODEL_CARD_3D.md). Example rows are not in git; with the SLICE-3D data, `training/wp3/export_website.py examples` makes them.
+
+**Quick check** (doctor and hospital admin menu) takes one photo and gives one careful answer, for example "See a dermatologist soon" or "Cannot tell - please see a doctor". It never says that a spot is harmless, and
+it gives no opinion on phone photos, because it failed its test on them. To open the site on a phone on your own hotspot, start the backend and the ml-service and then run
+`powershell -ExecutionPolicy Bypass -File scripts\dev\phone_access.ps1`; closing that window switches it off. See [docs/MODEL_CARD_QUICK.md](docs/MODEL_CARD_QUICK.md).
+
+**Treatment response** (doctor and hospital admin menu) compares radiologists' tumour outlines on two CT scans of one patient: total volume before and after, lesions gone or new, and shrinking, stable or growing.
+It measures change, does not predict response and is not skin imaging. Rules, licence and citation: [docs/CT_RESPONSE_RULES.md](docs/CT_RESPONSE_RULES.md). Example files are not in git (CC BY-NC 4.0); with the
+dataset, `python training/ctresponse/examples.py` makes them.
 
 Results, safety checks and known limits: [docs/MODEL_CARD_v2.md](docs/MODEL_CARD_v2.md). How to use the website:
 [docs/USER_GUIDE.md](docs/USER_GUIDE.md). A five-minute demonstration: [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md). Details: `.agents/skills/melanotrack-platform/references/model_integration.md`.

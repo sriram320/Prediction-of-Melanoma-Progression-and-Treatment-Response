@@ -76,7 +76,11 @@ export const RISK_CATEGORIES = {
   specialist_referral: { label: "Specialist referral recommended", tone: "referral", icon: "alert" },
 };
 
+export const NOT_DERMOSCOPY =
+  "This does not look like a dermoscopy image. It was not analysed. Please have any worrying spot checked by a doctor.";
+
 export const REASON_CODES = {
+  not_dermoscopy: "Does not look like a dermoscopy image",
   low_image_quality: "Image quality too low",
   registration_uncertain: "Visits could not be aligned reliably",
   model_disagreement: "Model uncertainty is high",
@@ -113,6 +117,13 @@ export const modelLabel = (model) => (model?.is_mock ? `Stand-in model ${model.v
 
 /** Shown with every result of a trained model: what its risk score does and does not mean. */
 export const RISK_MEANING = "Risk = simulated progression, not a diagnosis";
+export const RISK_MEANING_V3 = "Risk = estimated chance of melanoma, learned from archive photos. Not a diagnosis";
+const isV3 = (model) => model?.version === "v3" && !model.is_mock;
+export const riskMeaning = (model) => (isV3(model) ? RISK_MEANING_V3 : RISK_MEANING);
+
+/** v3's cut-offs are near 0.01, so two decimals would show almost every score as the same number. */
+export const riskDigits = (model) => (isV3(model) ? 4 : 2);
+export const formatRisk = (score, model) => score.toFixed(riskDigits(model));
 
 const FEATURES = {
   area_relative_to_baseline: { label: "Area vs first visit", format: (v) => `${v.toFixed(2)}×` },

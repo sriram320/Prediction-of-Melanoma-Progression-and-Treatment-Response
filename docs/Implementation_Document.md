@@ -205,8 +205,9 @@ Selected with `MODEL_ADAPTER=mock`; the default is the trained model v2 (`MODEL_
 | Adapter raises an error, times out (>60 s) or returns invalid output | `referral_flag = true`, reason `model_error` (NFR-03) |
 | `referral_flag = true` | `risk_category` forced to `NULL`; the UI shows "Refer to dermatologist" |
 | Segmentation confidence below threshold | Visit marked `needs_mask_review`; no score until a doctor confirms the mask |
-| Registration uncertain | Difference map shown with a warning banner (M10) |
+| Registration uncertain | Warning banner (M10). **No difference map** if the first and the latest photo could not be aligned; the page and the clinician PDF say why |
 | Mock or research model active | Watermark on the UI and PDF |
+| An image does not look like dermoscopy (v2) | Checked on every image before anything else. `referral_flag = true`, reason `not_dermoscopy`; no outline, score, category or map is made or kept |
 | Trained weights missing | `referral_flag = true`, reason `model_files_missing`; nothing of the mock's answer is kept |
 
 ### 7.4 Model handover checklist (give this to your teammates)
@@ -232,6 +233,18 @@ encoder and melanoma probability with Grad-CAM++; (3) GRU + attention ensemble w
 set and an out-of-distribution score, trained on simulated sequences until real serial dermoscopy (the UQ
 longitudinal dataset) is available; (4) the `longitudinal` adapter, test vectors and model card. The 430-image ISIC
 2017 test set of Weeks 5-9 is kept for final scores so results stay comparable with the weekly reports.
+
+### 7.6 Model v3 on real follow-up (WP1, branch `v3-full-system`, not in the website yet)
+v3 is trained on **real** serial dermoscopy from the ISIC archive (11,682 lesions, 1,135 patients, 82 melanomas), split
+by patient into training, calibration and test sets, following the committed protocol `training/v3/PROTOCOL.md`. A
+random forest scores 34 change features between aligned visits; a small logistic model then combines it with the
+latest and highest single-image melanoma probability. All v2 safety checks stay on, plus an alignment-quality check.
+The frozen model (`training/v3/frozen.json`) was scored once on 1,883 test lesions (20 melanomas): AUROC 0.897
+(0.781-0.977), not shown to be better than the latest image alone (+0.025, interval -0.011 to +0.066) or than v2
+(+0.100, -0.020 to +0.228). With every check on, 62% of lesions get a category (v2: 7.6%), and 3 of the 20 melanomas
+end in routine monitoring. Full results and methods: `results/v3_2026-12-23/`. On branch `demo-latest`
+v3 runs in the website beside v2 (`MODEL_VERSION=v3`, `ml_service/app/adapters/followup.py`); v2 stays the default.
+See `docs/MODEL_CARD_v3.md`.
 
 ---
 
@@ -303,6 +316,7 @@ The full request/response spec is in [api_contract.md](file:///d:/MAJOR__PROJECT
 | Documents & files | `GET/POST /patients/{id}/documents`, `GET /files/{id}/content`, `GET /files/{id}/thumbnail` |
 | Analysis | `POST /lesions/{id}/analyze`, `GET /jobs/{id}`, `GET /predictions/{id}`, `GET /predictions/{id}/explanation`, `POST /predictions/{id}/review`, `PUT /images/{id}/mask` |
 | Treatment | `GET/POST /lesions/{id}/treatment-events` |
+| Treatment response on CT | `POST /ct-response`: outlines and lesion table of one patient, answers with volumes, lesions gone or new, and a label. A calculation, nothing stored. Rules: `CT_RESPONSE_RULES.md` |
 | Reports | `POST /reports`, `PATCH /reports/{id}`, `POST /reports/{id}/sign`, `POST /reports/{id}/release`, `GET /reports/{id}/pdf` |
 | Patient portal | `GET /me/overview`, `GET /me/lesions`, `GET /me/documents`, `GET /me/reports` |
 | Monitoring | `GET /reports/subgroup-performance`, `GET /hospital/activity`, `GET /lesions/{id}/predictions`, `GET /audit`, `GET /audit/{predictionId}`, `POST /audit/verify`, `GET /models`, `POST /models/{id}/activate`, `GET /health` |
@@ -390,7 +404,9 @@ visits: on 415 ISIC 2017 test lesions AUROC 0.961 [0.942-0.977], against 0.743 f
 single image. This shows the method works on simulated change; it is not clinical performance. Its main weakness is
 melanoma without visible change: 6 of 17 such test lesions end in routine monitoring. Step 4, the `longitudinal`
 adapter, is verified end to end on the website (upload, analysis in about 8 s for 5 visits on CPU, review, PDF). The mock
-stays the default until the team switches. Next: real serial dermoscopy data and P7 (hardening).
+stays the default until the team switches. Since then (2026-12-14) model v2 is the website default, and on
+2026-12-23 model v3 was trained and tested on real ISIC serial dermoscopy (section 7.6; not in the website yet).
+Next: the v3 adapter beside v2, the remaining work packages in `docs/PROJECT_PLAN.md`, and P7 (hardening).
 
 | Phase | Deliverable | Done when |
 |---|---|---|

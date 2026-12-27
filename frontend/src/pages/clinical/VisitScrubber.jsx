@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { get } from "../../api/client.js";
 import OutlinedPhoto from "../../components/OutlinedPhoto.jsx";
-import { formatFeature, RISK_CATEGORIES, riskThresholds } from "../../utils/clinical.js";
+import { formatFeature, formatRisk, RISK_CATEGORIES, riskDigits, riskThresholds } from "../../utils/clinical.js";
 import { fileUrl, thumbnailUrl } from "../../utils/files.js";
 import { formatDate } from "../../utils/format.js";
 import { animate } from "../../utils/motion.js";
@@ -204,7 +204,7 @@ export default function VisitScrubber({ visits, prediction, lesionId, canViewAi 
                 <dd>
                   {cat ? (
                     <span className="row" style={{ gap: 8 }}>
-                      <strong>{risk.risk_score.toFixed(2)}</strong>
+                      <strong>{formatRisk(risk.risk_score, prediction?.model)}</strong>
                       <span className={`mark mark--${cat.tone}`} aria-hidden="true" />{cat.label}
                     </span>
                   ) : risk?.referral_flag ? (
@@ -238,7 +238,7 @@ export default function VisitScrubber({ visits, prediction, lesionId, canViewAi 
                     <g key={v}>
                       <line x1={PAD_L} x2={width - PAD_R} y1={riskY(p.top, v)} y2={riskY(p.top, v)}
                         stroke="var(--rule)" strokeDasharray={v > 0 && v < 1 ? "3 3" : undefined} />
-                      {labelled.has(v) && <text x={PAD_L - 8} y={riskY(p.top, v) + 4} textAnchor="end">{+v.toFixed(2)}</text>}
+                      {labelled.has(v) && <text x={PAD_L - 8} y={riskY(p.top, v) + 4} textAnchor="end">{+v.toFixed(riskDigits(prediction?.model))}</text>}
                     </g>
                   ));
                 })()}
@@ -251,7 +251,7 @@ export default function VisitScrubber({ visits, prediction, lesionId, canViewAi 
                     stroke="var(--ink)" strokeWidth="1"><title>{`${formatDate(shown[d.i].visit_date)}: needs dermatologist review`}</title></rect>
                 ) : (
                   <circle key={d.i} cx={xs[d.i]} cy={riskY(p.top, d.h.risk_score)} r="5" fill="var(--moss)" stroke="var(--chalk)" strokeWidth="2">
-                    <title>{`${formatDate(shown[d.i].visit_date)}: risk score ${d.h.risk_score.toFixed(2)}`}</title>
+                    <title>{`${formatDate(shown[d.i].visit_date)}: risk score ${formatRisk(d.h.risk_score, prediction?.model)}`}</title>
                   </circle>
                 )))}
                 {risk && (risk.referral_flag || risk.risk_score == null

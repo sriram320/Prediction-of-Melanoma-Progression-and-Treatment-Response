@@ -45,6 +45,7 @@ class WorklistItem(BaseModel):
     risk_category: str | None
     risk_score: float | None
     is_mock: bool
+    model_version: str
     analysed_at: datetime
     final_category: str | None = None
     reviewed_at: datetime | None = None

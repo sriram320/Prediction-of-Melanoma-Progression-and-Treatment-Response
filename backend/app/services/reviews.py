@@ -65,7 +65,7 @@ async def worklist(db: AsyncSession, scope: Scope, *, state: str, page: int, pag
     last_review = (select(ClinicianReview.prediction_id, func.max(ClinicianReview.created_at).label("reviewed_at"))
                    .group_by(ClinicianReview.prediction_id).subquery())
     stmt = (select(Prediction, Lesion.label, Lesion.anatomical_site, Patient.id.label("patient_id"),
-                   PatientIdentity.full_name, Patient.mrn, Visit.visit_date, ModelVersion.is_mock,
+                   PatientIdentity.full_name, Patient.mrn, Visit.visit_date, ModelVersion.is_mock, ModelVersion.version,
                    last_review.c.reviewed_at)
             .join(Lesion, Prediction.lesion_id == Lesion.id)
             .join(Patient, Lesion.patient_id == Patient.id)
@@ -93,7 +93,7 @@ async def worklist(db: AsyncSession, scope: Scope, *, state: str, page: int, pag
             anatomical_site=row.anatomical_site, patient_id=row.patient_id, patient_name=row.full_name,
             mrn=row.mrn, visit_date=row.visit_date, is_baseline=pred.is_baseline, referral_flag=pred.referral_flag,
             reason_codes=list(pred.reason_codes or []), risk_category=pred.risk_category,
-            risk_score=float(pred.risk_score) if pred.risk_score is not None else None, is_mock=row.is_mock,
+            risk_score=float(pred.risk_score) if pred.risk_score is not None else None, is_mock=row.is_mock, model_version=row.version,
             analysed_at=pred.created_at, final_category=review.final_category if review else None,
             reviewed_at=review.created_at if review else None, reviewer_name=review.reviewer_name if review else None))
     return Page(items=items, total=total or 0, page=page, page_size=page_size)

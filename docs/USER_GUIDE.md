@@ -47,7 +47,9 @@ at least two visits; with one visit it only records a baseline. Technicians see 
 - **Risk score:** from 0 to 1. **Risk = simulated progression, not a diagnosis.** The marks at 0.17 and 0.39 separate the
   three categories.
 - **What changed, Trend and Measurements per visit:** the measured size, colour, shape and border.
-- **Difference map:** where the colour changed between the first and the latest visit.
+- **Difference map:** the first and the latest photo side by side, the latest one turned and scaled to match, with yellow
+  lines around the areas whose colour clearly differs. **It shows image change, not proof of cancer.** Hair, glare, pressure
+  or lighting can also be marked. Scaling can hide growth, so read the size from the measurements. If the two photos could not be aligned there is no map, and the page says why.
 - **Highlight map:** the parts of one photo that most affected the image classifier. It does not explain the risk score and
   can fall outside the lesion. Do not rely on it alone, and not at all if the page says it failed its check.
 
@@ -81,6 +83,11 @@ In our test, 160 of 415 simulated cases got no category.
 
 - Melanomas that do not change visibly can be missed: 4 of 17 were marked routine in our test.
 - Skin tone, age and body site were not evaluated for the sequence model.
-- The model does not assess treatment response. That is future work.
+- The model does not assess treatment response from skin photos. The separate page **Treatment response** (doctor and hospital admin menu)
+  measures how radiologists' tumour outlines changed between two CT scans. It does not predict response and it is not skin imaging. Upload all files of one
+  patient: the BL and FU outlines and the CSV table. Rules: [CT_RESPONSE_RULES.md](CT_RESPONSE_RULES.md).
+
+**Why the model gave this score** lists the visit and the measured changes that moved the score most. Each line is the model run again with one thing
+changed. It explains the model, not the lesion.
 
 More detail: [MODEL_CARD_v2.md](MODEL_CARD_v2.md).

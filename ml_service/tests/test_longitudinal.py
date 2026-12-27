@@ -14,7 +14,7 @@ pytest.importorskip("cv2")
 from app.contract import LesionSequenceInput  # noqa: E402
 from app.longitudinal import tokens  # noqa: E402
 from app.longitudinal.decision import conformal_outcomes, gate  # noqa: E402
-from app.longitudinal.explain import ciede2000  # noqa: E402
+from app.longitudinal.explain import ciede2000, difference_map  # noqa: E402
 from app.longitudinal.features import describe  # noqa: E402
 from app.longitudinal.vision import to_frame  # noqa: E402
 
@@ -179,6 +179,80 @@ def growing_photo(*scales):
     near = np.clip(2 - 2 * np.hypot(dx / (w / 2), dy / (h / 2)), 0, 1)  # 1 around the centre, 0 at the photo's edge
     return [cv2.remap(img, w / 2 + dx / (1 + (s - 1) * near), h / 2 + dy / (1 + (s - 1) * near), cv2.INTER_LINEAR)
             for s in scales]
+
+
+def two_photos(spot=False, light=(1, 1, 1), angle=0.0, side=400, radius=70):
+    """The same drawn lesion twice; the second is optionally turned, lit differently and has a new dark spot."""
+    import cv2
+    yy, xx = np.mgrid[:side, :side]
+    out = []
+    for later in (False, True):
+        rgb = np.full((side, side, 3), (215, 170, 150), np.float32)
+        mask = np.hypot(xx - side / 2, (yy - side / 2) * 1.2) < radius
+        rgb[mask] = (140, 90, 70)
+        if later and spot:
+            rgb[np.hypot(xx - side / 2 - 25, yy - side / 2) < 15] = (45, 38, 40)
+        if later:
+            rgb = 255 * (np.clip(rgb / 255, 0, 1) ** 2.2 * light) ** (1 / 2.2)  # another lamp: a factor per colour channel
+        rgb = np.clip(rgb, 0, 255).astype(np.uint8)
+        turn = np.eye(3)
+        if later:
+            turn[:2] = cv2.getRotationMatrix2D((side / 2, side / 2), angle, 1)
+        out.append((cv2.warpAffine(rgb, turn[:2], (side, side), borderMode=cv2.BORDER_REPLICATE),
+                    cv2.warpAffine(mask.astype(np.uint8), turn[:2], (side, side), flags=cv2.INTER_NEAREST), np.linalg.inv(turn)))
+    return out
+
+
+def the_map(**kw):
+    (a, am, _), (b, bm, to_first) = two_photos(**kw)
+    return difference_map(a, am, b, bm, to_first)
+
+
+def test_difference_map_marks_a_new_spot_and_nothing_else():
+    picture, share = the_map(spot=True, angle=30)
+    assert picture.shape == (480, 976, 3)
+    yellow = np.argwhere((picture[:, :480] == (255, 214, 0)).all(-1))
+    k = 480 / (1.5 * 140)  # panel pixels per photo pixel
+    assert np.allclose(yellow.mean(0), (240, 240 + 25 * k), atol=6)  # where the spot is, although the photo was turned
+    assert np.ptp(yellow[:, 0]) == pytest.approx(30 * k, abs=14)
+    assert np.array_equal(yellow, np.argwhere((picture[:, 496:] == (255, 214, 0)).all(-1)))  # the same place in both photos
+    assert 0.02 < share < 0.12
+
+
+def test_difference_map_ignores_light_and_rotation_and_shows_the_real_photos():
+    for kw in ({}, {"angle": 40}, {"light": (0.6, 0.6, 0.6)}, {"light": (0.6, 1.1, 0.8), "angle": -15}):
+        picture, share = the_map(**kw)
+        assert share == 0, kw
+        assert not (picture == (255, 214, 0)).all(-1).any()
+    assert tuple(the_map()[0][240, 240]) == (140, 90, 70)
+
+
+def test_difference_map_still_compares_a_lesion_that_turned_black():
+    (a, m, _), (b, _, eye) = two_photos()
+    b[m > 0] = 15
+    picture, share = difference_map(a, m, b, m, eye)
+    assert share > 0.8
+
+
+def test_no_difference_map_without_skin_around_the_lesion():
+    assert the_map(radius=400) == (None, 0.0)
+
+
+def check_map(out):
+    """A map or a reason, never both; never a map when the pair could not be aligned."""
+    assert (out.difference_map_png_b64 is None) == (out.difference_map_share is None) == (out.difference_map_missing is not None)
+    return out.difference_map_missing
+
+
+@needs_model
+def test_no_difference_map_when_alignment_fails(adapter, monkeypatch):
+    pictures = growing_photo(1.0, 1.2)
+    before = run(adapter, pictures)
+    assert check_map(before) is None
+    align = tokens.align
+    monkeypatch.setattr(tokens, "align", lambda *a: (align(*a)[0], False, 0.1))
+    after = run(adapter, pictures)
+    assert check_map(after) == "alignment" and "registration_uncertain" in after.reason_codes
 
 
 @needs_model

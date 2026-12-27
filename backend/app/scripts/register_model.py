@@ -22,14 +22,30 @@ from app.models import ModelVersion
 from app.services.audit import write_audit
 
 
-# keep identical to MODEL_FILES in ml_service/app/adapters/__init__.py (a backend test checks)
+# keep MODEL_FILES and required_files identical to those in ml_service/app/adapters/__init__.py (a backend test checks)
 MODEL_FILES = ("segmentation.onnx", "segmentation.json", "classifier.onnx", "classifier.json", "classifier_ood.npz",
                "classifier_cam.npz", "sequence.onnx", "sequence.json", "sequence_preprocess.npz")
+
+
+def required_files(folder: Path) -> tuple[str, ...]:
+    """The rejector ("not a dermoscopy image") came with v2; the first version, 0.1.0, runs without it. v3 has its own
+    model and uses the image models, limits and rejector in the v2 folder beside it."""
+    name = Path(folder).name
+    if name == "0.1.0":
+        return MODEL_FILES
+    if name == "v3":
+        return ("frozen.json", *(f"stage1_member_{i}.json" for i in range(5)), "stage2.json",
+                *(f"../v2/{f}" for f in MODEL_FILES if f not in ("sequence.onnx", "sequence_preprocess.npz")), "../v2/rejector.json")
+    return (*MODEL_FILES, "rejector.json")
 
 
 def read_artifacts(folder: Path) -> tuple[str, str, dict, str]:
     """(name, version, metrics, model card) from a model folder <name>/<version>/."""
     folder = folder.resolve()
+    if folder.name == "v3":
+        frozen = json.loads((folder / "frozen.json").read_text(encoding="utf-8"))
+        return folder.parent.name, "v3", {"thresholds": {k: frozen["thresholds"][k] for k in ("t1", "t2")}}, (
+            "Research prototype: melanoma risk from real follow-up photos. See docs/MODEL_CARD_v3.md.")
     seq, cls, seg = (json.loads((folder / f"{n}.json").read_text(encoding="utf-8"))
                      for n in ("sequence", "classifier", "segmentation"))
     main = next(iter(seq["metrics_test"]["table"].values()))
@@ -81,7 +97,7 @@ async def sync() -> None:
         wanted = "0.1.0" if wanted == "v0.1.0" else wanted  # the first version's folder and entry have no v
         folder = Path(os.environ.get("MODEL_DIR") or
                       Path(os.environ.get("MODELS_ROOT") or "/models") / "melanotrack-longitudinal" / wanted)
-        if missing := [f for f in MODEL_FILES if not (folder / f).is_file()]:
+        if missing := [f for f in required_files(folder) if not (folder / f).is_file()]:
             print(f"WARNING: MOCK MODEL - trained weights not found in {folder} (missing: {', '.join(missing)}). The mock is "
                   "made the active model and every analysis becomes a referral. Run scripts/dev/download_models.ps1 and restart to use the trained model.")
         else:

@@ -1,15 +1,16 @@
 """Reading predictions, explanations and jobs. AI results are for hospital admins and doctors only."""
 import uuid
+from datetime import date
 
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.deps import Scope
 from app.core.errors import not_found
-from app.models import (ClinicianReview, Explanation, InferenceJob, Lesion, ModelVersion, Patient, PatientIdentity,
+from app.models import (ClinicianReview, Explanation, Image, InferenceJob, Lesion, ModelVersion, Patient, PatientIdentity,
                         Prediction, User, Visit)
 from app.schemas.analysis import (ExplanationOut, JobBrief, JobDetailOut, JobListItem, JobOut, ModelInfo,
-                                  PredictionOut, VisitFeatures)
+                                  PredictionOut, ScoreEffectOut, VisitFeatures)
 from app.schemas.common import Page
 from app.schemas.review import ReviewOut
 
@@ -43,6 +44,35 @@ async def latest_review(db: AsyncSession, prediction_id: uuid.UUID) -> ReviewOut
     return reviews[0] if reviews else None
 
 
+async def _image_visit_dates(db: AsyncSession, pred: Prediction, image_ids: list[str]) -> list[date]:
+    """Dates of the visits these images belong to, oldest first. Ids that are not images of this lesion are ignored."""
+    ids = []
+    for i in image_ids:
+        try:
+            ids.append(uuid.UUID(i))
+        except ValueError:
+            continue
+    if not ids:
+        return []
+    return list((await db.scalars(select(Visit.visit_date).join(Image, Image.visit_id == Visit.id)
+                                  .where(Image.id.in_(ids), Visit.lesion_id == pred.lesion_id)
+                                  .distinct().order_by(Visit.visit_date))).all())
+
+
+async def refused_visit_dates(db: AsyncSession, pred: Prediction) -> list[date]:
+    """Dates of the visits whose image the model refused as "not dermoscopy", oldest first."""
+    return await _image_visit_dates(db, pred, (pred.raw_output or {}).get("refused_image_ids") or [])
+
+
+def _score_effects(pred: Prediction, visit_dates: dict[uuid.UUID, date]) -> list[ScoreEffectOut]:
+    """Nothing for a baseline or a withheld result: their score is not shown, so it is not explained either."""
+    if pred.risk_category is None:
+        return []
+    dates = {str(k): v for k, v in visit_dates.items()}
+    return [ScoreEffectOut(**e, visit_date=dates.get(e["key"])) for e in (pred.raw_output or {}).get("score_effects") or []
+            if e["kind"] != "visit" or e["key"] in dates]
+
+
 async def prediction_out(db: AsyncSession, pred: Prediction) -> PredictionOut:
     raw = pred.raw_output or {}
     visit_dates = dict((await db.execute(select(Visit.id, Visit.visit_date)
@@ -63,7 +93,11 @@ async def prediction_out(db: AsyncSession, pred: Prediction) -> PredictionOut:
         job_id=pred.job_id, model=await model_info(db, pred.model_version_id), is_baseline=pred.is_baseline,
         risk_score=_float(pred.risk_score), risk_category=pred.risk_category, change_score=_float(pred.change_score),
         uncertainty_score=_float(pred.uncertainty_score), referral_flag=pred.referral_flag,
-        reason_codes=list(pred.reason_codes or []), modality_mask=pred.modality_mask or {},
+        reason_codes=list(pred.reason_codes or []), refused_visit_dates=await refused_visit_dates(db, pred),
+        score_effects=_score_effects(pred, visit_dates),
+        reason_visit_dates={r: d for r, ids in (raw.get("reason_image_ids") or {}).items() if r in (pred.reason_codes or [])
+                            and (d := await _image_visit_dates(db, pred, ids))},
+        modality_mask=pred.modality_mask or {},
         treatment_response=pred.treatment_response, inference_ms=pred.inference_ms, created_at=pred.created_at,
         visit_features=features, mock_reason=raw.get("mock_reason"), model_error=raw.get("error"), reviewed=review is not None,
         latest_review=review)
@@ -93,6 +127,16 @@ async def get_prediction(db: AsyncSession, scope: Scope, prediction_id: uuid.UUI
     return await prediction_out(db, await _prediction_in_scope(db, scope, prediction_id))
 
 
+def difference_map(pred: Prediction, exp: Explanation) -> tuple[uuid.UUID | None, float | None, str | None]:
+    """(file, marked share, why there is no map). Results made before the side-by-side map have another picture, drawn even
+    where the alignment had failed: it is not shown any more."""
+    raw = pred.raw_output or {}
+    share, missing = raw.get("difference_map_share"), raw.get("difference_map_missing")
+    if exp.difference_map_file_id is None or missing:
+        return None, None, missing
+    return (exp.difference_map_file_id, share, None) if share is not None else (None, None, "old")
+
+
 async def get_explanation(db: AsyncSession, scope: Scope, prediction_id: uuid.UUID) -> ExplanationOut:
     pred = await _prediction_in_scope(db, scope, prediction_id)
     exp = await db.scalar(select(Explanation).where(Explanation.prediction_id == pred.id))
@@ -100,8 +144,10 @@ async def get_explanation(db: AsyncSession, scope: Scope, prediction_id: uuid.UU
         return ExplanationOut(prediction_id=pred.id, attention_weights={}, difference_map_file_id=None,
                               saliency_file_id=None, change_summary=[], registration_warning=False,
                               saliency_passed_check=True)
+    file_id, share, missing = difference_map(pred, exp)
     return ExplanationOut(prediction_id=pred.id, attention_weights=exp.attention_weights or {},
-                          difference_map_file_id=exp.difference_map_file_id, saliency_file_id=exp.saliency_file_id,
+                          difference_map_file_id=file_id, difference_map_share=share, difference_map_missing=missing,
+                          saliency_file_id=exp.saliency_file_id,
                           change_summary=list(exp.change_summary or []), registration_warning=exp.registration_warning,
                           saliency_passed_check=exp.saliency_passed_check)
 

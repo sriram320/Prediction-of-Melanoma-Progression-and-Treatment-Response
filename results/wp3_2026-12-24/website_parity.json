@@ -1,0 +1,11 @@
+{
+ "lesions": 88516,
+ "rows_with_an_error": 0,
+ "largest_score_difference": 2.220446049250313e-16,
+ "same_side_of_cutoff": 88516,
+ "largest_difference_in_stored_totals": 0.0,
+ "largest_difference_in_stored_site_specificity": 0.0,
+ "flagged": 19652,
+ "flagged_malignant": 70,
+ "malignant": 79
+}

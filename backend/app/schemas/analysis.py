@@ -1,6 +1,7 @@
 """API schemas for analysis jobs, predictions and explanations (P3)."""
 import uuid
 from datetime import date, datetime
+from typing import Literal
 
 from pydantic import BaseModel
 
@@ -63,6 +64,15 @@ class VisitFeatures(BaseModel):
     melanoma_probability: float | None = None
 
 
+class ScoreEffectOut(BaseModel):
+    """What the score would be with one thing changed. For a visit, `visit_date` says which one was left out."""
+    kind: str
+    key: str
+    visit_date: date | None = None
+    score_without: float
+    category_without: str
+
+
 class PredictionOut(BaseModel):
     id: uuid.UUID
     lesion_id: uuid.UUID
@@ -77,6 +87,9 @@ class PredictionOut(BaseModel):
     uncertainty_score: float | None
     referral_flag: bool
     reason_codes: list[str]
+    score_effects: list[ScoreEffectOut] = []  # only when a category is shown
+    reason_visit_dates: dict[str, list[date]] = {}  # reason code -> the visits whose image raised it
+    refused_visit_dates: list[date] = []  # with `not_dermoscopy`: the visits whose image was refused
     modality_mask: dict
     treatment_response: str | None
     inference_ms: int | None
@@ -91,7 +104,10 @@ class PredictionOut(BaseModel):
 class ExplanationOut(BaseModel):
     prediction_id: uuid.UUID
     attention_weights: dict[str, float]
-    difference_map_file_id: uuid.UUID | None
+    difference_map_file_id: uuid.UUID | None  # first and latest photo side by side, aligned, changed areas marked
+    difference_map_share: float | None = None  # with a map: marked share of the compared area
+    # why there is no map; "old" = the result was made before this kind of map existed
+    difference_map_missing: Literal["alignment", "outline", "skin", "old"] | None = None
     saliency_file_id: uuid.UUID | None
     change_summary: list[str]
     registration_warning: bool

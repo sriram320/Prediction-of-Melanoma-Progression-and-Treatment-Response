@@ -83,7 +83,7 @@ function timeDomain(xs) {
  * Risk score of a lesion over its visits (the newest analysis of each visit). The category bands sit behind the
  * line; visits whose newest result was a referral (no score) are marked with a labelled vertical line instead.
  */
-export function RiskTrendChart({ history, id, thresholds = RISK_THRESHOLDS }) {
+export function RiskTrendChart({ history, id, thresholds = RISK_THRESHOLDS, digits = 2 }) {
   const byVisit = new Map();
   for (const p of history) {
     if (p.is_baseline) continue;
@@ -102,21 +102,23 @@ export function RiskTrendChart({ history, id, thresholds = RISK_THRESHOLDS }) {
     [thresholds[1], 1, "referral", "Specialist referral"],
   ];
 
+  const close = thresholds[1] < 0.05; // the lower two bands are too thin for a label or a tick of their own
+
   return (
     <div className="chart chart--md" id={id} role="img"
       aria-label={`Risk score at ${points.length} analysed visit${points.length === 1 ? "" : "s"}`
-        + (points.length ? `, latest ${points[points.length - 1].score.toFixed(2)}` : "")
+        + (points.length ? `, latest ${points[points.length - 1].score.toFixed(digits)}` : "")
         + (referrals.length ? `; ${referrals.length} referred without a score` : "")}>
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={points} margin={{ top: 18, right: 16, bottom: 0, left: -12 }}>
           {bands.map(([y1, y2, tone, label]) => (
             <ReferenceArea key={tone} y1={y1} y2={y2} fill={token(tone)} fillOpacity={0.07} stroke="none"
-              label={{ value: label, position: "insideTopLeft", fill: token("text-faint"), fontSize: 11 }} />
+              label={close && tone !== "referral" ? undefined : { value: label, position: "insideTopLeft", fill: token("text-faint"), fontSize: 11 }} />
           ))}
           {grid()}
           <XAxis dataKey="x" type="number" scale="time" domain={timeDomain(xs)} ticks={[...new Set(xs)].sort()}
             tickFormatter={shortDate} {...axisProps()} />
-          <YAxis domain={[0, 1]} ticks={[0, ...thresholds, 1]} tickFormatter={(v) => +v.toFixed(2)} {...axisProps()} axisLine={false} width={48} />
+          <YAxis domain={[0, 1]} ticks={close ? [0, 0.5, 1] : [0, ...thresholds, 1]} tickFormatter={(v) => +v.toFixed(2)} {...axisProps()} axisLine={false} width={48} />
           {referrals.map((x) => (
             <ReferenceLine key={x} x={x} stroke={token("text-faint")} strokeWidth={2} strokeDasharray="4 3"
               label={{ value: "Referred", position: "top", fill: token("text-muted"), fontSize: 11 }} />
@@ -125,7 +127,7 @@ export function RiskTrendChart({ history, id, thresholds = RISK_THRESHOLDS }) {
             content={({ active, payload }) => {
               if (!active || !payload?.length) return null;
               const { p, count } = payload[0].payload;
-              const rows = [["Risk score", p.risk_score.toFixed(2)], ["AI category", RISK_CATEGORIES[p.risk_category]?.label]];
+              const rows = [["Risk score", p.risk_score.toFixed(digits)], ["AI category", RISK_CATEGORIES[p.risk_category]?.label]];
               if (p.uncertainty_score != null) rows.push(["Uncertainty", p.uncertainty_score.toFixed(2)]);
               rows.push(["Doctor", p.final_category
                 ? `${p.review_decision === "confirmed" ? "Confirmed" : "Changed to"} ${RISK_CATEGORIES[p.final_category].label.toLowerCase()}`

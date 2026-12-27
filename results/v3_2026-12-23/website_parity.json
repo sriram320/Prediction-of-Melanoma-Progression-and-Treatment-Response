@@ -1,0 +1,44 @@
+{
+ "sample": "all 20 test melanomas and 30 benign test lesions, seed 0",
+ "lesions": 50,
+ "photos": 164,
+ "original_same_score_category_and_reasons": 50,
+ "original_largest_score_difference": 4.993867525950153e-07,
+ "website_refused_by_rejector": 0,
+ "website_not_refused": 50,
+ "website_same_category": 50,
+ "website_same_reasons": 49,
+ "website_largest_score_difference": 0.039289312857811204,
+ "differing": [
+  {
+   "lesion_id": "IL_4668218",
+   "label": 1,
+   "original": {
+    "risk": 0.008871,
+    "category": null,
+    "reasons": [
+     "ambiguous_prediction",
+     "registration_uncertain",
+     "segmentation_low_confidence"
+    ]
+   },
+   "website": {
+    "risk": 0.00879,
+    "category": null,
+    "reasons": [
+     "ambiguous_prediction",
+     "segmentation_low_confidence"
+    ]
+   },
+   "stored": {
+    "risk": 0.0088713939870199,
+    "category": null,
+    "reasons": [
+     "ambiguous_prediction",
+     "registration_uncertain",
+     "segmentation_low_confidence"
+    ]
+   }
+  }
+ ]
+}

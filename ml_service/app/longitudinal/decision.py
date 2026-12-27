@@ -32,6 +32,7 @@ class Decision:
     attention: np.ndarray            # one weight per visit given to the model
     category: str | None             # None when any reason code is set
     reasons: list[str] = field(default_factory=list)
+    category_by_score: str = ""      # by the cut-offs alone, also when the category is withheld
 
 
 def conformal_outcomes(risk: float, conformal: dict) -> list[str]:
@@ -59,7 +60,8 @@ def gate(member_logits, change_logits, attention, meta: dict, reasons=()) -> Dec
     category = "routine_monitoring" if risk < t1 else "shortened_interval" if risk < t2 else "specialist_referral"
     return Decision(risk=risk, change=float(_sigmoid(np.asarray(change_logits) / meta["change_temperature"]).mean()),
                     uncertainty=float(_entropy(risk)), disagreement=mi, conformal_set=conformal,
-                    attention=np.asarray(attention).mean(0), category=None if reasons else category, reasons=reasons)
+                    attention=np.asarray(attention).mean(0), category=None if reasons else category, reasons=reasons,
+                    category_by_score=category)
 
 
 class SequenceModel:
