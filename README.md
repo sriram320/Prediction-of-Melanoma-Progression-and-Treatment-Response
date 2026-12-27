@@ -11,7 +11,7 @@ The design is in [docs/Implementation_Document.md](docs/Implementation_Document.
 
 | Member | Contribution in this repository |
 |---|---|
-| Aaditya Rajvinod | Temporal change flags, a real-follow-up evaluation and a treatment-response experiment, on a branch that was not merged (pull request 1, closed, "off by default") |
+| Aaditya Rajvinod Gowda | Temporal change flags, a real-follow-up evaluation and a treatment-response experiment, on a branch that was not merged (pull request 1, closed, "off by default") |
 | Trinakhi | Not recorded in this repository. To be added by the member |
 | Vyshnavi Reddy (`vyshnavireddy12`) | `vyshnavi/`: real follow-up evaluation, a real-data risk model and a treatment-response model (research, not wired into the website). Merged on 21 Dec 2026 (pull requests 2 and 3) |
 | Ayman | Not recorded in this repository. To be added by the member |
